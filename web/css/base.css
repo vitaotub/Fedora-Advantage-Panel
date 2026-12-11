@@ -1,0 +1,30 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; font-feature-settings: 'calt', 'kern'; }
+h1, h2, h3, h4, p { margin: 0; }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+h3 { font-size: 15px; font-weight: 600; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--ac); }
+code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--ac-soft); }
+.mu { color: var(--mu); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+svg.ic.sm { width: 15px; height: 15px; }
+svg.ic.lg { width: 24px; height: 24px; }
+* { scrollbar-width: thin; scrollbar-color: var(--bd) transparent; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Nada de texto vazando do próprio espaço: palavras longas (nomes de chave, caminhos, ids) quebram em qualquer ponto,
+   e filhos de flex/grid podem encolher abaixo do tamanho do conteúdo. */
+body { overflow-wrap: anywhere; }
+.aviso > div, .card, .card > *, .corpo, .txt, .nome, .desc, .modal, .modal > *, .toast, .req, .itens > *, .sobre > *,
+.faixa, .cab > div, label.switch > span, li, td, th { min-width: 0; overflow-wrap: anywhere; }
+.aviso { max-width: 100%; }
+img, svg, video { max-width: 100%; }
+pre, .mono { overflow-wrap: anywhere; }
+pre.log { max-width: 100%; }

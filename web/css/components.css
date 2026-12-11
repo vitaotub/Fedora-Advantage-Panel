@@ -1,0 +1,86 @@
+/* ---- botões ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: var(--r-sm); border: 1px solid var(--bd); background: var(--sf2); color: var(--tx); font-weight: 500; white-space: nowrap; transition: background .12s, border-color .12s, transform .06s; }
+.btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--ac) 50%, var(--bd)); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.pri { background: var(--ac); border-color: var(--ac); color: var(--onac); font-weight: 600; }
+.btn.pri:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.perigo { background: var(--er-soft); border-color: color-mix(in srgb, var(--er) 45%, var(--bd)); color: var(--er); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--mu); }
+.btn.ghost:hover:not(:disabled) { background: var(--sf2); color: var(--tx); border-color: transparent; }
+.btn.sm { height: 30px; padding: 0 11px; font-size: 13px; }
+.btn.icon { width: 38px; padding: 0; }
+.btn.icon.sm { width: 30px; }
+
+/* ---- selos e chips ---- */
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--sf2); color: var(--mu); border: 1px solid var(--bd); white-space: nowrap; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.badge.wn { background: var(--wn-soft); color: var(--wn); border-color: transparent; }
+.badge.er { background: var(--er-soft); color: var(--er); border-color: transparent; }
+.badge.ac { background: var(--ac-soft); color: var(--ac); border-color: transparent; }
+.chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--sf); border: 1px solid var(--bd); color: var(--mu); font-size: 13px; }
+.chip b { color: var(--tx); font-weight: 600; }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mu); }
+.chip .dot.ok { background: var(--ok); } .chip .dot.wn { background: var(--wn); }
+
+/* ---- cartões ---- */
+.card { background: var(--sf); border: 1px solid var(--bd); border-radius: var(--r); box-shadow: var(--card-shadow, none); }
+.card.pad { padding: 18px; }
+.card.click { cursor: pointer; text-align: left; transition: border-color .12s, transform .12s, box-shadow .12s; }
+.card.click:hover { border-color: color-mix(in srgb, var(--ac) 55%, var(--bd)); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+/* ---- formulários ---- */
+.check { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--bd); background: var(--sf); display: inline-grid; place-content: center; flex: none; cursor: pointer; margin: 0; transition: background .1s, border-color .1s; }
+.check:hover { border-color: var(--ac); }
+.check:checked { background: var(--ac); border-color: var(--ac); }
+.check:checked::after { content: ''; width: 9px; height: 5px; border-left: 2px solid var(--onac); border-bottom: 2px solid var(--onac); transform: translateY(-1px) rotate(-45deg); }
+.check:disabled { opacity: .5; cursor: not-allowed; }
+.input, .select { height: 38px; border-radius: var(--r-sm); border: 1px solid var(--bd); background: var(--sf); padding: 0 12px; min-width: 0; }
+.input:focus { border-color: var(--ac); outline: none; box-shadow: 0 0 0 3px var(--ac-soft); }
+.field { position: relative; display: flex; align-items: center; }
+.field svg.ic { position: absolute; left: 12px; color: var(--mu); pointer-events: none; }
+.field .input { padding-left: 38px; width: 100%; }
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; color: var(--mu); user-select: none; }
+.switch input { -webkit-appearance: none; appearance: none; flex: none; width: 36px; height: 20px; border-radius: 999px; margin: 0; cursor: pointer; background-color: var(--bd); background-image: radial-gradient(circle at 10px 10px, #fff 0 7px, transparent 7.5px); background-repeat: no-repeat; background-size: 20px 20px; background-position: 0 0; transition: background-color .15s, background-position .15s; }
+.switch input:checked { background-color: var(--ac); background-position: 16px 0; }
+
+/* ---- pílulas / abas ---- */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { height: 30px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf); color: var(--mu); font-size: 13px; }
+.pill:hover { color: var(--tx); }
+.pill[aria-pressed="true"] { background: var(--ac-soft); color: var(--ac); border-color: color-mix(in srgb, var(--ac) 45%, transparent); font-weight: 600; }
+
+/* ---- progresso ---- */
+.bar { height: 8px; border-radius: 999px; background: var(--sf2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--ac); border-radius: inherit; transition: width .25s ease; }
+.bar.ok > i { background: var(--ok); } .bar.er > i { background: var(--er); }
+.ring { position: relative; width: 92px; height: 92px; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .trk { stroke: var(--sf2); } .ring .val { stroke: var(--ac); stroke-linecap: round; transition: stroke-dashoffset .4s; }
+.ring.ok .val { stroke: var(--ok); }
+.ring span { position: absolute; inset: 0; display: grid; place-content: center; font-weight: 700; font-size: 18px; }
+
+/* ---- janelas ---- */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; z-index: 50; padding: 24px; }
+.modal { width: min(720px, 100%); max-height: 86vh; display: flex; flex-direction: column; background: var(--sf); border: 1px solid var(--bd); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.modal > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--bd); }
+.modal > .corpo { padding: 18px 20px; overflow: auto; }
+.modal > footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--bd); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--sf2); border: 1px solid var(--bd); box-shadow: var(--shadow); padding: 10px 16px; border-radius: var(--r-sm); max-width: min(560px, 90vw); }
+.toast.er { border-color: var(--er); }
+.aviso { display: flex; gap: 10px; padding: 11px 14px; border-radius: var(--r-sm); background: var(--wn-soft); color: var(--tx); font-size: 13px; border: 1px solid color-mix(in srgb, var(--wn) 30%, transparent); }
+.aviso svg.ic { color: var(--wn); margin-top: 2px; }
+.aviso.er { background: var(--er-soft); border-color: color-mix(in srgb, var(--er) 30%, transparent); } .aviso.er svg.ic { color: var(--er); }
+.aviso.info { background: var(--ac-soft); border-color: color-mix(in srgb, var(--ac) 30%, transparent); } .aviso.info svg.ic { color: var(--ac); }
+pre.log { background: var(--bg); border: 1px solid var(--bd); border-radius: var(--r-sm); padding: 12px; margin: 0; overflow: auto; max-height: 260px; white-space: pre-wrap; word-break: break-word; line-height: 1.55; }
+pre.log .e { color: var(--er); }
+details > summary { cursor: pointer; color: var(--mu); list-style: none; display: flex; align-items: center; gap: 6px; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > summary svg.chev { transform: rotate(90deg); }
+a.btn { text-decoration: none; }
+
+/* Tema claro: a área de log vira um "terminal" escuro, bem distinto do resto da interface. */
+:root[data-theme="light"] pre.log { background: #0F1722; color: #E6EAF0; border: 1px solid #0B1220; box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
+:root[data-theme="light"] pre.log .e { color: #FF8A94; }
+:root[data-theme="light"] .check:not(:checked) { border-color: #6B7A90; }

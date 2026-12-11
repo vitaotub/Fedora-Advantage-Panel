@@ -1,0 +1,30 @@
+/* Fontes embutidas: o app funciona offline. */
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/Inter-Regular.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/Inter-Medium.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/Inter-SemiBold.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/Inter-Bold.woff') format('woff'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/JetBrainsMono-Regular.woff') format('woff'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/JetBrainsMono-Bold.woff') format('woff'); }
+
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#0D1117; --sf:#151B23; --sf2:#1B222C; --bd:#2A3340; --tx:#E6EAF0; --mu:#9BA7B6;
+  --ac:#5B9BFF; --ok:#3FB97F; --wn:#E3A437; --er:#F0616D; --onac:#07101F;
+  --ac-soft: color-mix(in srgb, var(--ac) 14%, transparent);
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, transparent);
+  --wn-soft: color-mix(in srgb, var(--wn) 14%, transparent);
+  --er-soft: color-mix(in srgb, var(--er) 14%, transparent);
+  --shadow: 0 8px 28px rgba(0,0,0,.35);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:#DDE3EC; --sf:#FFFFFF; --sf2:#E8EDF4; --bd:#9AA7BA; --tx:#0B1220; --mu:#3B4659;
+  --ac:#1F5FEA; --ok:#16794C; --wn:#9A6200; --er:#C0283A; --onac:#FFFFFF;
+  --shadow: 0 8px 28px rgba(16,24,40,.18);
+  --card-shadow: 0 1px 3px rgba(16,24,40,.14);
+}
+:root {
+  --r: 12px; --r-sm: 8px; --r-lg: 16px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Cantarell', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
+}
