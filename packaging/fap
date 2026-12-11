@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Lançador do FAP. Sem argumentos: abre a janela. Com argumentos: CLI (fap aplicar plano.json, fap estado…).
+set -u
+LIB=/usr/lib/fap
+if [ $# -gt 0 ]; then exec node "$LIB/bin/fap.js" "$@"; fi
+
+PORTA="${FAP_PORT:-3000}"
+URL="http://127.0.0.1:$PORTA"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/fap/servidor.log"
+mkdir -p "$(dirname "$LOG")"
+
+# Já há um FAP respondendo? Só abre a janela.
+if curl -fs --max-time 1 "$URL/api/sessao" >/dev/null 2>&1; then exec "$LIB/fap-container" "$URL"; fi
+
+FAP_PORT="$PORTA" node "$LIB/server.js" >"$LOG" 2>&1 &
+SRV=$!
+trap 'kill "$SRV" 2>/dev/null' EXIT INT TERM
+for _ in $(seq 1 50); do
+  curl -fs --max-time 1 "$URL/api/sessao" >/dev/null 2>&1 && break
+  kill -0 "$SRV" 2>/dev/null || { echo "O servidor do FAP não iniciou. Veja $LOG" >&2; exit 1; }
+  sleep 0.2
+done
+"$LIB/fap-container" "$URL"
+
+# A janela foi fechada. Se há um plano rodando, o servidor continua vivo até ele terminar:
+# abrir o FAP de novo reata ao progresso. Só encerra quando não houver execução nem outra janela.
+while curl -fs --max-time 2 "$URL/api/execucao-atual" 2>/dev/null | grep -q '"id":"' || pgrep -f "fap-container $URL" >/dev/null 2>&1; do sleep 3; done

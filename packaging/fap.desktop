@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Fedora Advantage Panel
+GenericName=Painel de instalação e ajustes do Fedora
+GenericName[en]=Fedora setup and tuning panel
+Comment=Instala, configura e mantém o Fedora sem digitar comandos
+Comment[en]=Installs, configures and maintains Fedora without typing commands
+Keywords=FAP;Fedora;Advantage;Panel;Steam;Flatpak;Drivers;Jogos;Games;
+Exec=fap
+Icon=fap
+Terminal=false
+Categories=System;Utility;
+StartupWMClass=fap
