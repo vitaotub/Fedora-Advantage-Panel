@@ -447,7 +447,7 @@
         },
         {
           "t": "sh",
-          "script": "set -e; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; curl -fL https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm -o \"$T/f.rpm\"; dnf install -y \"$T/f.rpm\"; fc-cache -f; for f in arial.ttf times.ttf verdana.ttf cour.ttf; do ls /usr/share/fonts/msttcore/ 2>/dev/null | grep -qix \"$f\" || { echo \"As fontes não foram baixadas (sem internet ou o site SourceForge fora do ar): falta $f\" >&2; exit 1; }; done; echo \"Fontes instaladas em /usr/share/fonts/msttcore\""
+          "script": "set -e; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; curl -fL https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm -o \"$T/f.rpm\"; echo \"Aviso: o instalador das fontes Microsoft (mscorefonts2) não é assinado. Como você pediu esta instalação, o FAP a confirma explicitamente (sem checar a assinatura só deste arquivo).\"; dnf install -y --no-gpgchecks --setopt=localpkg_gpgcheck=0 \"$T/f.rpm\" || rpm -Uvh --nosignature --define \"_pkgverify_level digest\" \"$T/f.rpm\"; fc-cache -f; for f in arial.ttf times.ttf verdana.ttf cour.ttf; do ls /usr/share/fonts/msttcore/ 2>/dev/null | grep -qix \"$f\" || { echo \"As fontes não foram baixadas (sem internet ou o site SourceForge fora do ar): falta $f\" >&2; exit 1; }; done; echo \"Fontes instaladas em /usr/share/fonts/msttcore\""
         }
       ],
       "desfazer": [
