@@ -1,0 +1,232 @@
+{
+ "estado": {
+  "ambiente": {
+   "fedora": "43",
+   "variante": "workstation",
+   "nome": "Fedora Linux 43 (Workstation Edition)",
+   "atomic": false,
+   "desktop": "GNOME",
+   "sessao": "wayland",
+   "secureBoot": true,
+   "kernel": "6.17.8-300.fc43.x86_64",
+   "usuario": "vitor"
+  },
+  "hardware": {
+   "gpus": [
+    "amd"
+   ],
+   "tags": [
+    "amd",
+    "razer"
+   ],
+   "sabe": true
+  },
+  "instaladoIds": [
+   "rpmfusion",
+   "flatpak-flathub",
+   "firefox",
+   "git",
+   "mais-memoria-virtual",
+   "vlc",
+   "okular",
+   "steam"
+  ],
+  "essencial": {
+   "total": 3,
+   "feitos": 2,
+   "faltam": [
+    "codecs-essenciais"
+   ]
+  }
+ },
+ "eac": {
+  "requisitos": [
+   {
+    "id": "kernel-assinado",
+    "estado": "nao-verificavel",
+    "detalhe": "kernel-fedora",
+    "corrigivel": null,
+    "soBios": false
+   },
+   {
+    "id": "tpm",
+    "estado": "passou",
+    "detalhe": "v2",
+    "corrigivel": null,
+    "soBios": true
+   },
+   {
+    "id": "secure-boot",
+    "estado": "passou",
+    "detalhe": "SecureBoot enabled",
+    "corrigivel": null,
+    "soBios": true
+   },
+   {
+    "id": "measured-boot",
+    "estado": "passou",
+    "detalhe": "indicio",
+    "corrigivel": null,
+    "soBios": false
+   },
+   {
+    "id": "iommu",
+    "estado": "passou",
+    "detalhe": "indicio",
+    "corrigivel": "eac-entrada-boot",
+    "soBios": false
+   },
+   {
+    "id": "lockdown",
+    "estado": "falhou",
+    "detalhe": "none",
+    "corrigivel": "eac-entrada-boot",
+    "soBios": false
+   },
+   {
+    "id": "kexec",
+    "estado": "falhou",
+    "detalhe": null,
+    "corrigivel": "eac-entrada-boot",
+    "soBios": false
+   },
+   {
+    "id": "bpf-lsm",
+    "estado": "falhou",
+    "detalhe": null,
+    "corrigivel": "eac-entrada-boot",
+    "soBios": false
+   }
+  ],
+  "modulos": [
+   {
+    "nome": "v4l2loopback",
+    "assinante": "Fedora akmods local key"
+   },
+   {
+    "nome": "xpadneo",
+    "assinante": null
+   }
+  ],
+  "resumo": {
+   "passou": 4,
+   "total": 8
+  },
+  "aviso": "nao-e-garantia",
+  "contexto": {
+   "kernel": "6.17.8-300.fc43.x86_64",
+   "lsm": "lockdown,capability,yama,selinux",
+   "cpu": "amd"
+  }
+ },
+ "consultas": {
+  "painel-sistema": {
+   "cpus": 16,
+   "carga": [
+    0.42,
+    0.51,
+    0.47
+   ],
+   "memTotal": 34359738368,
+   "memLivre": 21474836480,
+   "uptime": 93600
+  },
+  "versao-fedora": {
+   "fedora": "43",
+   "variante": "workstation",
+   "nome": "Fedora Linux 43 (Workstation Edition)",
+   "atomic": false,
+   "desktop": "GNOME",
+   "sessao": "wayland",
+   "secureBoot": true,
+   "kernel": "6.17.8-300.fc43.x86_64",
+   "usuario": "vitor"
+  },
+  "top-processos": {
+   "saida": "    PID COMMAND         %CPU %MEM\n   2210 gnome-shell      4.1  3.2\n   3302 firefox          3.7  6.8\n   1204 pipewire         0.9  0.2\n   4120 steamwebhelper   0.6  1.9"
+  },
+  "armazenamento": {
+   "saida": "Filesystem     Type  Size  Used Avail Use% Mounted on\n/dev/nvme0n1p3 btrfs  930G  412G  517G  45% /\n/dev/nvme0n1p2 ext4   974M  261M  646M  29% /boot\n/dev/nvme0n1p1 vfat   599M   18M  582M   3% /boot/efi"
+  },
+  "erros-recentes": {
+   "saida": "nov 25 08:12:44 fedora kernel: Bluetooth: hci0: unexpected event for opcode 0x0c03\nnov 25 08:40:02 fedora gnome-shell[2210]: JS ERROR: TypeError: this._icon is undefined"
+  },
+  "verificar-aceleracao": {
+   "saida": "libva info: VA-API version 1.22.0\nvainfo: Driver version: Mesa Gallium driver 25.2.6 for AMD Radeon RX 7800 XT\nVAProfileH264Main : VAEntrypointVLD\nVAProfileHEVCMain : VAEntrypointVLD\nVAProfileAV1Profile0 : VAEntrypointVLD"
+  },
+  "selinux-status": {
+   "saida": "Enforcing"
+  },
+  "secureboot-estado": {
+   "saida": "SecureBoot enabled"
+  }
+ },
+ "kernels": [
+  {
+   "versao": "6.17.8-300.fc43.x86_64",
+   "emUso": true
+  },
+  {
+   "versao": "6.17.6-300.fc43.x86_64",
+   "emUso": false
+  }
+ ],
+ "secureboot": {
+  "secureBoot": true,
+  "chaveCriada": true,
+  "chaveCadastrada": false,
+  "pendente": false,
+  "driverNvidiaInstalado": false,
+  "moduloNvidia": null
+ },
+ "nvidia": {
+  "placa": {
+   "sabe": true,
+   "detectada": true,
+   "modelo": "NVIDIA Corporation GA106 [GeForce RTX 3060] [10de:2503]",
+   "tipo": "ampere",
+   "nome": "Ampere (RTX 30xx)",
+   "pkg": "akmod-nvidia",
+   "cuda": "xorg-x11-drv-nvidia-cuda",
+   "bloqueado": false,
+   "conhecida": true
+  },
+  "secureBoot": true,
+  "chaveCadastrada": true,
+  "instalado": false,
+  "compilado": false,
+  "carregado": false,
+  "modeset": null,
+  "liberado": {
+   "driver": true,
+   "extras": false
+  },
+  "passo": "driver"
+ },
+ "serie1": {
+  "instalada": true,
+  "versao": "1.6.2",
+  "itens": [
+   {
+    "tipo": "pasta",
+    "caminho": "~/.local/share/fedora-advantage-panel"
+   },
+   {
+    "tipo": "link",
+    "caminho": "~/.local/bin/fap"
+   },
+   {
+    "tipo": "atalho",
+    "caminho": "~/.local/share/applications/fap-container.desktop"
+   },
+   {
+    "tipo": "icone",
+    "caminho": "~/.local/share/icons/hicolor/256x256/apps/fap-container.png"
+   },
+   {
+    "tipo": "dados",
+    "caminho": "~/.cache/fap-container"
+   }
+  ]
+ }
+}
