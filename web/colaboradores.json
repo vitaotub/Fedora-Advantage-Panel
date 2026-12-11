@@ -3,10 +3,36 @@
     {
       "nome": "FGC",
       "foto": "img/colaboradores/fgc.jpg",
-      "papel": { "pt-BR": "Testes de placa de vídeo NVIDIA e testes do FAP inteiro", "en": "NVIDIA graphics card testing and testing of the whole of FAP" },
+      "papel": {
+        "pt-BR": "Testes de placa de vídeo NVIDIA e testes do FAP inteiro",
+        "en": "NVIDIA graphics card testing and testing of the whole of FAP"
+      },
       "links": [
-        { "rede": "YouTube", "texto": "@FGC_0647", "url": "https://www.youtube.com/@FGC_0647" },
-        { "rede": "Telegram", "texto": "@FoxtrotGolfCharlie", "url": "https://t.me/FoxtrotGolfCharlie" }
+        {
+          "rede": "YouTube",
+          "texto": "@FGC_0647",
+          "url": "https://www.youtube.com/@FGC_0647"
+        },
+        {
+          "rede": "Telegram",
+          "texto": "@FoxtrotGolfCharlie",
+          "url": "https://t.me/FoxtrotGolfCharlie"
+        }
+      ]
+    },
+    {
+      "nome": "Paulinho Soares",
+      "foto": "img/colaboradores/paulinho.jpg",
+      "papel": {
+        "pt-BR": "Testes e relatos de bugs",
+        "en": "Testing and bug reports"
+      },
+      "links": [
+        {
+          "rede": "Telegram",
+          "texto": "@Paulim_Tec",
+          "url": "https://t.me/Paulim_Tec"
+        }
       ]
     }
   ]
