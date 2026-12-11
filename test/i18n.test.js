@@ -90,7 +90,7 @@ test('rotas: idiomas, dicionário, preferências persistidas', async () => {
   assert.strictEqual((await req('GET', '/api/i18n/en')).corpo.geral.aplicar, 'Apply');
   assert.strictEqual((await req('GET', '/api/i18n/xx')).status, 404);
   const s = (await req('GET', '/api/sessao')).corpo;
-  assert.strictEqual(s.versao, '2.0.0'); assert.strictEqual(s.tema, 'escuro');
+  assert.strictEqual(s.versao, '2.0.1'); assert.strictEqual(s.tema, 'escuro');
   assert.strictEqual((await req('POST', '/api/preferencias', { idioma: 'en', tema: 'escuro' })).status, 200);
   assert.deepStrictEqual(await req('GET', '/api/sessao').then(r => [r.corpo.idioma, r.corpo.tema]), ['en', 'escuro']);
   assert.strictEqual((await req('POST', '/api/preferencias', { idioma: '../x' })).status, 400);

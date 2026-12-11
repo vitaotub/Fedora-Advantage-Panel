@@ -434,3 +434,8 @@ test('Surface: com Secure Boot ligado o kernel traz antes a chave do projeto; de
   assert.ok(/surface-secureboot/.test(com[0]) && !sem.some(x => /surface-secureboot/.test(x)));
   assert.ok(com.findIndex(x => /surface-secureboot/.test(x)) < com.findIndex(x => /kernel-surface/.test(x)));
 });
+
+test('Fontes Microsoft: o instalador (rpm sem assinatura) é confirmado explicitamente, com plano B pelo rpm', () => {
+  const script = JSON.stringify(m.mapa.get('fontes-microsoft').aplicar);
+  assert.ok(/--no-gpgchecks/.test(script) && /localpkg_gpgcheck=0/.test(script) && /rpm -Uvh --nosignature/.test(script));
+});
