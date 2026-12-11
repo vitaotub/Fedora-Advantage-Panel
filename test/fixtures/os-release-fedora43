@@ -1,0 +1,6 @@
+NAME="Fedora Linux"
+VERSION="43 (Workstation Edition)"
+ID=fedora
+VERSION_ID=43
+VARIANT_ID=workstation
+PRETTY_NAME="Fedora Linux 43 (Workstation Edition)"
