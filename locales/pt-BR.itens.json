@@ -1,0 +1,636 @@
+{
+  "itens": {
+    "rpmfusion": {
+      "nome": "RPM Fusion (livre e não-livre)",
+      "desc": "Repositório com codecs, drivers e apps que o Fedora não inclui."
+    },
+    "flatpak-flathub": {
+      "nome": "Flatpak e Flathub",
+      "desc": "Habilita a loja de apps Flathub."
+    },
+    "flathub-corrigir": {
+      "nome": "Corrigir Flathub duplicado",
+      "desc": "Mantém só o Flathub do sistema (o que o Fedora cria ao ativar os repositórios extras) e move para ele os apps do Flathub de usuário."
+    },
+    "terra-repo": {
+      "nome": "Terra Repository",
+      "desc": "Repositório comunitário com apps extras, com prioridade abaixo do Fedora e do RPM Fusion: só vem do Terra o que não existe nos outros repositórios."
+    },
+    "terra-extras": {
+      "nome": "Terra Extras",
+      "desc": "Subrepositórios do Terra (extras, mesa, nvidia, multimedia), com prioridade abaixo do Fedora e do RPM Fusion. Exige o Terra já ativado."
+    },
+    "remover-flatpak-fedora": {
+      "nome": "Remover o repositório Flatpak do Fedora",
+      "desc": "Remove os repositórios \"fedora\" e \"fedora-testing\" e os apps Flatpak instalados por eles. O Flathub não é tocado."
+    },
+    "codecs-essenciais": {
+      "nome": "Codecs multimídia completos",
+      "desc": "Troca o ffmpeg-free pelo completo e instala GStreamer e OpenH264."
+    },
+    "extras-tainted": {
+      "nome": "Reprodução de DVD e pacotes tainted",
+      "desc": "libdvdcss e repositórios tainted do RPM Fusion."
+    },
+    "fontes-microsoft": {
+      "nome": "Fontes Microsoft",
+      "desc": "Arial, Times New Roman e outras, para documentos compatíveis."
+    },
+    "amd-vulkan-mesa": {
+      "nome": "Vulkan e Mesa 3D (AMD)",
+      "desc": "Drivers gráficos abertos, incluindo 32 bits para jogos."
+    },
+    "amd-vaapi": {
+      "nome": "Aceleração de vídeo (AMD)",
+      "desc": "VA-API com codecs completos."
+    },
+    "amd-corectrl": {
+      "nome": "CoreCtrl",
+      "desc": "Controle de clocks, ventoinhas e energia da GPU."
+    },
+    "amd-lact": {
+      "nome": "LACT",
+      "desc": "Controle de GPU AMD (COPR ilyaz/LACT)."
+    },
+    "amd-overclock": {
+      "nome": "Liberar overclock da GPU AMD",
+      "desc": "Parâmetro de kernel amdgpu.ppfeaturemask."
+    },
+    "intel-media-driver": {
+      "nome": "Driver de mídia Intel (moderno)",
+      "desc": "Broadwell em diante e Arc."
+    },
+    "intel-media-legado": {
+      "nome": "Driver de mídia Intel (legado)",
+      "desc": "Para GPUs de 7ª geração ou anteriores."
+    },
+    "intel-utilitarios": {
+      "nome": "Utilitários de vídeo (Intel)",
+      "desc": ""
+    },
+    "nvidia-driver": {
+      "nome": "Driver NVIDIA proprietário + CUDA",
+      "desc": "O FAP identifica a sua placa e instala o driver certo (RPM Fusion). Compila o módulo no seu computador; com Secure Boot ligado, a chave precisa estar cadastrada antes."
+    },
+    "nvidia-vaapi": {
+      "nome": "Tradutor VA-API (NVIDIA)",
+      "desc": ""
+    },
+    "nvidia-vaapi-env": {
+      "nome": "Variáveis de ambiente de vídeo (NVIDIA)",
+      "desc": ""
+    },
+    "secureboot-chave": {
+      "nome": "Criar a chave de assinatura de módulos",
+      "desc": "Cria a chave local usada para assinar drivers compilados no seu computador (NVIDIA, r8168, wl). Depois ela precisa ser cadastrada no firmware."
+    },
+    "firmware-wifi-bt": {
+      "nome": "Firmwares de Wi-Fi, Bluetooth e placas",
+      "desc": "Subpacotes do linux-firmware. Não tem desfazer de propósito."
+    },
+    "driver-r8168": {
+      "nome": "Driver Realtek r8168",
+      "desc": ""
+    },
+    "driver-broadcom-wl": {
+      "nome": "Driver Broadcom Wi-Fi (wl)",
+      "desc": ""
+    },
+    "driver-openrazer": {
+      "nome": "OpenRazer + Polychromatic",
+      "desc": "Periféricos Razer (repositório oficial do projeto)."
+    },
+    "asusctl": {
+      "nome": "asusctl (controle do notebook ASUS ROG)",
+      "desc": "Perfis de energia e ventoinhas, teclado RGB e modos da GPU em notebooks ASUS ROG/TUF. Vem do repositório Terra e liga o serviço asusd."
+    },
+    "asusctl-rog-gui": {
+      "nome": "ROG Control Center",
+      "desc": "Interface gráfica do asusctl (perfis, ventoinhas, iluminação). Exige o asusctl."
+    },
+    "surface-repo": {
+      "nome": "Repositório linux-surface",
+      "desc": "Repositório oficial do projeto linux-surface (pkg.surfacelinux.com), com o kernel e o iptsd para Surface."
+    },
+    "surface-kernel": {
+      "nome": "Kernel Surface + iptsd (toque e caneta)",
+      "desc": "Instala o kernel-surface (drivers de energia e sensores da Microsoft) e o iptsd (tela de toque e caneta). O kernel padrão do Fedora continua instalado para você poder voltar a ele no menu de boot."
+    },
+    "surface-secureboot": {
+      "nome": "Secure Boot do Surface (chave do linux-surface)",
+      "desc": "Instala o pacote surface-secureboot, que pede o cadastro da chave do projeto no firmware. Na reinicialização aparece a tela azul (MokManager): escolha Enroll MOK, continue e digite a senha \"surface\". Sem isso o kernel Surface não inicia com Secure Boot ligado. O kernel Surface já inclui este passo sozinho quando o Secure Boot está ligado."
+    },
+    "tuxedo-repo": {
+      "nome": "Repositório TUXEDO",
+      "desc": "Repositório oficial da TUXEDO Computers (rpm.tuxedocomputers.com), com o Control Center e os drivers. Se não houver pacotes para a sua versão do Fedora, o DNF ignora o repositório."
+    },
+    "tuxedo-control-center": {
+      "nome": "TUXEDO Control Center + drivers",
+      "desc": "Painel para perfis de CPU, ventoinhas, brilho e limite de carga da bateria; os drivers tuxedo-drivers vêm junto."
+    },
+    "driver-xpadneo": {
+      "nome": "Controle Xbox sem fio (xpadneo)",
+      "desc": ""
+    },
+    "grupo-input": {
+      "nome": "Adicionar usuário ao grupo input",
+      "desc": "Necessário para alguns controles. Vale a partir do próximo login."
+    },
+    "regras-controles": {
+      "nome": "Regras udev para controles (Steam Devices)",
+      "desc": ""
+    },
+    "onlyoffice": {
+      "nome": "OnlyOffice",
+      "desc": ""
+    },
+    "obsidian": {
+      "nome": "Obsidian",
+      "desc": ""
+    },
+    "joplin": {
+      "nome": "Joplin",
+      "desc": ""
+    },
+    "vscode": {
+      "nome": "Visual Studio Code",
+      "desc": ""
+    },
+    "thunderbird": {
+      "nome": "Thunderbird",
+      "desc": ""
+    },
+    "okular": {
+      "nome": "Okular",
+      "desc": ""
+    },
+    "kate": {
+      "nome": "Kate",
+      "desc": ""
+    },
+    "foliate": {
+      "nome": "Foliate",
+      "desc": ""
+    },
+    "haruna": {
+      "nome": "Haruna",
+      "desc": ""
+    },
+    "vlc": {
+      "nome": "VLC",
+      "desc": ""
+    },
+    "spotify": {
+      "nome": "Spotify",
+      "desc": ""
+    },
+    "plex": {
+      "nome": "Plex",
+      "desc": ""
+    },
+    "stremio": {
+      "nome": "Stremio",
+      "desc": ""
+    },
+    "mpv": {
+      "nome": "MPV",
+      "desc": ""
+    },
+    "kodi": {
+      "nome": "Kodi",
+      "desc": ""
+    },
+    "web-netflix": {
+      "nome": "Netflix",
+      "desc": "Atalho web no menu do desktop (www.netflix.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-disneyplus": {
+      "nome": "Disney+",
+      "desc": "Atalho web no menu do desktop (www.disneyplus.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-primevideo": {
+      "nome": "Prime Video",
+      "desc": "Atalho web no menu do desktop (www.primevideo.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-hbomax": {
+      "nome": "HBO Max",
+      "desc": "Atalho web no menu do desktop (www.hbomax.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-globoplay": {
+      "nome": "Globoplay",
+      "desc": "Atalho web no menu do desktop (globoplay.globo.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-appletv": {
+      "nome": "Apple TV",
+      "desc": "Atalho web no menu do desktop (tv.apple.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-paramount": {
+      "nome": "Paramount+",
+      "desc": "Atalho web no menu do desktop (www.paramountplus.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-crunchyroll": {
+      "nome": "Crunchyroll",
+      "desc": "Atalho web no menu do desktop (www.crunchyroll.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-mubi": {
+      "nome": "MUBI",
+      "desc": "Atalho web no menu do desktop (mubi.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-plutotv": {
+      "nome": "Pluto TV",
+      "desc": "Atalho web no menu do desktop (pluto.tv), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-youtube": {
+      "nome": "YouTube",
+      "desc": "Atalho web no menu do desktop (www.youtube.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-twitch": {
+      "nome": "Twitch",
+      "desc": "Atalho web no menu do desktop (www.twitch.tv), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-ytmusic": {
+      "nome": "YouTube Music",
+      "desc": "Atalho web no menu do desktop (music.youtube.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-deezer": {
+      "nome": "Deezer",
+      "desc": "Atalho web no menu do desktop (www.deezer.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "web-tidal": {
+      "nome": "TIDAL",
+      "desc": "Atalho web no menu do desktop (listen.tidal.com), com o logo do serviço. Não há app oficial para Linux."
+    },
+    "pinta": {
+      "nome": "Pinta",
+      "desc": ""
+    },
+    "cura": {
+      "nome": "Cura",
+      "desc": ""
+    },
+    "upscayl": {
+      "nome": "Upscayl",
+      "desc": ""
+    },
+    "xnviewmp": {
+      "nome": "XnView MP",
+      "desc": ""
+    },
+    "freecad": {
+      "nome": "FreeCAD",
+      "desc": ""
+    },
+    "drawy": {
+      "nome": "Drawy",
+      "desc": ""
+    },
+    "krita": {
+      "nome": "Krita",
+      "desc": ""
+    },
+    "inkscape": {
+      "nome": "Inkscape",
+      "desc": ""
+    },
+    "gimp": {
+      "nome": "GIMP",
+      "desc": ""
+    },
+    "darktable": {
+      "nome": "Darktable",
+      "desc": ""
+    },
+    "librecad": {
+      "nome": "LibreCAD",
+      "desc": ""
+    },
+    "zoom": {
+      "nome": "Zoom",
+      "desc": ""
+    },
+    "discord": {
+      "nome": "Discord",
+      "desc": ""
+    },
+    "telegram": {
+      "nome": "Telegram",
+      "desc": ""
+    },
+    "packet": {
+      "nome": "Packet",
+      "desc": ""
+    },
+    "chromium": {
+      "nome": "Chromium",
+      "desc": ""
+    },
+    "firefox": {
+      "nome": "Firefox",
+      "desc": ""
+    },
+    "opera": {
+      "nome": "Opera",
+      "desc": ""
+    },
+    "brave": {
+      "nome": "Brave",
+      "desc": ""
+    },
+    "vivaldi": {
+      "nome": "Vivaldi",
+      "desc": ""
+    },
+    "edge": {
+      "nome": "Microsoft Edge",
+      "desc": ""
+    },
+    "kdenlive": {
+      "nome": "Kdenlive",
+      "desc": ""
+    },
+    "shotcut": {
+      "nome": "Shotcut",
+      "desc": ""
+    },
+    "avidemux": {
+      "nome": "Avidemux",
+      "desc": ""
+    },
+    "drift": {
+      "nome": "Drift",
+      "desc": ""
+    },
+    "blender": {
+      "nome": "Blender",
+      "desc": ""
+    },
+    "audacity": {
+      "nome": "Audacity",
+      "desc": ""
+    },
+    "pitivi": {
+      "nome": "Pitivi",
+      "desc": ""
+    },
+    "ardour": {
+      "nome": "Ardour",
+      "desc": ""
+    },
+    "lmms": {
+      "nome": "LMMS",
+      "desc": ""
+    },
+    "gear-lever": {
+      "nome": "Gear Lever",
+      "desc": ""
+    },
+    "localsend": {
+      "nome": "LocalSend",
+      "desc": ""
+    },
+    "warpinator": {
+      "nome": "Warpinator",
+      "desc": ""
+    },
+    "keepassxc": {
+      "nome": "KeePassXC",
+      "desc": ""
+    },
+    "impressao": {
+      "nome": "Impressão (CUPS + Avahi)",
+      "desc": "Impressoras locais e de rede."
+    },
+    "samba": {
+      "nome": "Compartilhamento de arquivos (Samba)",
+      "desc": ""
+    },
+    "obs-studio": {
+      "nome": "OBS Studio",
+      "desc": ""
+    },
+    "easyeffects": {
+      "nome": "EasyEffects",
+      "desc": ""
+    },
+    "obs-camera-virtual": {
+      "nome": "Câmera virtual do OBS",
+      "desc": ""
+    },
+    "qemu-kvm": {
+      "nome": "QEMU/KVM + virt-manager",
+      "desc": ""
+    },
+    "virtualbox": {
+      "nome": "VirtualBox",
+      "desc": ""
+    },
+    "fuse2-libs": {
+      "nome": "FUSE 2 (necessário para AppImages)",
+      "desc": "Biblioteca que os AppImages precisam para abrir."
+    },
+    "epic-launcher": {
+      "nome": "Epic Games Launcher",
+      "desc": ""
+    },
+    "openshot": {
+      "nome": "OpenShot (AppImage oficial)",
+      "desc": ""
+    },
+    "steam": {
+      "nome": "Steam",
+      "desc": ""
+    },
+    "heroic": {
+      "nome": "Heroic Games Launcher",
+      "desc": ""
+    },
+    "lutris": {
+      "nome": "Lutris",
+      "desc": ""
+    },
+    "bottles": {
+      "nome": "Bottles",
+      "desc": ""
+    },
+    "protonup-qt": {
+      "nome": "ProtonUp-Qt",
+      "desc": ""
+    },
+    "retroarch": {
+      "nome": "RetroArch",
+      "desc": ""
+    },
+    "dolphin": {
+      "nome": "Dolphin",
+      "desc": ""
+    },
+    "pcsx2": {
+      "nome": "PCSX2",
+      "desc": ""
+    },
+    "rpcs3": {
+      "nome": "RPCS3",
+      "desc": ""
+    },
+    "duckstation": {
+      "nome": "DuckStation",
+      "desc": ""
+    },
+    "wine": {
+      "nome": "Wine",
+      "desc": ""
+    },
+    "winetricks": {
+      "nome": "Winetricks",
+      "desc": ""
+    },
+    "gamemode": {
+      "nome": "GameMode",
+      "desc": ""
+    },
+    "mangohud": {
+      "nome": "MangoHud",
+      "desc": ""
+    },
+    "goverlay": {
+      "nome": "Goverlay",
+      "desc": ""
+    },
+    "gamescope": {
+      "nome": "Gamescope",
+      "desc": ""
+    },
+    "vkbasalt": {
+      "nome": "vkBasalt",
+      "desc": ""
+    },
+    "jstest-gtk": {
+      "nome": "Preferências de joysticks",
+      "desc": ""
+    },
+    "ntsync": {
+      "nome": "NTSYNC (sincronização rápida para Wine/Proton)",
+      "desc": "Exige kernel 6.14 ou mais novo. O pacote é mantido ao desfazer."
+    },
+    "dev-ferramentas": {
+      "nome": "Ferramentas de compilação (gcc, make…)",
+      "desc": "Grupo \"development-tools\" do Fedora."
+    },
+    "git": {
+      "nome": "Git",
+      "desc": ""
+    },
+    "podman": {
+      "nome": "Podman",
+      "desc": ""
+    },
+    "distrobox": {
+      "nome": "Distrobox",
+      "desc": ""
+    },
+    "nodejs": {
+      "nome": "Node.js",
+      "desc": ""
+    },
+    "python3-pip": {
+      "nome": "Python (pip)",
+      "desc": ""
+    },
+    "mais-memoria-virtual": {
+      "nome": "Mais memória virtual para jogos",
+      "desc": "Evita travamentos em jogos que mapeiam muita memória."
+    },
+    "tcp-bbr": {
+      "nome": "Rede mais rápida (TCP BBR)",
+      "desc": ""
+    },
+    "zram-zstd": {
+      "nome": "ZRAM com zstd e ajustes de memória",
+      "desc": "Compressão zstd no swap em RAM (zram), com tamanho e swappiness escolhidos pela sua quantidade de memória. Entra em vigor após reiniciar; desfazer só apaga os arquivos do FAP."
+    },
+    "audio-tempo-real": {
+      "nome": "Prioridade de tempo real para áudio",
+      "desc": ""
+    },
+    "dnf-velocidade": {
+      "nome": "Downloads mais rápidos no DNF",
+      "desc": ""
+    },
+    "idioma-ptbr": {
+      "nome": "Idioma e corretor em português do Brasil",
+      "desc": ""
+    },
+    "relogio-dual-boot": {
+      "nome": "Relógio correto em dual-boot com Windows",
+      "desc": ""
+    },
+    "avisos-atualizacao": {
+      "nome": "Avisar de atualizações só de tempos em tempos",
+      "desc": "Você escolhe o intervalo (5, 15 ou 30 dias). Muda só a frequência do aviso de que há atualizações; não instala nada sozinho. Desfazer devolve o padrão do Fedora."
+    },
+    "limpeza-sistema": {
+      "nome": "Limpar cache e pacotes órfãos",
+      "desc": ""
+    },
+    "remover-kernel": {
+      "nome": "Remover um kernel antigo",
+      "desc": ""
+    },
+    "grub-rescue": {
+      "nome": "Recriar a entrada de recuperação do GRUB",
+      "desc": "Remove a entrada de recuperação (rescue) antiga e cria outra a partir do kernel que está em uso agora."
+    },
+    "eac-kexec": {
+      "nome": "EAC: desabilitar kexec (antigo)",
+      "desc": "Ajuste antigo: grava um arquivo que desabilita o kexec em TODOS os boots. A entrada Fedora-EAC já desabilita o kexec só nela; use isto apenas para remover o que uma versão anterior do FAP aplicou."
+    },
+    "eac-entrada-boot": {
+      "nome": "EAC: entrada de boot separada",
+      "desc": "Cria no menu de boot a entrada \"Fedora-EAC\", com as proteções que o Easy Anti-Cheat pede. O seu boot normal não muda."
+    },
+    "painel-sistema": {
+      "nome": "Painel do sistema",
+      "desc": ""
+    },
+    "top-processos": {
+      "nome": "Processos que mais consomem",
+      "desc": ""
+    },
+    "armazenamento": {
+      "nome": "Armazenamento e partições",
+      "desc": ""
+    },
+    "erros-recentes": {
+      "nome": "Erros recentes (24 h)",
+      "desc": ""
+    },
+    "verificar-aceleracao": {
+      "nome": "Verificar aceleração de vídeo",
+      "desc": ""
+    },
+    "estado-ajustes": {
+      "nome": "Estado dos ajustes aplicados",
+      "desc": ""
+    },
+    "selinux-status": {
+      "nome": "Status do SELinux",
+      "desc": ""
+    },
+    "zram-estado": {
+      "nome": "Estado do ZRAM",
+      "desc": ""
+    },
+    "versao-fedora": {
+      "nome": "Versão do Fedora e variante",
+      "desc": ""
+    },
+    "selinux-ferramentas": {
+      "nome": "Ferramentas de diagnóstico do SELinux",
+      "desc": ""
+    },
+    "gsmartcontrol": {
+      "nome": "GSmartControl (saúde dos discos)",
+      "desc": ""
+    }
+  }
+}
