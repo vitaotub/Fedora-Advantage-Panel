@@ -1,0 +1,13 @@
+{
+  "name": "fap",
+  "version": "2.0.0",
+  "description": "FAP — Fedora Advantage Panel 2.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "manifesto": "node tools/gerar-manifesto.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {},
+  "license": "GPL-3.0"
+}
