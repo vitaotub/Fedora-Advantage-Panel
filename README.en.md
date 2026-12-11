@@ -155,5 +155,6 @@ FAP 2.0 is developed by [vitaotub](https://github.com/vitaotub), with help from 
 | | Who | Helped with |
 |---|---|---|
 | <img src="web/img/colaboradores/fgc.jpg" width="56" alt="FGC"> | **FGC**: [YouTube @FGC_0647](https://www.youtube.com/@FGC_0647) · [Telegram @FoxtrotGolfCharlie](https://t.me/FoxtrotGolfCharlie) | All the NVIDIA graphics card testing (RTX 5060) and testing of the whole of FAP |
+| <img src="web/img/colaboradores/paulinho.jpg" width="56" alt="Paulinho Soares"> | **Paulinho Soares**: [Telegram @Paulim_Tec](https://t.me/Paulim_Tec) | Testing and bug reports |
 
 They also appear under **Advanced mode → About FAP → Acknowledgements**. The list lives in `web/colaboradores.json`.

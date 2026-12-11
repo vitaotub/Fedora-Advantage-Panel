@@ -3,6 +3,15 @@
 Versionamento do FAP 2: **2.0.0** é a primeira versão; correções viram **2.0.1**, **2.0.2**…; recursos novos ou
 atualizações grandes viram **2.1.0**, **2.2.0**… e uma mudança de série vira **3.0.0**. Sem datas no número.
 
+## 2.0.1
+
+Novo colaborador: **Paulinho Soares** ([Telegram @Paulim_Tec](https://t.me/Paulim_Tec)), que ajudou com testes e relatos de bugs. Ele aparece em Sobre o FAP e nos READMEs.
+
+Correções:
+
+- **Fontes Microsoft no Fedora 45:** o instalador oficial (mscorefonts2) é um `.rpm` sem assinatura, que o Fedora 45 recusa sem confirmação explícita. O FAP agora confirma esse arquivo (e só ele) com `dnf install --no-gpgchecks --setopt=localpkg_gpgcheck=0`, com plano B `rpm -Uvh --nosignature`, e avisa no log.
+- **Tela de execução:** sob a barra de progresso aparece só o nome do item em andamento; comandos, saídas e avisos ficam apenas na área de log.
+
 ## 2.0.0
 
 Agradecimentos: FGC ([YouTube @FGC_0647](https://www.youtube.com/@FGC_0647) · [Telegram @FoxtrotGolfCharlie](https://t.me/FoxtrotGolfCharlie)), pelos testes com placa de vídeo NVIDIA e do FAP inteiro, e a todos que ajudaram com ideias, sugestões e feedback.
