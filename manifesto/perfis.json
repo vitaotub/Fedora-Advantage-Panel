@@ -1,0 +1,341 @@
+{
+  "versao": 1,
+  "essencial": [
+    "rpmfusion",
+    "flatpak-flathub",
+    "codecs-essenciais",
+    "idioma-ptbr",
+    "firefox"
+  ],
+  "perfis": [
+    {
+      "id": "vindo-do-windows",
+      "icone": "swap",
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "codecs-essenciais",
+        "fontes-microsoft",
+        "relogio-dual-boot",
+        "onlyoffice",
+        "vlc",
+        "bottles",
+        "wine",
+        "idioma-ptbr",
+        "firefox"
+      ],
+      "porGpu": {
+        "amd": [
+          "amd-vulkan-mesa",
+          "amd-vaapi"
+        ],
+        "intel": [
+          "intel-media-driver"
+        ]
+      }
+    },
+    {
+      "id": "casa-escritorio",
+      "icone": "home",
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "codecs-essenciais",
+        "fontes-microsoft",
+        "onlyoffice",
+        "thunderbird",
+        "okular",
+        "keepassxc",
+        "localsend",
+        "impressao",
+        "firefox",
+        "vlc",
+        "idioma-ptbr",
+        "obsidian",
+        "joplin",
+        "kate",
+        "foliate",
+        "warpinator",
+        "samba",
+        "gear-lever",
+        "chromium",
+        "brave",
+        "opera",
+        "vivaldi",
+        "edge",
+        "zoom",
+        "discord",
+        "telegram",
+        "packet"
+      ],
+      "opcionais": [
+        "obsidian",
+        "joplin",
+        "kate",
+        "foliate",
+        "warpinator",
+        "samba",
+        "gear-lever",
+        "chromium",
+        "brave",
+        "opera",
+        "vivaldi",
+        "edge",
+        "zoom",
+        "discord",
+        "telegram",
+        "packet"
+      ]
+    },
+    {
+      "id": "jogos",
+      "icone": "gamepad",
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "codecs-essenciais",
+        "steam",
+        "heroic",
+        "lutris",
+        "bottles",
+        "protonup-qt",
+        "wine",
+        "gamemode",
+        "mangohud",
+        "gamescope",
+        "ntsync",
+        "mais-memoria-virtual",
+        "zram-zstd",
+        "grupo-input",
+        "regras-controles",
+        "winetricks",
+        "goverlay",
+        "vkbasalt",
+        "jstest-gtk",
+        "retroarch",
+        "dolphin",
+        "pcsx2",
+        "rpcs3",
+        "duckstation",
+        "epic-launcher"
+      ],
+      "porGpu": {
+        "amd": [
+          "amd-vulkan-mesa",
+          "amd-vaapi"
+        ],
+        "nvidia": [
+          "nvidia-driver"
+        ],
+        "intel": [
+          "intel-media-driver"
+        ]
+      },
+      "opcionais": [
+        "winetricks",
+        "goverlay",
+        "vkbasalt",
+        "jstest-gtk",
+        "retroarch",
+        "dolphin",
+        "pcsx2",
+        "rpcs3",
+        "duckstation",
+        "epic-launcher"
+      ],
+      "atalhos": [
+        {
+          "rota": "/eac",
+          "chave": "eac"
+        }
+      ]
+    },
+    {
+      "id": "entretenimento",
+      "icone": "film",
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "codecs-essenciais",
+        "vlc",
+        "mpv",
+        "haruna",
+        "kodi",
+        "spotify",
+        "plex",
+        "stremio",
+        "web-netflix",
+        "web-disneyplus",
+        "web-primevideo",
+        "web-hbomax",
+        "web-globoplay",
+        "web-appletv",
+        "web-paramount",
+        "web-crunchyroll",
+        "web-mubi",
+        "web-plutotv",
+        "web-youtube",
+        "web-twitch",
+        "web-ytmusic",
+        "web-deezer",
+        "web-tidal"
+      ],
+      "porGpu": {
+        "amd": [
+          "amd-vaapi"
+        ],
+        "intel": [
+          "intel-media-driver"
+        ]
+      }
+    },
+    {
+      "id": "design",
+      "icone": "palette",
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "fontes-microsoft",
+        "krita",
+        "inkscape",
+        "gimp",
+        "darktable",
+        "blender",
+        "pinta",
+        "upscayl",
+        "xnviewmp",
+        "cura",
+        "freecad",
+        "drawy",
+        "librecad",
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "limpeza-sistema"
+      ],
+      "opcionais": [
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "limpeza-sistema"
+      ]
+    },
+    {
+      "id": "producao",
+      "icone": "sliders",
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "codecs-essenciais",
+        "obs-studio",
+        "obs-camera-virtual",
+        "easyeffects",
+        "kdenlive",
+        "shotcut",
+        "openshot",
+        "avidemux",
+        "pitivi",
+        "drift",
+        "audacity",
+        "ardour",
+        "lmms",
+        "audio-tempo-real",
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "limpeza-sistema"
+      ],
+      "porGpu": {
+        "amd": [
+          "amd-vaapi"
+        ],
+        "intel": [
+          "intel-media-driver"
+        ]
+      },
+      "opcionais": [
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "limpeza-sistema"
+      ]
+    },
+    {
+      "id": "desenvolvimento",
+      "icone": "code",
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "dev-ferramentas",
+        "git",
+        "podman",
+        "distrobox",
+        "nodejs",
+        "python3-pip",
+        "vscode",
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "dnf-velocidade",
+        "tcp-bbr",
+        "limpeza-sistema"
+      ],
+      "opcionais": [
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "dnf-velocidade",
+        "tcp-bbr",
+        "limpeza-sistema"
+      ]
+    },
+    {
+      "id": "virtualizacao",
+      "icone": "cpu",
+      "avisos": [
+        "virtualizacao-bios"
+      ],
+      "itens": [
+        "rpmfusion",
+        "flatpak-flathub",
+        "qemu-kvm",
+        "virtualbox",
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "limpeza-sistema"
+      ],
+      "opcionais": [
+        "virtualbox",
+        "zram-zstd",
+        "mais-memoria-virtual",
+        "limpeza-sistema"
+      ]
+    },
+    {
+      "id": "notebooks",
+      "icone": "laptop",
+      "itens": [],
+      "porHw": {
+        "asus-rog": [
+          "asusctl",
+          "asusctl-rog-gui"
+        ],
+        "surface": [
+          "surface-repo",
+          "surface-secureboot",
+          "surface-kernel"
+        ],
+        "tuxedo": [
+          "tuxedo-repo",
+          "tuxedo-control-center"
+        ],
+        "razer": [
+          "driver-openrazer"
+        ]
+      }
+    }
+  ],
+  "essencialPorGpu": {
+    "amd": [
+      "amd-vulkan-mesa",
+      "amd-vaapi"
+    ],
+    "intel": [
+      "intel-media-driver"
+    ]
+  }
+}

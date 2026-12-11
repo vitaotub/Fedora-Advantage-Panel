@@ -1,0 +1,6820 @@
+{
+  "versao": 1,
+  "itens": [
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm-todos",
+        "pkgs": [
+          "rpmfusion-free-release",
+          "rpmfusion-nonfree-release"
+        ]
+      },
+      "aplicar": [
+        {
+          "t": "rpmfusion"
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "rpmfusion-*-appstream-data"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "makecache"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "rpmfusion-free-release",
+            "rpmfusion-nonfree-release"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "remover-arrasta-pacotes"
+      ],
+      "atomic": "bloqueia",
+      "id": "rpmfusion",
+      "grupo": "base",
+      "tipo": "repo",
+      "mecanismo": "dnf",
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak-remote",
+        "id": "flathub"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "flatpak"
+          ],
+          "seFalta": "flatpak"
+        },
+        {
+          "t": "flatpak",
+          "seSemFlathub": true,
+          "args": [
+            "remote-add",
+            "--system",
+            "--if-not-exists",
+            "flathub",
+            "https://dl.flathub.org/repo/flathub.flatpakrepo"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "remote-delete",
+            "{escopo}",
+            "--force",
+            "flathub"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "flathub-desfazer"
+      ],
+      "atomic": "permite",
+      "id": "flatpak-flathub",
+      "grupo": "base",
+      "tipo": "repo",
+      "mecanismo": "flatpak",
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flathub-unico"
+      },
+      "aplicar": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" XDG_DATA_HOME=\"$H/.local/share\" XDG_CONFIG_HOME=\"$H/.config\" flatpak \"$@\"; }\nflatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nAPPS=$(UF list --user --app --columns=application,origin 2>/dev/null | awk '$2==\"flathub\" {print $1}') || true\nif [ -n \"$APPS\" ]; then flatpak install --system -y flathub $APPS; UF uninstall --user -y $APPS; fi\nif UF remotes --user --columns=name 2>/dev/null | grep -qx flathub; then UF remote-delete --user --force flathub; fi\nUF uninstall --user --unused -y || true"
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [
+        "flathub-corrigir"
+      ],
+      "atomic": "permite",
+      "id": "flathub-corrigir",
+      "grupo": "base",
+      "tipo": "ajuste",
+      "mecanismo": "flatpak",
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "terra-release"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "--nogpgcheck",
+            "--repofrompath",
+            "terra,https://repos.fyralabs.com/terra$releasever",
+            "terra-release"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "setopt",
+            "terra.priority=150"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "terra-release"
+          ]
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/terra.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "terra-repo",
+      "grupo": "base",
+      "tipo": "repo",
+      "mecanismo": "dnf",
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [
+        "terra-repo"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "terra-release-extras"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "terra-release-extras",
+            "terra-release-mesa",
+            "terra-release-nvidia",
+            "terra-release-multimedia"
+          ]
+        },
+        {
+          "t": "sh",
+          "script": "dnf config-manager setopt terra-extras.priority=150\ndnf config-manager setopt terra-mesa.priority=150\ndnf config-manager setopt terra-nvidia.priority=150\ndnf config-manager setopt terra-multimedia.priority=150"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "terra-release-extras",
+            "terra-release-mesa",
+            "terra-release-nvidia",
+            "terra-release-multimedia"
+          ]
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/terra-extras.repo"
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/terra-mesa.repo"
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/terra-nvidia.repo"
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/terra-multimedia.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "terra-prioridade"
+      ],
+      "atomic": "bloqueia",
+      "id": "terra-extras",
+      "grupo": "base",
+      "tipo": "repo",
+      "mecanismo": "dnf",
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak-remote-ausente",
+        "ids": [
+          "fedora",
+          "fedora-testing"
+        ]
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "APPS=$(flatpak list --system --app --columns=application,origin | awk '$2==\"fedora\" || $2==\"fedora-testing\" {print $1}') || true\n[ -z \"$APPS\" ] || flatpak uninstall --system -y --delete-data $APPS\nfor R in fedora fedora-testing; do if flatpak remotes --system --columns=name | grep -qx \"$R\"; then flatpak remote-delete --system --force \"$R\"; fi; done\nflatpak uninstall --system --unused -y || true"
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [
+        "remover-flatpak-fedora"
+      ],
+      "atomic": "permite",
+      "id": "remover-flatpak-fedora",
+      "grupo": "base",
+      "tipo": "ajuste",
+      "mecanismo": "flatpak",
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "ffmpeg"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "swap",
+            "ffmpeg-free",
+            "ffmpeg",
+            "--allowerasing",
+            "-y"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "group",
+            "install",
+            "multimedia",
+            "--allowerasing",
+            "--setopt=install_weak_deps=False",
+            "--exclude=PackageKit-gstreamer-plugin",
+            "-y"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "setopt",
+            "fedora-cisco-openh264.enabled=1"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "gstreamer1-plugin-openh264",
+            "mozilla-openh264",
+            "ffmpegthumbnailer"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "codecs-essenciais",
+      "grupo": "base",
+      "tipo": "config",
+      "mecanismo": "dnf",
+      "sessao": "codecs"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "libdvdcss"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "rpmfusion-free-release-tainted",
+            "rpmfusion-nonfree-release-tainted"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "libdvdcss"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "extras-tainted",
+      "grupo": "base",
+      "tipo": "config",
+      "mecanismo": "dnf",
+      "sessao": "codecs"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "fontes",
+        "familias": [
+          "Andale Mono",
+          "Arial",
+          "Arial Black",
+          "Comic Sans MS",
+          "Courier New",
+          "Georgia",
+          "Impact",
+          "Times New Roman",
+          "Trebuchet MS",
+          "Verdana",
+          "Webdings"
+        ],
+        "arquivos": [
+          "andalemo.ttf",
+          "arial.ttf",
+          "ariblk.ttf",
+          "comic.ttf",
+          "cour.ttf",
+          "georgia.ttf",
+          "impact.ttf",
+          "times.ttf",
+          "trebuc.ttf",
+          "verdana.ttf",
+          "webdings.ttf"
+        ]
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "curl",
+            "cabextract",
+            "fontconfig"
+          ]
+        },
+        {
+          "t": "sh",
+          "script": "set -e; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; curl -fL https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm -o \"$T/f.rpm\"; dnf install -y \"$T/f.rpm\"; fc-cache -f; for f in arial.ttf times.ttf verdana.ttf cour.ttf; do ls /usr/share/fonts/msttcore/ 2>/dev/null | grep -qix \"$f\" || { echo \"As fontes não foram baixadas (sem internet ou o site SourceForge fora do ar): falta $f\" >&2; exit 1; }; done; echo \"Fontes instaladas em /usr/share/fonts/msttcore\""
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh",
+          "script": "dnf remove -y msttcore-fonts-installer || true; rm -rf /usr/share/fonts/msttcore /usr/share/fonts/microsoft; fc-cache -f; echo \"Removidas as fontes do FAP (/usr/share/fonts/msttcore). Fontes que você instalou em outra pasta não são apagadas pelo FAP.\""
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "download-externo"
+      ],
+      "atomic": "bloqueia",
+      "id": "fontes-microsoft",
+      "grupo": "base",
+      "tipo": "config",
+      "mecanismo": "dnf",
+      "sessao": "codecs"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": "amd",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "mesa-vulkan-drivers"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "mesa-vulkan-drivers",
+            "mesa-vulkan-drivers.i686",
+            "vulkan-tools",
+            "vulkan-loader",
+            "mesa-dri-drivers",
+            "mesa-dri-drivers.i686"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "amd-vulkan-mesa",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": "amd",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "mesa-va-drivers-freeworld"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "mesa-va-drivers-freeworld",
+            "libva-utils"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "amd-vaapi",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": "amd",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "corectrl"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "corectrl"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "corectrl"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "amd-corectrl",
+      "grupo": "hardware",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": "amd",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "lact"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "copr",
+            "enable",
+            "-y",
+            "ilyaz/LACT"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "lact"
+          ]
+        },
+        {
+          "t": "systemctl",
+          "args": [
+            "enable",
+            "--now",
+            "lactd"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "systemctl",
+          "args": [
+            "disable",
+            "--now",
+            "lactd"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "lact"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "copr",
+            "disable",
+            "-y",
+            "ilyaz/LACT"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "amd-lact",
+      "grupo": "hardware",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "origem": "copr",
+      "sessao": "video"
+    },
+    {
+      "risco": "medio",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": "amd",
+      "detecta": {
+        "tipo": "cmdline",
+        "arg": "amdgpu.ppfeaturemask=0xffffffff"
+      },
+      "aplicar": [
+        {
+          "t": "grubby",
+          "args": [
+            "--args=amdgpu.ppfeaturemask=0xffffffff"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "grubby",
+          "args": [
+            "--remove-args=amdgpu.ppfeaturemask=0xffffffff"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "amd-overclock",
+      "grupo": "hardware",
+      "tipo": "ajuste",
+      "mecanismo": "grubby",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [
+        "intel-media-legado"
+      ],
+      "hw": "intel",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "intel-media-driver"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "intel-media-driver"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "intel-media-driver",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [
+        "intel-media-driver"
+      ],
+      "hw": "intel",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "libva-intel-driver"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "libva-intel-driver"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "intel-media-legado",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": "intel",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "gstreamer1-vaapi"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "libva-utils",
+            "gstreamer1-vaapi"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "intel-utilitarios",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "video"
+    },
+    {
+      "risco": "alto",
+      "reinicio": true,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": "nvidia",
+      "detecta": {
+        "tipo": "rpm-algum",
+        "pkgs": [
+          "akmod-nvidia",
+          "akmod-nvidia-open",
+          "akmod-nvidia-580xx"
+        ]
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmods",
+            "kmodtool",
+            "mokutil",
+            "openssl"
+          ],
+          "seSecureBoot": true,
+          "exigeChaveSb": true
+        },
+        {
+          "t": "kmodgenca",
+          "seSecureBoot": true
+        },
+        {
+          "t": "sh",
+          "script": "set +e\nLSPCI=$(command -v lspci 2>/dev/null || echo /usr/sbin/lspci)\n[ -x \"$LSPCI\" ] || { echo \"lspci não encontrado (instale o pacote pciutils).\"; exit 1; }\nM=$(\"$LSPCI\" -nn 2>/dev/null | grep -iE '10de:' | grep -iE 'vga|3d|display' | head -1)\n[ -n \"$M\" ] || { echo \"Nenhuma placa NVIDIA detectada.\"; exit 1; }\necho \"Placa detectada: $M\"\nif echo \"$M\" | grep -Eiq '\\bgb2[0-9]|rtx 50[0-9]{2}\\b|blackwell'; then TIPO=blackwell; NOME='Blackwell (RTX 50xx)'; PKG=akmod-nvidia-open; CUDA=xorg-x11-drv-nvidia-cuda; BLOQ=0;\nelif echo \"$M\" | grep -Eiq '\\bad1[0-9]|rtx 40[0-9]{2}\\b|ada lovelace'; then TIPO=ada; NOME='Ada Lovelace (RTX 40xx)'; PKG=akmod-nvidia; CUDA=xorg-x11-drv-nvidia-cuda; BLOQ=0;\nelif echo \"$M\" | grep -Eiq '\\bga10|rtx 30[0-9]{2}\\b'; then TIPO=ampere; NOME='Ampere (RTX 30xx)'; PKG=akmod-nvidia; CUDA=xorg-x11-drv-nvidia-cuda; BLOQ=0;\nelif echo \"$M\" | grep -Eiq '\\btu1[0-9]|rtx 20[0-9]{2}\\b|gtx 16[0-9]{2}\\b|turing|titan rtx'; then TIPO=turing; NOME='Turing (RTX 20xx / GTX 16xx)'; PKG=akmod-nvidia; CUDA=xorg-x11-drv-nvidia-cuda; BLOQ=0;\nelif echo \"$M\" | grep -Eiq '\\bgm[0-9]|\\bgp[0-9]|\\bgv1|\\btitan\\b|gtx (745|750)\\b|mx[0-9]{3}|gtx 8[0-9]{2}m|gtx 9[0-9]{2}\\b|gtx 10[0-9]{2}\\b|gt 10[0-9]{2}\\b|quadro [mp]|tesla [mp]|volta|gv100'; then TIPO=maxwell_pascal; NOME='Maxwell / Pascal / Volta'; PKG=akmod-nvidia-580xx; CUDA=xorg-x11-drv-nvidia-580xx-cuda; BLOQ=0;\nelif echo \"$M\" | grep -Eiq '\\bgk[0-9]|\\bgtx? [67][0-9]{2}\\b|quadro k|tesla k'; then TIPO=kepler; NOME='Kepler'; PKG=akmod-nvidia-470xx; CUDA=; BLOQ=1;\nelif echo \"$M\" | grep -Eiq '\\bgf[0-9]|\\bgtx? [45][0-9]{2}\\b|quadro [4-7][0-9]{3}|tesla 20[0-9]{2}'; then TIPO=fermi; NOME='Fermi'; PKG=akmod-nvidia-390xx; CUDA=; BLOQ=1;\nelse TIPO=desconhecida; NOME='Desconhecida (assumindo Turing ou mais nova)'; PKG=akmod-nvidia; CUDA=xorg-x11-drv-nvidia-cuda; BLOQ=0; fi\necho \"Série: $NOME. Driver escolhido: $PKG\"\nif [ \"$BLOQ\" = 1 ]; then\n  echo \"Esta série exige o servidor gráfico Xorg, que o Fedora não oferece mais. O FAP não instala driver para ela: continue com o driver livre nouveau, que já vem no Fedora.\"\n  exit 1\nfi\ncancelar() { shutdown -c 2>/dev/null || true; echo \"Reinício de segurança cancelado.\"; }\nreverter() {\n  echo \"--- Log de falha do akmod ---\"; tail -n 20 /var/cache/akmods/nvidia*/*.failed.log 2>/dev/null\n  echo \"--- Revertendo a instalação ---\"\n  dnf remove -y \"$PKG\" ${CUDA:+\"$CUDA\"} 2>/dev/null || true\n  dracut -f 2>/dev/null || true\n  echo \"Driver revertido: o nouveau continua ativo.\"\n  cancelar; exit 1\n}\nshutdown -r +10 \"FAP: reiniciando para carregar o driver NVIDIA\" 2>/dev/null || true\necho \"Reinício de segurança agendado para daqui a 10 minutos (cancelar: sudo shutdown -c).\"\ndnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1 2>/dev/null || true\ndnf install -y kernel-devel-matched kernel-headers kmodtool akmods || true\n# Só conta como \"outra série\" o que realmente conflita. O akmod-nvidia-open traz o akmod-nvidia como dependência: isso não é outro driver.\ncase \"$PKG\" in akmod-nvidia-open) CONF=\"akmod-nvidia-580xx\";; akmod-nvidia-580xx) CONF=\"akmod-nvidia akmod-nvidia-open\";; *) CONF=\"akmod-nvidia-580xx\";; esac\nOUTRO=0; for p in $CONF; do rpm -q \"$p\" >/dev/null 2>&1 && OUTRO=1; done\nif [ \"$OUTRO\" = 1 ]; then\n  echo \"Trocando o driver NVIDIA instalado pelo da série correta...\"\n  dnf remove -y 'akmod-nvidia*' 'xorg-x11-drv-nvidia*' || { echo \"Não foi possível remover o driver anterior.\"; cancelar; exit 1; }\nfi\necho \"Instalando $PKG ${CUDA}...\"\ndnf install -y \"$PKG\" ${CUDA:+\"$CUDA\"} || { echo \"dnf falhou.\"; cancelar; exit 1; }\necho \"Compilando o módulo (de 2 a 10 minutos; nada trava, é assim mesmo). Não use o computador agora.\"\n# -x (nome exato do processo): com -f o pkill casaria com a linha de comando deste próprio script e o encerraria.\npkill -x akmods 2>/dev/null; sleep 1\nnice -n 19 ionice -c 3 /usr/sbin/akmods --force || reverter\nmodinfo -F version nvidia >/dev/null 2>&1 || reverter\necho \"Módulo NVIDIA compilado com sucesso: versão $(modinfo -F version nvidia).\"\ndnf mark user \"$PKG\" 2>/dev/null || true\ndepmod -a 2>/dev/null || true\necho \"Pronto. O computador reinicia sozinho em até 10 minutos. Não feche o FAP nem reinicie antes disso.\"\nexit 0\n"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "akmod-nvidia*",
+            "xorg-x11-drv-nvidia*",
+            "libva-nvidia-driver"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "secureboot-akmods",
+        "compilacao-demorada",
+        "nvidia-reinicio-automatico"
+      ],
+      "atomic": "bloqueia",
+      "id": "nvidia-driver",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "reinicioAuto": 10,
+      "sequencial": "nvidia",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "nvidia-driver"
+      ],
+      "conflita": [],
+      "hw": "nvidia",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "libva-nvidia-driver"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "libva-nvidia-driver",
+            "libva-utils",
+            "vdpauinfo",
+            "gstreamer1-vaapi"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "libva-nvidia-driver"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "nvidia-vaapi",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sequencial": "nvidia",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [
+        "nvidia-vaapi"
+      ],
+      "conflita": [],
+      "hw": "nvidia",
+      "detecta": {
+        "tipo": "arquivo-usuario",
+        "path": ".config/environment.d/99-fap-nvidia-vaapi.conf"
+      },
+      "aplicar": [
+        {
+          "t": "usuario-escrever",
+          "caminho": ".config/environment.d/99-fap-nvidia-vaapi.conf",
+          "conteudo": "NVD_BACKEND=direct\nLIBVA_DRIVER_NAME=nvidia\nMOZ_DISABLE_RDD_SANDBOX=1\n"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "usuario-remover",
+          "caminho": ".config/environment.d/99-fap-nvidia-vaapi.conf"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "nvidia-vaapi-env",
+      "grupo": "hardware",
+      "tipo": "ajuste",
+      "mecanismo": "usuario",
+      "sequencial": "nvidia",
+      "sessao": "video"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/etc/pki/akmods/certs/public_key.der"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmods",
+            "kmodtool",
+            "mokutil",
+            "openssl"
+          ]
+        },
+        {
+          "t": "kmodgenca"
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [
+        "secureboot-akmods"
+      ],
+      "atomic": "bloqueia",
+      "id": "secureboot-chave",
+      "grupo": "secureboot",
+      "tipo": "ajuste",
+      "mecanismo": "dnf",
+      "sessao": "secureboot"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "--skip-unavailable",
+            "realtek-firmware",
+            "atheros-firmware",
+            "brcmfmac-firmware",
+            "mt7xxx-firmware",
+            "mediatek-firmware",
+            "iwlwifi-mvm-firmware",
+            "iwlwifi-mld-firmware",
+            "iwlwifi-dvm-firmware",
+            "iwlbluetooth-firmware",
+            "nxpwireless-firmware",
+            "tiwilink-firmware",
+            "libertas-firmware"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "firmware-wifi-bt",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "dispositivos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": "realtek-r8168",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "akmod-r8168"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmods",
+            "kmodtool",
+            "mokutil",
+            "openssl"
+          ],
+          "seSecureBoot": true,
+          "exigeChaveSb": true
+        },
+        {
+          "t": "kmodgenca",
+          "seSecureBoot": true
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmod-r8168"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "akmod-r8168"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "modulo-externo"
+      ],
+      "atomic": "bloqueia",
+      "id": "driver-r8168",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "dispositivos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": "broadcom-wl",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "akmod-wl"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmods",
+            "kmodtool",
+            "mokutil",
+            "openssl"
+          ],
+          "seSecureBoot": true,
+          "exigeChaveSb": true
+        },
+        {
+          "t": "kmodgenca",
+          "seSecureBoot": true
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmod-wl"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "akmod-wl"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "modulo-externo"
+      ],
+      "atomic": "bloqueia",
+      "id": "driver-broadcom-wl",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "dispositivos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": "razer",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "polychromatic"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "addrepo",
+            "--from-repofile=https://openrazer.github.io/hardware:razer.repo"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "kernel-devel-matched",
+            "kernel-headers"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "polychromatic",
+            "akmod-openrazer"
+          ]
+        },
+        {
+          "t": "grupo",
+          "op": "add",
+          "grupo": "plugdev"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "grupo",
+          "op": "del",
+          "grupo": "plugdev"
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "polychromatic",
+            "akmod-openrazer",
+            "openrazer-daemon"
+          ]
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/hardware:razer.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "modulo-externo"
+      ],
+      "atomic": "bloqueia",
+      "id": "driver-openrazer",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "medio",
+      "reinicio": true,
+      "requer": [
+        "terra-repo"
+      ],
+      "conflita": [],
+      "hw": "asus-rog",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "asusctl"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "asusctl"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "asusctl"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "asus-energia"
+      ],
+      "atomic": "bloqueia",
+      "id": "asusctl",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "asusctl"
+      ],
+      "conflita": [],
+      "hw": "asus-rog",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "asusctl-rog-gui"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "asusctl-rog-gui"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "asusctl-rog-gui"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "asusctl-rog-gui",
+      "grupo": "hardware",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": "surface",
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/etc/yum.repos.d/linux-surface.repo"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "addrepo",
+            "--from-repofile=https://pkg.surfacelinux.com/fedora/linux-surface.repo"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/linux-surface.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "surface-repo",
+      "grupo": "hardware",
+      "tipo": "repo",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "alto",
+      "reinicio": true,
+      "requer": [
+        "surface-repo"
+      ],
+      "conflita": [],
+      "hw": "surface",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "kernel-surface"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "surface-secureboot"
+          ],
+          "seSecureBoot": true
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "kernel-surface",
+            "iptsd"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "--skip-unavailable",
+            "kernel-surface-default-watchdog"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "kernel-surface",
+            "iptsd",
+            "kernel-surface-default-watchdog"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "surface-kernel"
+      ],
+      "atomic": "bloqueia",
+      "id": "surface-kernel",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "medio",
+      "reinicio": true,
+      "requer": [
+        "surface-repo"
+      ],
+      "conflita": [],
+      "hw": "surface",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "surface-secureboot"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "surface-secureboot"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "surface-secureboot"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "surface-secureboot"
+      ],
+      "atomic": "bloqueia",
+      "id": "surface-secureboot",
+      "grupo": "hardware",
+      "tipo": "ajuste",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": "tuxedo",
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/etc/yum.repos.d/tuxedo.repo"
+      },
+      "aplicar": [
+        {
+          "t": "escrever",
+          "caminho": "/etc/yum.repos.d/tuxedo.repo",
+          "conteudo": "[tuxedo]\nname=tuxedo\nbaseurl=https://rpm.tuxedocomputers.com/fedora/$releasever/x86_64/base\nenabled=1\ngpgcheck=1\ngpgkey=https://rpm.tuxedocomputers.com/fedora/$releasever/0x54840598.pub.asc\nskip_if_unavailable=1\n"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/tuxedo.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "tuxedo-repo",
+      "grupo": "hardware",
+      "tipo": "repo",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "medio",
+      "reinicio": true,
+      "requer": [
+        "tuxedo-repo"
+      ],
+      "conflita": [],
+      "hw": "tuxedo",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "tuxedo-control-center"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "tuxedo-control-center"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "tuxedo-control-center",
+            "tuxedo-drivers"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "modulo-externo"
+      ],
+      "atomic": "bloqueia",
+      "id": "tuxedo-control-center",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "origem": "repo-fabricante",
+      "sessao": "notebooks"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": "xbox-wireless",
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "xpadneo"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "copr",
+            "enable",
+            "-y",
+            "atim/xpadneo"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "xpadneo"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "xpadneo"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "copr",
+            "disable",
+            "-y",
+            "atim/xpadneo"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "modulo-externo"
+      ],
+      "atomic": "bloqueia",
+      "id": "driver-xpadneo",
+      "grupo": "hardware",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "origem": "copr",
+      "sessao": "dispositivos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "grupo",
+        "grupo": "input"
+      },
+      "aplicar": [
+        {
+          "t": "grupo",
+          "op": "add",
+          "grupo": "input"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "grupo",
+          "op": "del",
+          "grupo": "input"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "grupo-input",
+      "grupo": "hardware",
+      "tipo": "ajuste",
+      "mecanismo": "grupo",
+      "sessao": "dispositivos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "steam-devices"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "steam-devices"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "steam-devices"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "regras-controles",
+      "grupo": "hardware",
+      "tipo": "ajuste",
+      "mecanismo": "dnf",
+      "sessao": "dispositivos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.onlyoffice.desktopeditors"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.onlyoffice.desktopeditors"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.onlyoffice.desktopeditors"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "onlyoffice",
+      "grupo": "aplicativos",
+      "categoria": "produtividade",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.onlyoffice.desktopeditors",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "md.obsidian.Obsidian"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "md.obsidian.Obsidian"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "md.obsidian.Obsidian"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "obsidian",
+      "grupo": "aplicativos",
+      "categoria": "produtividade",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "md.obsidian.Obsidian",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "net.cozic.joplin_desktop"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "net.cozic.joplin_desktop"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "net.cozic.joplin_desktop"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "joplin",
+      "grupo": "aplicativos",
+      "categoria": "produtividade",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "net.cozic.joplin_desktop",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.visualstudio.code"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.visualstudio.code"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.visualstudio.code"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "vscode",
+      "grupo": "aplicativos",
+      "categoria": "desenvolvimento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.visualstudio.code",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "thunderbird"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "thunderbird"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "thunderbird"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "thunderbird",
+      "grupo": "aplicativos",
+      "categoria": "produtividade",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "thunderbird"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "okular"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "okular"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "okular"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "okular",
+      "grupo": "aplicativos",
+      "categoria": "produtividade",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "okular"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "kate"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "kate"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "kate"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "kate",
+      "grupo": "aplicativos",
+      "categoria": "produtividade",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "kate"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "foliate"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "foliate"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "foliate"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "foliate",
+      "grupo": "aplicativos",
+      "categoria": "produtividade",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "foliate"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.kde.haruna"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.kde.haruna"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.kde.haruna"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "haruna",
+      "grupo": "aplicativos",
+      "categoria": "entretenimento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.kde.haruna",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.videolan.VLC"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.videolan.VLC"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.videolan.VLC"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "vlc",
+      "grupo": "aplicativos",
+      "categoria": "entretenimento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.videolan.VLC",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.spotify.Client"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.spotify.Client"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.spotify.Client"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "spotify",
+      "grupo": "aplicativos",
+      "categoria": "entretenimento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.spotify.Client",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "tv.plex.PlexDesktop"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "tv.plex.PlexDesktop"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "tv.plex.PlexDesktop"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "plex",
+      "grupo": "aplicativos",
+      "categoria": "entretenimento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "tv.plex.PlexDesktop",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.stremio.Stremio"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.stremio.Stremio"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.stremio.Stremio"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "stremio",
+      "grupo": "aplicativos",
+      "categoria": "entretenimento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.stremio.Stremio",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "mpv"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "mpv"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "mpv"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "mpv",
+      "grupo": "aplicativos",
+      "categoria": "entretenimento",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "mpv"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "tv.kodi.Kodi"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "tv.kodi.Kodi"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "tv.kodi.Kodi"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "kodi",
+      "grupo": "aplicativos",
+      "categoria": "entretenimento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "tv.kodi.Kodi",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-netflix.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-netflix.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.netflix.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.netflix.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-netflix.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Netflix\nComment=Netflix (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://www.netflix.com/browse web-netflix\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-netflix.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-netflix.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-netflix.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-netflix",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-disneyplus.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-disneyplus.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.disneyplus.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.disneyplus.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-disneyplus.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Disney+\nComment=Disney+ (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://www.disneyplus.com/ web-disneyplus\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-disneyplus.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-disneyplus.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-disneyplus.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-disneyplus",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-primevideo.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-primevideo.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.primevideo.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.primevideo.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-primevideo.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Prime Video\nComment=Prime Video (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://www.primevideo.com/ web-primevideo\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-primevideo.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-primevideo.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-primevideo.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-primevideo",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-hbomax.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-hbomax.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.hbomax.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.hbomax.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-hbomax.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=HBO Max\nComment=HBO Max (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://www.hbomax.com/ web-hbomax\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-hbomax.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-hbomax.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-hbomax.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-hbomax",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-globoplay.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-globoplay.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://globoplay.globo.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=globoplay.globo.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-globoplay.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Globoplay\nComment=Globoplay (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://globoplay.globo.com/ web-globoplay\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-globoplay.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-globoplay.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-globoplay.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-globoplay",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-appletv.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-appletv.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://tv.apple.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=tv.apple.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-appletv.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Apple TV\nComment=Apple TV (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://tv.apple.com/br web-appletv\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-appletv.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-appletv.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-appletv.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-appletv",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-paramount.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-paramount.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.paramountplus.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.paramountplus.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-paramount.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Paramount+\nComment=Paramount+ (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://www.paramountplus.com/br/ web-paramount\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-paramount.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-paramount.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-paramount.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-paramount",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-crunchyroll.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-crunchyroll.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.crunchyroll.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.crunchyroll.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-crunchyroll.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Crunchyroll\nComment=Crunchyroll (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://www.crunchyroll.com/pt-br web-crunchyroll\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-crunchyroll.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-crunchyroll.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-crunchyroll.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-crunchyroll",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-mubi.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-mubi.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://mubi.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=mubi.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-mubi.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=MUBI\nComment=MUBI (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://mubi.com/pt web-mubi\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-mubi.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-mubi.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-mubi.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-mubi",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-plutotv.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-plutotv.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://pluto.tv/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=pluto.tv&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-plutotv.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Pluto TV\nComment=Pluto TV (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 0 https://pluto.tv/br web-plutotv\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-plutotv.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-plutotv.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-plutotv.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp"
+      ],
+      "atomic": "permite",
+      "id": "web-plutotv",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-youtube.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-youtube.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.youtube.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.youtube.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-youtube.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=YouTube\nComment=YouTube (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 0 https://www.youtube.com/ web-youtube\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-youtube.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-youtube.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-youtube.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp"
+      ],
+      "atomic": "permite",
+      "id": "web-youtube",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-twitch.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-twitch.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.twitch.tv/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.twitch.tv&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=applications-multimedia; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-twitch.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Twitch\nComment=Twitch (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 0 https://www.twitch.tv/ web-twitch\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-twitch.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-twitch.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-twitch.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp"
+      ],
+      "atomic": "permite",
+      "id": "web-twitch",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-ytmusic.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-ytmusic.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://music.youtube.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=music.youtube.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=multimedia-audio-player; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-ytmusic.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=YouTube Music\nComment=YouTube Music (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 0 https://music.youtube.com/ web-ytmusic\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-ytmusic.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-ytmusic.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-ytmusic.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp"
+      ],
+      "atomic": "permite",
+      "id": "web-ytmusic",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-deezer.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-deezer.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://www.deezer.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=www.deezer.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=multimedia-audio-player; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-deezer.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=Deezer\nComment=Deezer (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 0 https://www.deezer.com/br/ web-deezer\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-deezer.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-deezer.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-deezer.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp"
+      ],
+      "atomic": "permite",
+      "id": "web-deezer",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/usr/share/applications/fap-webapp-web-tidal.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "install -d /usr/local/bin\ncat > /usr/local/bin/fap-webapp <<'FAP_LANCADOR'\n#!/bin/bash\n# Lançador de webapps do FAP: fap-webapp <drm:0|1> <url> <id>\nDRM=\"$1\"; URL=\"$2\"; ID=\"$3\"\nD=\"$HOME/.local/share/fap-webapps/$ID\"\nLISTA=\"google-chrome-stable google-chrome microsoft-edge-stable microsoft-edge brave-browser brave vivaldi-stable vivaldi opera\"\n[ \"$DRM\" = 1 ] || LISTA=\"$LISTA chromium-browser chromium\"\nfor b in $LISTA; do\n  if command -v \"$b\" >/dev/null 2>&1; then exec \"$b\" --app=\"$URL\" --user-data-dir=\"$D\" --ozone-platform-hint=auto; fi\ndone\nif command -v firefox >/dev/null 2>&1; then exec firefox --new-window \"$URL\"; fi\nexec xdg-open \"$URL\"\nFAP_LANCADOR\nchmod 755 /usr/local/bin/fap-webapp\nICONE=/usr/share/pixmaps/fap-webapp-web-tidal.png\nbaixar() { curl -fsSL --max-time 15 -o \"$ICONE.tmp\" \"$1\" 2>/dev/null && [ \"$(head -c4 \"$ICONE.tmp\" | od -An -tx1 | tr -d ' ')\" = 89504e47 ]; }\nif baixar \"https://listen.tidal.com/apple-touch-icon.png\" || baixar \"https://www.google.com/s2/favicons?domain=listen.tidal.com&sz=128\"; then install -D -m 644 \"$ICONE.tmp\" \"$ICONE\"; IC=\"$ICONE\"; else IC=multimedia-audio-player; fi\nrm -f \"$ICONE.tmp\"\ncat > /usr/share/applications/fap-webapp-web-tidal.desktop <<FAP_ATALHO\n[Desktop Entry]\nType=Application\nName=TIDAL\nComment=TIDAL (atalho web criado pelo FAP)\nExec=/usr/local/bin/fap-webapp 1 https://listen.tidal.com/ web-tidal\nIcon=$IC\nTerminal=false\nCategories=AudioVideo;Video;Network;\nFAP_ATALHO\nchmod 644 /usr/share/applications/fap-webapp-web-tidal.desktop\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/usr/share/applications/fap-webapp-web-tidal.desktop"
+        },
+        {
+          "t": "remover",
+          "caminho": "/usr/share/pixmaps/fap-webapp-web-tidal.png"
+        },
+        {
+          "t": "sh",
+          "script": "command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "webapp-drm"
+      ],
+      "atomic": "permite",
+      "id": "web-tidal",
+      "grupo": "aplicativos",
+      "categoria": "streaming",
+      "tipo": "app",
+      "mecanismo": "webapp",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.github.PintaProject.Pinta"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.github.PintaProject.Pinta"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.github.PintaProject.Pinta"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "pinta",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.github.PintaProject.Pinta",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.ultimaker.cura"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.ultimaker.cura"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.ultimaker.cura"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "cura",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.ultimaker.cura",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.upscayl.Upscayl"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.upscayl.Upscayl"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.upscayl.Upscayl"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "upscayl",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.upscayl.Upscayl",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.xnview.XnViewMP"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.xnview.XnViewMP"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.xnview.XnViewMP"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "xnviewmp",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.xnview.XnViewMP",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.freecad.FreeCAD"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.freecad.FreeCAD"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.freecad.FreeCAD"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "freecad",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.freecad.FreeCAD",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.kde.drawy"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.kde.drawy"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.kde.drawy"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "drawy",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.kde.drawy",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "krita"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "krita"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "krita"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "krita",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "krita"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "inkscape"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "inkscape"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "inkscape"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "inkscape",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "inkscape"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "gimp"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "gimp"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "gimp"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "gimp",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "gimp"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "darktable"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "darktable"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "darktable"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "darktable",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "darktable"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "librecad"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "librecad"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "librecad"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "librecad",
+      "grupo": "aplicativos",
+      "categoria": "graficos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "librecad"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "us.zoom.Zoom"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "us.zoom.Zoom"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "us.zoom.Zoom"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "zoom",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "us.zoom.Zoom",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.discordapp.Discord"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.discordapp.Discord"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.discordapp.Discord"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "discord",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.discordapp.Discord",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.telegram.desktop"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.telegram.desktop"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.telegram.desktop"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "telegram",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.telegram.desktop",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "io.github.nozwock.Packet"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "io.github.nozwock.Packet"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "io.github.nozwock.Packet"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "packet",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "io.github.nozwock.Packet",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "chromium"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "chromium"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "chromium"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "chromium",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "chromium"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "firefox"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "firefox"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "firefox"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "firefox",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "firefox"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "opera-stable"
+      },
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "rpm --import https://rpm.opera.com/rpmrepo.key && printf '[opera]\\nname=Opera packages\\ntype=rpm-md\\nbaseurl=https://rpm.opera.com/rpm\\ngpgcheck=1\\ngpgkey=https://rpm.opera.com/rpmrepo.key\\nenabled=1\\n' > /etc/yum.repos.d/opera.repo"
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "opera-stable"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "opera-stable"
+          ]
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/opera.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "opera",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "opera-stable"
+      ],
+      "origem": "repo-fabricante",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "brave-browser"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "addrepo",
+            "--from-repofile=https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "brave-browser"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "brave-browser"
+          ]
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/brave-browser.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "brave",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "brave-browser"
+      ],
+      "origem": "repo-fabricante",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "vivaldi-stable"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "addrepo",
+            "--from-repofile=https://repo.vivaldi.com/archive/vivaldi-fedora.repo"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "vivaldi-stable"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "vivaldi-stable"
+          ]
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/vivaldi-fedora.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "vivaldi",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "vivaldi-stable"
+      ],
+      "origem": "repo-fabricante",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "microsoft-edge-stable"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "addrepo",
+            "--from-repofile=https://packages.microsoft.com/yumrepos/edge/config.repo"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "microsoft-edge-stable"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "microsoft-edge-stable"
+          ]
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/yum.repos.d/microsoft-edge.repo"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "edge",
+      "grupo": "aplicativos",
+      "categoria": "internet",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "microsoft-edge-stable"
+      ],
+      "origem": "repo-fabricante",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.kde.kdenlive"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.kde.kdenlive"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.kde.kdenlive"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "kdenlive",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.kde.kdenlive",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.shotcut.Shotcut"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.shotcut.Shotcut"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.shotcut.Shotcut"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "shotcut",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.shotcut.Shotcut",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.avidemux.Avidemux"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.avidemux.Avidemux"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.avidemux.Avidemux"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "avidemux",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.avidemux.Avidemux",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.cutwire.Drift"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.cutwire.Drift"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.cutwire.Drift"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "drift",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.cutwire.Drift",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.blender.Blender"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.blender.Blender"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.blender.Blender"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "blender",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.blender.Blender",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.audacityteam.Audacity"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.audacityteam.Audacity"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.audacityteam.Audacity"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "audacity",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.audacityteam.Audacity",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "pitivi"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "pitivi"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "pitivi"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "pitivi",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "pitivi"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "ardour8"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "ardour8"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "ardour8"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "ardour",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "ardour8"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "lmms"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "lmms"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "lmms"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "lmms",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "lmms"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "it.mijorus.gearlever"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "it.mijorus.gearlever"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "it.mijorus.gearlever"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "gear-lever",
+      "grupo": "aplicativos",
+      "categoria": "utilitarios",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "it.mijorus.gearlever",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.localsend.localsend_app"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.localsend.localsend_app"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.localsend.localsend_app"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "localsend",
+      "grupo": "aplicativos",
+      "categoria": "compartilhamento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.localsend.localsend_app",
+      "sessao": "casa-escritorio"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.x.Warpinator"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.x.Warpinator"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.x.Warpinator"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "warpinator",
+      "grupo": "aplicativos",
+      "categoria": "compartilhamento",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.x.Warpinator",
+      "sessao": "casa-escritorio"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "keepassxc"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "keepassxc"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "keepassxc"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "keepassxc",
+      "grupo": "aplicativos",
+      "categoria": "utilitarios",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "keepassxc"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "cups"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "cups",
+            "avahi"
+          ]
+        },
+        {
+          "t": "systemctl",
+          "args": [
+            "enable",
+            "--now",
+            "cups"
+          ]
+        },
+        {
+          "t": "systemctl",
+          "args": [
+            "enable",
+            "--now",
+            "avahi-daemon"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "systemctl",
+          "args": [
+            "disable",
+            "--now",
+            "cups"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "impressao",
+      "grupo": "aplicativos",
+      "categoria": "compartilhamento",
+      "tipo": "config",
+      "mecanismo": "dnf",
+      "sessao": "casa-escritorio"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "samba"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "samba"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "samba"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "abre-rede"
+      ],
+      "atomic": "bloqueia",
+      "id": "samba",
+      "grupo": "aplicativos",
+      "categoria": "compartilhamento",
+      "tipo": "config",
+      "mecanismo": "dnf",
+      "sessao": "casa-escritorio"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.obsproject.Studio"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.obsproject.Studio"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.obsproject.Studio"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "obs-studio",
+      "grupo": "aplicativos",
+      "categoria": "producao",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.obsproject.Studio",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.github.wwmm.easyeffects"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.github.wwmm.easyeffects"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.github.wwmm.easyeffects"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "easyeffects",
+      "grupo": "aplicativos",
+      "categoria": "producao",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.github.wwmm.easyeffects",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "akmod-v4l2loopback"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmod-v4l2loopback",
+            "v4l-utils"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "akmod-v4l2loopback"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "modulo-externo"
+      ],
+      "atomic": "bloqueia",
+      "id": "obs-camera-virtual",
+      "grupo": "aplicativos",
+      "categoria": "producao",
+      "tipo": "driver",
+      "mecanismo": "dnf",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "virt-manager"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "qemu-kvm",
+            "libvirt",
+            "virt-manager",
+            "virt-install",
+            "libvirt-daemon-config-network"
+          ]
+        },
+        {
+          "t": "systemctl",
+          "args": [
+            "enable",
+            "--now",
+            "libvirtd"
+          ]
+        },
+        {
+          "t": "grupo",
+          "op": "add",
+          "grupo": "libvirt"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "systemctl",
+          "args": [
+            "disable",
+            "--now",
+            "libvirtd"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "qemu-kvm",
+            "libvirt",
+            "virt-manager",
+            "virt-install"
+          ]
+        },
+        {
+          "t": "grupo",
+          "op": "del",
+          "grupo": "libvirt"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "kvm-virtualbox"
+      ],
+      "atomic": "bloqueia",
+      "id": "qemu-kvm",
+      "grupo": "aplicativos",
+      "categoria": "virtualizacao",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "medio",
+      "reinicio": true,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "VirtualBox"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "akmod-VirtualBox",
+            "VirtualBox"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "akmod-VirtualBox",
+            "VirtualBox"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "modulo-externo",
+        "kvm-virtualbox"
+      ],
+      "atomic": "bloqueia",
+      "id": "virtualbox",
+      "grupo": "aplicativos",
+      "categoria": "virtualizacao",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "fuse-libs"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "fuse-libs"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "fuse2-libs",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "fuse-libs"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [
+        "fuse2-libs"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo-usuario",
+        "path": "Applications/EpicGamesLauncher-x86_64.AppImage"
+      },
+      "aplicar": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" \"$@\"; }\nD=\"$H/Applications\"; A=\"$D/EpicGamesLauncher-x86_64.AppImage\"; T=\"$A.parte\"; AP=\"$H/.local/share/applications\"; IC=\"$H/.local/share/icons/hicolor/256x256/apps\"\nUF mkdir -p \"$D\" \"$AP\" \"$IC\"\nrm -f \"$T\"\nUF curl -fsSL --retry 3 --connect-timeout 20 -o \"$T\" \"https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage\"\n[ \"$(stat -c %s \"$T\")\" -gt 52428800 ] || { rm -f \"$T\"; echo \"Download incompleto (arquivo pequeno demais)\" >&2; exit 1; }\n[ \"$(head -c 4 \"$T\" | tail -c 3)\" = \"ELF\" ] || { rm -f \"$T\"; echo \"O arquivo baixado não é um AppImage\" >&2; exit 1; }\nUF mv -f \"$T\" \"$A\"; UF chmod 755 \"$A\"\nICON=applications-games; X=$(UF mktemp -d); R=\"$X/squashfs-root/.DirIcon\"\n(cd \"$X\" && UF \"$A\" --appimage-extract .DirIcon >/dev/null 2>&1) || true\nif [ -L \"$R\" ]; then ALVO=$(readlink \"$R\"); case \"$ALVO\" in /*|*..*) ALVO=\"\";; esac; if [ -n \"$ALVO\" ]; then (cd \"$X\" && UF \"$A\" --appimage-extract \"$ALVO\" >/dev/null 2>&1) || true; R=\"$X/squashfs-root/$ALVO\"; fi; fi\nif [ -f \"$R\" ] && [ \"$(head -c 4 \"$R\" 2>/dev/null | tail -c 3)\" = \"PNG\" ]; then UF cp -L \"$R\" \"$IC/epic-games-launcher.png\" && ICON=\"$IC/epic-games-launcher.png\"; fi\nrm -rf \"$X\"\nUF tee \"$AP/epic-games-launcher.desktop\" >/dev/null <<EOF\n[Desktop Entry]\nType=Application\nName=Epic Games Launcher\nComment=Launcher oficial da Epic Games (Preview)\nExec=$A %U\nIcon=$ICON\nTerminal=false\nCategories=Game;\nEOF\nUF update-desktop-database \"$AP\" >/dev/null 2>&1 || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nrm -f \"$H/Applications/EpicGamesLauncher-x86_64.AppImage\" \"$H/Applications/EpicGamesLauncher-x86_64.AppImage.parte\" \"$H/.local/share/applications/epic-games-launcher.desktop\" \"$H/.local/share/icons/hicolor/256x256/apps/epic-games-launcher.png\"\nrmdir \"$H/Applications\" 2>/dev/null || true\nrunuser -u \"$U\" -- env HOME=\"$H\" update-desktop-database \"$H/.local/share/applications\" >/dev/null 2>&1 || true"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "epic-launcher"
+      ],
+      "atomic": "permite",
+      "id": "epic-launcher",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "appimage",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "fuse2-libs"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo-usuario",
+        "path": "Applications/OpenShot.AppImage"
+      },
+      "aplicar": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" \"$@\"; }\nD=\"$H/Applications\"; A=\"$D/OpenShot.AppImage\"; T=\"$A.parte\"; AP=\"$H/.local/share/applications\"; IC=\"$H/.local/share/icons/hicolor/256x256/apps\"\nUF mkdir -p \"$D\" \"$AP\" \"$IC\"\nTAG=$(curl -fsSLI --retry 3 --connect-timeout 20 -o /dev/null -w \"%{url_effective}\" \"https://github.com/OpenShot/openshot-qt/releases/latest\" | sed -n \"s#.*/tag/##p\")\ncase \"$TAG\" in v[0-9]*) ;; *) echo \"Não consegui descobrir a versão mais recente do OpenShot; usando a v4.3.0\" >&2; TAG=v4.3.0;; esac\nURL=\"https://github.com/OpenShot/openshot-qt/releases/download/$TAG/OpenShot-$TAG-x86_64.AppImage\"\necho \"OpenShot $TAG: $URL\"\nrm -f \"$T\"\nUF curl -fsSL --retry 3 --connect-timeout 20 -o \"$T\" \"$URL\"\n[ \"$(stat -c %s \"$T\")\" -gt 20971520 ] || { rm -f \"$T\"; echo \"Download incompleto (arquivo pequeno demais)\" >&2; exit 1; }\n[ \"$(head -c 4 \"$T\" | tail -c 3)\" = \"ELF\" ] || { rm -f \"$T\"; echo \"O arquivo baixado não é um AppImage\" >&2; exit 1; }\nUF mv -f \"$T\" \"$A\"; UF chmod 755 \"$A\"\necho \"${TAG#v}\" | UF tee \"$D/.OpenShot.versao\" >/dev/null\nICON=openshot-qt; X=$(UF mktemp -d); R=\"$X/squashfs-root/.DirIcon\"\n(cd \"$X\" && UF \"$A\" --appimage-extract .DirIcon >/dev/null 2>&1) || true\nif [ -L \"$R\" ]; then ALVO=$(readlink \"$R\"); case \"$ALVO\" in /*|*..*) ALVO=\"\";; esac; if [ -n \"$ALVO\" ]; then (cd \"$X\" && UF \"$A\" --appimage-extract \"$ALVO\" >/dev/null 2>&1) || true; R=\"$X/squashfs-root/$ALVO\"; fi; fi\nif [ -f \"$R\" ] && [ \"$(head -c 4 \"$R\" 2>/dev/null | tail -c 3)\" = \"PNG\" ]; then UF cp -L \"$R\" \"$IC/openshot-fap.png\" && ICON=\"$IC/openshot-fap.png\"; fi\nrm -rf \"$X\"\nUF tee \"$AP/openshot-fap.desktop\" >/dev/null <<EOF\n[Desktop Entry]\nType=Application\nName=OpenShot Video Editor\nGenericName=Editor de vídeo\nComment=Editor de vídeo (AppImage oficial)\nExec=$A %F\nIcon=$ICON\nTerminal=false\nCategories=AudioVideo;Video;AudioVideoEditing;\nMimeType=application/vnd.openshot-qt-project;\nEOF\nUF update-desktop-database \"$AP\" >/dev/null 2>&1 || true\nUF gtk-update-icon-cache -q -t \"$H/.local/share/icons/hicolor\" >/dev/null 2>&1 || true"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\npkill -u \"$U\" -f '[/]tmp/[.]mount_OpenSh' 2>/dev/null || true\nrm -f \"$H/Applications/OpenShot.AppImage\" \"$H/Applications/OpenShot.AppImage.parte\" \"$H/Applications/.OpenShot.versao\" \"$H/.local/share/applications/openshot-fap.desktop\" \"$H/.local/share/icons/hicolor/256x256/apps/openshot-fap.png\"\nrm -f \"$H\"/.local/share/applications/appimagekit*[Oo]pen[Ss]hot*.desktop \"$H\"/.local/share/icons/hicolor/*/apps/appimagekit*[Oo]pen[Ss]hot*.png 2>/dev/null || true\nrm -rf \"$H/.openshot_qt\"\nrmdir \"$H/Applications\" 2>/dev/null || true\nrunuser -u \"$U\" -- env HOME=\"$H\" update-desktop-database \"$H/.local/share/applications\" >/dev/null 2>&1 || true\necho \"OpenShot removido (programa, atalho, ícone e ~/.openshot_qt). Seus projetos e vídeos em outras pastas não foram tocados.\""
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "openshot",
+      "grupo": "aplicativos",
+      "categoria": "video-audio-3d",
+      "tipo": "app",
+      "mecanismo": "appimage",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "rpmfusion"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "steam"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "steam"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "steam"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "steam",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.heroicgameslauncher.hgl",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.heroicgameslauncher.hgl"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.heroicgameslauncher.hgl"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "heroic",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.heroicgameslauncher.hgl",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "net.lutris.Lutris",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "net.lutris.Lutris"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "net.lutris.Lutris"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "lutris",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "net.lutris.Lutris",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "com.usebottles.bottles",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "com.usebottles.bottles"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "com.usebottles.bottles"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "bottles",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "com.usebottles.bottles",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "net.davidotek.pupgui2",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "net.davidotek.pupgui2"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "net.davidotek.pupgui2"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "protonup-qt",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "net.davidotek.pupgui2",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.libretro.RetroArch",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.libretro.RetroArch"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.libretro.RetroArch"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "retroarch",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.libretro.RetroArch",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.DolphinEmu.dolphin-emu",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.DolphinEmu.dolphin-emu"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.DolphinEmu.dolphin-emu"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "dolphin",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.DolphinEmu.dolphin-emu",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "net.pcsx2.PCSX2",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "net.pcsx2.PCSX2"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "net.pcsx2.PCSX2"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "pcsx2",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "net.pcsx2.PCSX2",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "net.rpcs3.RPCS3",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "net.rpcs3.RPCS3"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "net.rpcs3.RPCS3"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "rpcs3",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "net.rpcs3.RPCS3",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "flatpak-flathub"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "flatpak",
+        "id": "org.duckstation.DuckStation",
+        "escopo": "user"
+      },
+      "aplicar": [
+        {
+          "t": "flatpak",
+          "args": [
+            "install",
+            "{escopo}",
+            "-y",
+            "flathub",
+            "org.duckstation.DuckStation"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "flatpak",
+          "args": [
+            "uninstall",
+            "{escopo}",
+            "-y",
+            "org.duckstation.DuckStation"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "duckstation",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "flatpak",
+      "flatpakId": "org.duckstation.DuckStation",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "wine"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "wine"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "wine"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "wine",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "wine"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "winetricks"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "winetricks"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "winetricks"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "winetricks",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "winetricks"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "gamemode"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "gamemode"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "gamemode"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "gamemode",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "gamemode"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "mangohud"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "mangohud"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "mangohud"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "mangohud",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "mangohud"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "goverlay"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "goverlay"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "goverlay"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "goverlay",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "goverlay"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "gamescope"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "gamescope"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "gamescope"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "gamescope",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "gamescope"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "vkBasalt"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "vkBasalt"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "vkBasalt"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "vkbasalt",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "vkBasalt"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "jstest-gtk"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "jstest-gtk"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "jstest-gtk"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "jstest-gtk",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "jstest-gtk"
+      ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "modulo",
+        "nome": "ntsync"
+      },
+      "aplicar": [
+        {
+          "t": "remover",
+          "caminho": "/etc/modules-load.d/ntsync.conf"
+        },
+        {
+          "t": "sh",
+          "script": "modprobe -n ntsync"
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "ntsync-autoload"
+          ]
+        },
+        {
+          "t": "sh",
+          "script": "modprobe ntsync"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh",
+          "script": "modprobe -r ntsync || echo \"módulo em uso; será descarregado no próximo reinício\""
+        },
+        {
+          "t": "sh",
+          "script": "rm -f /etc/modules-load.d/ntsync.conf && ln -sf /dev/null /etc/modules-load.d/ntsync.conf"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "ntsync",
+      "grupo": "jogos",
+      "tipo": "ajuste",
+      "mecanismo": "dnf",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "gcc"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "group",
+            "install",
+            "-y",
+            "development-tools"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "dev-ferramentas",
+      "grupo": "aplicativos",
+      "categoria": "desenvolvimento",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "git"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "git"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "git"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "git",
+      "grupo": "aplicativos",
+      "categoria": "desenvolvimento",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "git"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "podman"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "podman"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "podman"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "podman",
+      "grupo": "aplicativos",
+      "categoria": "desenvolvimento",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "podman"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "distrobox"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "distrobox"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "distrobox"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "distrobox",
+      "grupo": "aplicativos",
+      "categoria": "desenvolvimento",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "distrobox"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "nodejs"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "nodejs",
+            "npm"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "nodejs",
+            "npm"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "nodejs",
+      "grupo": "aplicativos",
+      "categoria": "desenvolvimento",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "nodejs",
+        "npm"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "python3-pip"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "python3-pip"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "python3-pip"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "python3-pip",
+      "grupo": "aplicativos",
+      "categoria": "desenvolvimento",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "pacotes": [
+        "python3-pip"
+      ],
+      "sessao": "aplicativos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/etc/sysctl.d/99-fap-vm-max-map-count.conf"
+      },
+      "aplicar": [
+        {
+          "t": "escrever",
+          "caminho": "/etc/sysctl.d/99-fap-vm-max-map-count.conf",
+          "conteudo": "vm.max_map_count=2147483642\n"
+        },
+        {
+          "t": "sysctl-recarregar"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/etc/sysctl.d/99-fap-vm-max-map-count.conf"
+        },
+        {
+          "t": "sysctl-recarregar"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "mais-memoria-virtual",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "sysctl",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/etc/sysctl.d/99-fap-tcp-bbr.conf"
+      },
+      "aplicar": [
+        {
+          "t": "escrever",
+          "caminho": "/etc/sysctl.d/99-fap-tcp-bbr.conf",
+          "conteudo": "net.core.default_qdisc=fq\nnet.ipv4.tcp_congestion_control=bbr\n"
+        },
+        {
+          "t": "sysctl-recarregar"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/etc/sysctl.d/99-fap-tcp-bbr.conf"
+        },
+        {
+          "t": "sysctl-recarregar"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "tcp-bbr",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "sysctl",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/etc/systemd/zram-generator.conf.d/99-fap-zram.conf"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "zram-generator"
+          ]
+        },
+        {
+          "t": "zram-conf"
+        },
+        {
+          "t": "zram-sysctl"
+        },
+        {
+          "t": "sysctl-recarregar"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/etc/systemd/zram-generator.conf.d/99-fap-zram.conf"
+        },
+        {
+          "t": "remover",
+          "caminho": "/etc/sysctl.d/99-fap-zram.conf"
+        },
+        {
+          "t": "sysctl-recarregar"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "zram-zstd",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "sysctl",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "grupo",
+        "grupo": "realtime"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "realtime-setup"
+          ]
+        },
+        {
+          "t": "grupo",
+          "op": "add",
+          "grupo": "realtime"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "grupo",
+          "op": "del",
+          "grupo": "realtime"
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "realtime-setup"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "audio-tempo-real",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "dnf",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "setopt",
+            "max_parallel_downloads={{conexoes}}"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "config-manager",
+            "setopt",
+            "fastestmirror=True"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "dnf-velocidade",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "dnf",
+      "parametros": [
+        "conexoes"
+      ],
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "langpacks-pt_BR"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "langpacks-pt_BR",
+            "hunspell-br"
+          ]
+        },
+        {
+          "t": "localectl",
+          "args": [
+            "set-locale",
+            "LANG=pt_BR.UTF-8"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "idioma-ptbr",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "dnf",
+      "sessao": "primeiros-passos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo-contem",
+        "path": "/etc/adjtime",
+        "regex": "^LOCAL$"
+      },
+      "aplicar": [
+        {
+          "t": "timedatectl",
+          "args": [
+            "set-local-rtc",
+            "1",
+            "--adjust-system-clock"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "timedatectl",
+          "args": [
+            "set-local-rtc",
+            "0",
+            "--adjust-system-clock"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "relogio-dual-boot",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "timedatectl",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo-usuario",
+        "path": ".local/share/fap/atualizacoes-intervalo"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "libnotify"
+          ]
+        },
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6); ID=$(id -u \"$U\")\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" XDG_RUNTIME_DIR=\"/run/user/$ID\" DBUS_SESSION_BUS_ADDRESS=\"unix:path=/run/user/$ID/bus\" \"$@\"; }\nKDE=0; rpm -q plasma-discover-notifier >/dev/null 2>&1 && KDE=1\nGNOME=0; rpm -q gnome-software >/dev/null 2>&1 && GNOME=1\nDR=0; rpm -q dnfdragora-updater >/dev/null 2>&1 && DR=1\nCH=\"$H/.config/fap\"; BIN=\"$H/.local/bin/fap-avisar-atualizacoes\"; SD=\"$H/.config/systemd/user\"; DADOS=\"$H/.local/share/fap\"\nDIAS={{avisoDias}}; SEG=$((DIAS * 86400))\nrm -f \"$DADOS\"/atualizacoes-*d\nUF mkdir -p \"$CH\" \"$DADOS\" \"$SD\" \"$H/.local/bin\"\nif [ \"$KDE\" = 1 ] && command -v kwriteconfig6 >/dev/null 2>&1; then\n  UF kwriteconfig6 --file PlasmaDiscoverUpdates --group Global --key RequiredNotificationInterval \"$SEG\"\n  echo \"KDE: intervalo do Discover definido para $DIAS dias\"\nelif [ \"$DR\" = 1 ] && [ \"$GNOME\" = 0 ]; then\n  YF=\"$H/.config/dnfdragora.yaml\"; MIN=$((DIAS * 1440))\n  if [ -f \"$YF\" ]; then [ -f \"$DADOS/dnfdragora.yaml.fap-bak\" ] || UF cp \"$YF\" \"$DADOS/dnfdragora.yaml.fap-bak\"\n  else if [ -f /etc/dnfdragora/dnfdragora.yaml ]; then UF cp /etc/dnfdragora/dnfdragora.yaml \"$YF\"; else UF touch \"$YF\"; fi; echo 1 | UF tee \"$DADOS/dnfdragora-criado\" >/dev/null; fi\n  if grep -Eq \"^[[:space:]]*update_interval:\" \"$YF\"; then UF sed -i -E \"s/^([[:space:]]*)update_interval:.*/\\1update_interval: $MIN/\" \"$YF\"; else echo \"update_interval: $MIN\" | UF tee -a \"$YF\" >/dev/null; fi\n  echo \"dnfdragora: update_interval = $MIN minutos ($DIAS dias). Saia da sessão e entre de novo para valer.\"\nelse\n  echo \"$SEG\" | UF tee \"$CH/intervalo-atualizacoes\" >/dev/null\n  UF tee \"$BIN\" >/dev/null <<'EOF'\n#!/bin/sh\n# FAP: avisa que há atualizações, no máximo uma vez por intervalo. Não instala nada.\nSEG=$(cat \"$HOME/.config/fap/intervalo-atualizacoes\" 2>/dev/null || echo 604800)\nULT=$(cat \"$HOME/.local/share/fap/ultimo-aviso-atualizacoes\" 2>/dev/null || echo 0)\nAGORA=$(date +%s)\n[ $((AGORA - ULT)) -ge \"$SEG\" ] || exit 0\ntimeout 300 dnf check-upgrade -q >/dev/null 2>&1; [ $? -eq 100 ] || exit 0\ncase \"${LANG:-}\" in\n  pt*) T=\"Há atualizações do Fedora\"; M=\"Abra o aplicativo de atualizações do seu sistema para instalar.\" ;;\n  *)   T=\"Fedora updates available\"; M=\"Open your system updater to install them.\" ;;\nesac\nnotify-send -a \"Fedora Advantage Panel\" -i software-update-available \"$T\" \"$M\" && echo \"$AGORA\" > \"$HOME/.local/share/fap/ultimo-aviso-atualizacoes\"\nEOF\n  UF chmod 755 \"$BIN\"\n  UF tee \"$SD/fap-avisar-atualizacoes.service\" >/dev/null <<'EOF'\n[Unit]\nDescription=FAP: aviso de atualizações do Fedora\n[Service]\nType=oneshot\nExecStart=%h/.local/bin/fap-avisar-atualizacoes\nEOF\n  UF tee \"$SD/fap-avisar-atualizacoes.timer\" >/dev/null <<'EOF'\n[Unit]\nDescription=FAP: confere atualizações de tempos em tempos\n[Timer]\nOnBootSec=15min\nOnUnitActiveSec=6h\n[Install]\nWantedBy=timers.target\nEOF\n  UF systemctl --user daemon-reload\n  UF systemctl --user enable --now fap-avisar-atualizacoes.timer\n  if [ \"$GNOME\" = 1 ] && command -v gsettings >/dev/null 2>&1 && UF gsettings list-keys org.gnome.software 2>/dev/null | grep -qx download-updates-notify; then\n    UF gsettings set org.gnome.software download-updates-notify false || true\n  fi\n  echo \"Aviso próprio ativado: no máximo a cada $DIAS dias\"\nfi\necho \"$DIAS\" | UF tee \"$DADOS/atualizacoes-intervalo\" >/dev/null"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6); ID=$(id -u \"$U\")\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" XDG_RUNTIME_DIR=\"/run/user/$ID\" DBUS_SESSION_BUS_ADDRESS=\"unix:path=/run/user/$ID/bus\" \"$@\"; }\nKDE=0; rpm -q plasma-discover-notifier >/dev/null 2>&1 && KDE=1\nGNOME=0; rpm -q gnome-software >/dev/null 2>&1 && GNOME=1\nDR=0; rpm -q dnfdragora-updater >/dev/null 2>&1 && DR=1\nCH=\"$H/.config/fap\"; BIN=\"$H/.local/bin/fap-avisar-atualizacoes\"; SD=\"$H/.config/systemd/user\"; DADOS=\"$H/.local/share/fap\"\nUF systemctl --user disable --now fap-avisar-atualizacoes.timer >/dev/null 2>&1 || true\nrm -f \"$SD/fap-avisar-atualizacoes.timer\" \"$SD/fap-avisar-atualizacoes.service\" \"$BIN\" \"$CH/intervalo-atualizacoes\" \"$DADOS/ultimo-aviso-atualizacoes\" \"$DADOS\"/atualizacoes-*d \"$DADOS/atualizacoes-intervalo\"\nUF systemctl --user daemon-reload >/dev/null 2>&1 || true\nYF=\"$H/.config/dnfdragora.yaml\"\nif [ -f \"$DADOS/dnfdragora.yaml.fap-bak\" ]; then UF cp \"$DADOS/dnfdragora.yaml.fap-bak\" \"$YF\"; rm -f \"$DADOS/dnfdragora.yaml.fap-bak\"; elif [ -f \"$DADOS/dnfdragora-criado\" ]; then rm -f \"$YF\" \"$DADOS/dnfdragora-criado\"; fi\nif command -v kwriteconfig6 >/dev/null 2>&1; then UF kwriteconfig6 --file PlasmaDiscoverUpdates --group Global --key RequiredNotificationInterval --delete || true; fi\nif command -v gsettings >/dev/null 2>&1 && UF gsettings list-keys org.gnome.software 2>/dev/null | grep -qx download-updates-notify; then UF gsettings reset org.gnome.software download-updates-notify || true; fi"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "atualizacoes-aviso"
+      ],
+      "atomic": "bloqueia",
+      "id": "avisos-atualizacao",
+      "grupo": "ajustes",
+      "tipo": "ajuste",
+      "mecanismo": "sh",
+      "parametros": [
+        "avisoDias"
+      ],
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "clean",
+            "all"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "autoremove",
+            "-y"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [
+        "remove-pacotes"
+      ],
+      "atomic": "bloqueia",
+      "id": "limpeza-sistema",
+      "grupo": "ajustes",
+      "tipo": "manutencao",
+      "mecanismo": "dnf",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "alto",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "kernel-core-{{kernel}}"
+          ]
+        }
+      ],
+      "desfazer": null,
+      "perigoso": true,
+      "avisos": [
+        "nunca-o-kernel-em-uso"
+      ],
+      "atomic": "bloqueia",
+      "id": "remover-kernel",
+      "grupo": "ajustes",
+      "tipo": "manutencao",
+      "mecanismo": "dnf",
+      "parametros": [
+        "kernel"
+      ],
+      "soAvancado": true,
+      "guarda": "kernel-nao-em-uso",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "medio",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [
+        {
+          "t": "sh",
+          "script": "K=$(uname -r)\n[ -f \"/lib/modules/$K/vmlinuz\" ] || { echo \"Kernel em uso sem imagem em /lib/modules/$K\" >&2; exit 1; }\ncommand -v kernel-install >/dev/null || { echo \"kernel-install não encontrado\" >&2; exit 1; }\nB=/var/lib/fap/rescue-anterior; rm -rf \"$B\"; mkdir -p \"$B/boot\" \"$B/entries\"\nshopt -s nullglob\nfor f in /boot/*-rescue-*; do mv -f \"$f\" \"$B/boot/\"; done\nfor f in /boot/loader/entries/*-rescue.conf; do mv -f \"$f\" \"$B/entries/\"; done\nvoltar() { for f in \"$B\"/boot/*; do mv -f \"$f\" /boot/; done; for f in \"$B\"/entries/*; do mv -f \"$f\" /boot/loader/entries/; done; echo \"Falhou: a entrada de recuperação anterior foi restaurada.\" >&2; exit 1; }\nkernel-install add \"$K\" \"/lib/modules/$K/vmlinuz\" || voltar\nls /boot/vmlinuz-0-rescue-* >/dev/null 2>&1 && ls /boot/initramfs-0-rescue-*.img >/dev/null 2>&1 || voltar\nrm -rf \"$B\"\necho \"Entrada de recuperação recriada a partir do kernel $K.\""
+        }
+      ],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [
+        "rescue-recriar",
+        "rescue-kernel-em-uso"
+      ],
+      "atomic": "bloqueia",
+      "id": "grub-rescue",
+      "grupo": "ajustes",
+      "tipo": "manutencao",
+      "mecanismo": "kernel-install",
+      "sessao": "desempenho"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/etc/sysctl.d/99-fap-eac.conf"
+      },
+      "aplicar": [
+        {
+          "t": "escrever",
+          "caminho": "/etc/sysctl.d/99-fap-eac.conf",
+          "conteudo": "kernel.kexec_load_disabled=1\n"
+        },
+        {
+          "t": "sysctl-recarregar"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "remover",
+          "caminho": "/etc/sysctl.d/99-fap-eac.conf"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "eac-nao-garantia",
+        "eac-kexec-reinicio"
+      ],
+      "atomic": "permite",
+      "id": "eac-kexec",
+      "grupo": "jogos",
+      "tipo": "ajuste",
+      "mecanismo": "sysctl",
+      "sessao": "eac"
+    },
+    {
+      "risco": "medio",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "entrada-eac"
+      },
+      "aplicar": [
+        {
+          "t": "eac-entrada"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "grubby-remover-entrada",
+          "titulo": "Fedora-EAC"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "eac-nao-garantia",
+        "eac-entrada-atualizar"
+      ],
+      "atomic": "bloqueia",
+      "id": "eac-entrada-boot",
+      "grupo": "jogos",
+      "tipo": "ajuste",
+      "mecanismo": "grubby",
+      "sessao": "eac"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "painel-sistema",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "painel-sistema",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "top-processos",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "top-processos",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "armazenamento",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "armazenamento",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "erros-recentes",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "erros-recentes",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "verificar-aceleracao",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "verificar-aceleracao",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "estado-ajustes",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "estado-ajustes",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "selinux-status",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "selinux-status",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "zram-estado",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "zram-estado",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": null,
+      "aplicar": [],
+      "desfazer": null,
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "permite",
+      "id": "versao-fedora",
+      "grupo": "diagnostico",
+      "tipo": "consulta",
+      "mecanismo": "consulta",
+      "consulta": "versao-fedora",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "setroubleshoot"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "setroubleshoot",
+            "setroubleshoot-server",
+            "setools-console",
+            "policycoreutils-python-utils"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "setroubleshoot",
+            "setroubleshoot-server"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "selinux-ferramentas",
+      "grupo": "diagnostico",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "sessao": "diagnostico"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "rpm",
+        "pkg": "gsmartcontrol"
+      },
+      "aplicar": [
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "gsmartcontrol"
+          ]
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "dnf",
+          "args": [
+            "remove",
+            "-y",
+            "gsmartcontrol"
+          ]
+        }
+      ],
+      "perigoso": false,
+      "avisos": [],
+      "atomic": "bloqueia",
+      "id": "gsmartcontrol",
+      "grupo": "diagnostico",
+      "tipo": "app",
+      "mecanismo": "dnf",
+      "sessao": "diagnostico"
+    }
+  ]
+}
