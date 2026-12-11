@@ -1,4 +1,4 @@
-# Estado da verificação — FAP 2.0.0 (uso interno)
+# Estado da verificação — FAP 2.0.1 (uso interno)
 
 Este arquivo lista o que foi verificado de verdade e o que ainda é **hipótese** até rodar num Fedora real.
 Não faz parte do material público.
@@ -49,7 +49,7 @@ Não faz parte do material público.
 
 ## Decisões tomadas sem consultar
 - Flatpak por usuário (`--user`), a pedido.
-- Versão única `2.0.0` em todas as etapas.
+- Versão única `2.0.1` em todas as etapas.
 - ZRAM: drop-in próprio do FAP em vez de sobrescrever `/etc/systemd/zram-generator.conf`; perfil por RAM escolhido pelo servidor (nunca pelo navegador); entra só no plano Jogos (não em "Só deixar pronto", por ser otimização extra e não padrão do Fedora), além do Modo avançado e do Montar. Substituiu o antigo item "Uso inteligente de memória e cache", que foi removido (era o outro dono de `vm.swappiness`; também deixou de existir o `vm.vfs_cache_pressure=50` dele).
 - Instalação em `/usr/lib/fap` (root), porque o helper roda como root e o código dele não pode ser editável pelo usuário.
 - URL do instalador igual à do FAP 1 (`vitaotub/Fedora-Advantage-Panel`, ramo `main`); ajustar se o repositório do FAP 2 for outro.
@@ -64,3 +64,4 @@ Não faz parte do material público.
 - 🔶 Secure Boot (2º relato do testador com RTX 5060): depois de cadastrar a chave e reiniciar, o FAP continuou mostrando "cadastrar chave". Hipótese: o usuário comum não consegue ler a chave, então `mokutil --test-key` não responde. Ajuste: estado "não verificado", botão **Verificar agora** (confere como administrador, pelo helper) e bloco "O que o FAP leu". Não confirmado em máquina real (passo 78); a outra hipótese é a tela azul não ter sido concluída.
 20l. **Notebooks 🔶:** a marca é identificada pelo DMI (ASUS ROG/TUF, Surface, TUXEDO/Clevo, Razer Blade; Legion, ThinkPad, System76, Acer, MSI, MacBook e Slimbook só para mostrar a área). Surface e TUXEDO usam o repositório oficial do fabricante (instruções conferidas nas páginas oficiais, não em hardware real). Surface: o kernel-surface troca o kernel padrão; com Secure Boot ligado o FAP instala antes o pacote surface-secureboot (passo documentado na wiki do linux-surface; que o pacote abra o pedido de cadastro do MOK com a senha "surface" vem dessa wiki e não foi visto em hardware real) e, se existir, o kernel-surface-default-watchdog. TUXEDO: o repositório oficial documenta o Fedora 40; usamos `$releasever` com `skip_if_unavailable=1`, e a existência de pacotes para o Fedora 45 não foi confirmada. Fora de propósito (só COPR pessoal, módulo da comunidade ou sem pacote para Fedora): Legion, throttled, System76, Acer, isw/MControlCenter, t2linux, Slimbook, Battery Health Charging, Auto-CPUFreq/TLP UI.
 20m. **RPM Fusion e Flathub já prontos 🔶:** o FAP já pulava dependências detectadas; agora o RPM Fusion só vale como pronto com livre e não-livre, e planos prontos escondem os dois quando completos. Conferir em um Fedora real com os repositórios incompletos.
+20n. **Fontes Microsoft e rpm sem assinatura 🔶:** o instalador oficial do mscorefonts2 não é assinado; o FAP agora usa `dnf install --no-gpgchecks --setopt=localpkg_gpgcheck=0` e, se o dnf recusar, `rpm -Uvh --nosignature`, avisando no log. Escolha de flags baseada na documentação do DNF 5 e no relato do testador no Fedora 45; não testado numa máquina real.

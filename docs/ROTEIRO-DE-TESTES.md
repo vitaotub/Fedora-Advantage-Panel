@@ -1,4 +1,4 @@
-# Roteiro de testes do FAP 2.0.0 (máquina virtual)
+# Roteiro de testes do FAP 2.0.1 (máquina virtual)
 
 Siga na ordem. Em cada passo há **Faça**, **Esperado** e **Anote**. Se algo divergir, pare no passo, anote
 (usando o modelo da seção "O que anotar") e junte os logs listados no fim. Itens marcados com 🔶 testam uma
@@ -24,7 +24,7 @@ Limites da VM: não testa driver NVIDIA/AMD real, Wi-Fi/Bluetooth, Razer, contro
 ## 1. Instalação 📸
 
 1. **Faça:** copie e extraia o zip. Entre na pasta e rode `./install.sh`.
-   **Esperado:** instala dependências que faltam (nodejs, gcc, gtk3-devel, webkit2gtk4.1-devel…), compila o container, termina com "FAP 2.0.0 instalado". Pede senha só nos passos com `sudo`.
+   **Esperado:** instala dependências que faltam (nodejs, gcc, gtk3-devel, webkit2gtk4.1-devel…), compila o container, termina com "FAP 2.0.1 instalado". Pede senha só nos passos com `sudo`.
    **Anote 🔶:** qualquer erro do `gcc` (o container nunca foi compilado), pacote que não existe, tempo total.
 2. **Faça:** `ls /usr/lib/fap /usr/libexec/fap-helper /usr/bin/fap /usr/share/polkit-1/actions/org.fap.helper.policy`
    **Esperado:** tudo existe; `/usr/lib/fap/fap-container` também.
@@ -40,7 +40,7 @@ Limites da VM: não testa driver NVIDIA/AMD real, Wi-Fi/Bluetooth, Razer, contro
    **Esperado:** janela única "FAP" com a tela inicial em até ~3 s. Sem barra de endereço.
    **Anote 🔶:** janela em branco/erro? Veja `~/.local/state/fap/servidor.log`.
 7. **Faça:** em outro terminal: `ss -ltnp | grep 3000` e `curl -s http://127.0.0.1:3000/api/sessao`.
-   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.0.0"`.
+   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.0.1"`.
 8. **Faça:** troque o tema (dois botões: sol = claro, lua = escuro; o padrão é escuro) e o idioma para English; feche e abra o FAP.
    **Esperado:** claro/escuro funcionam; o idioma e o tema continuam como deixou. Arquivo: `~/.local/state/fap/preferencias.json`.
 9. **Faça:** olhe todos os textos em pt-BR e em English.
@@ -294,3 +294,6 @@ cat /etc/os-release; uname -r; rpm -q nodejs webkit2gtk4.1
 ```
 70b. **Entrada feita por você 🔶:** crie à mão uma entrada de teste com o mesmo título (`sudo grubby --add-kernel=/boot/vmlinuz-$(uname -r) --copy-default --title=Fedora-EAC --initrd=/boot/initramfs-$(uname -r).img`) **sem** aplicar pelo FAP e abra a tela do EAC. **Esperado:** a linha "EAC: entrada de boot separada" aparece como **Já instalado**, **Aplicar** não é oferecido e **Desfazer tudo do EAC** fica habilitado. Ao confirmar, `sudo grubby --info=ALL` deixa de listar "Fedora-EAC" e **as demais entradas e kernels continuam**. **Se não detectar:** anote o conteúdo de `ls /boot/loader/entries` e de `grep -H ^title /boot/loader/entries/*.conf`.
 71. **Epic Games Launcher 📸🔶:** Avançado → Jogos → **Epic Games Launcher** (instala o FUSE 2 antes, se faltar). **Confira:** `~/Applications/EpicGamesLauncher-x86_64.AppImage` existe e é executável; o atalho "Epic Games Launcher" aparece no menu do GNOME/KDE e abre; o ícone é o da Epic (ou genérico). **Anote:** o login abriu o navegador? Se não, qual o ambiente (GNOME/KDE, Wayland/X11)? Depois **Desfazer** e confira que o AppImage, o atalho e o ícone sumiram, e que sua pasta de jogos não foi tocada.
+104. **Fontes Microsoft, rpm sem assinatura 🔶:** instale **Fontes Microsoft** no Fedora 45. **Esperado:** o log mostra o aviso de que o instalador mscorefonts2 não é assinado e que o FAP confirma a instalação (`--no-gpgchecks`); em seguida as fontes aparecem em `/usr/share/fonts/msttcore`. Se o dnf recusar, o plano B é `rpm -Uvh --nosignature`; anote qual dos dois funcionou.
+105. **Tela de execução, só o nome sob a barra 📸:** aplique 2 ou mais itens (modo avançado). **Esperado:** sob a barra de progresso aparece só o nome do item em andamento; comandos (linhas que começam com `$`), saídas e avisos aparecem apenas na área de log, no fim da tela.
+106. **Colaboradores 📸:** Avançado → Sobre o FAP. **Esperado:** FGC e **Paulinho Soares** (foto, "Testes e relatos de bugs", link do Telegram @Paulim_Tec que abre no navegador).
