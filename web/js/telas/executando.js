@@ -26,7 +26,7 @@ export async function renderExecutando(raiz, [id]) {
     switch (ev.ev) {
       case 'inicio': M.acao = ev.acao || 'aplicar'; M.itens = ev.itens; M.total = ev.total; for (const i of ev.itens) M.status[i] = 'pend'; break;
       case 'item': M.status[ev.id] = 'ativo'; break;
-      case 'passo': M.n = ev.n; M.atual = ev.descricao; break;
+      case 'passo': M.n = ev.n; M.atual = nomeItem(ev.id); M.log.push({ e: false, l: '$ ' + String(ev.descricao || '').replace(/\s+/g, ' ').slice(0, 300) }); break;   // sob a barra só o nome do que está sendo feito; o comando vai para o log
       case 'log': M.log.push({ e: ev.canal === 'err', l: ev.linha }); if (M.log.length > MAX_LOG) M.log.splice(0, 300); break;
       case 'item-ok': M.status[ev.id] = 'ok'; break;
       case 'passo-falhou': M.status[ev.id] = 'er'; break;
