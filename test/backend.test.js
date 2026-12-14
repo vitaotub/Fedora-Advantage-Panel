@@ -435,7 +435,75 @@ test('Surface: com Secure Boot ligado o kernel traz antes a chave do projeto; de
   assert.ok(com.findIndex(x => /surface-secureboot/.test(x)) < com.findIndex(x => /kernel-surface/.test(x)));
 });
 
-test('Fontes Microsoft: o instalador (rpm sem assinatura) é confirmado explicitamente, com plano B pelo rpm', () => {
+test('Fontes Microsoft: clássicas pelo Terra (ms-core), plano B mscorefonts2 confirmado, e Aptos do zip oficial', () => {
   const script = JSON.stringify(m.mapa.get('fontes-microsoft').aplicar);
+  assert.ok(/ms-core\*/.test(script) && /cleartype/.test(script));
   assert.ok(/--no-gpgchecks/.test(script) && /localpkg_gpgcheck=0/.test(script) && /rpm -Uvh --nosignature/.test(script));
+  assert.ok(/download\.microsoft\.com\/download\/8\/6\/0\/860a94fa-7feb-44ef-ac79-c072d9113d69\/Microsoft%20Aptos%20Fonts\.zip/.test(script));
+  assert.deepStrictEqual(m.mapa.get('fontes-microsoft').requer, ['terra-repo']);
+});
+
+test('Emuladores Switch: menu de compilação válido, parâmetros fechados e só o emulador (sem firmware/chaves/jogos)', () => {
+  const { resolverReceita, PARAMETROS } = require('../lib/receitas');
+  for (const id of ['lichii', 'eden']) {
+    const it = m.mapa.get(id);
+    for (const v of it.opcoes.valores) {
+      const r = resolverReceita(it.aplicar, { ...ctx, params: { [it.opcoes.param]: v } });
+      assert.ok(r.length, id + v);
+    }
+    assert.ok(it.opcoes.valores.includes(it.opcoes.padrao));
+    assert.throws(() => resolverReceita(it.aplicar, { ...ctx, params: { [it.opcoes.param]: 'x; rm -rf /' } }));
+  }
+  assert.strictEqual(m.mapa.get('eden').opcoes.valores.length, 8);
+  assert.ok(!PARAMETROS.edenBuild.test('amd64-v3-pgo'));
+  assert.ok(!m.mapa.get('ryubing-canary').opcoes);
+  const txt = ['lichii', 'ryubing-canary', 'eden'].map(i => JSON.stringify(m.mapa.get(i).aplicar)).join('');
+  assert.ok(!/prod\.keys|title\.keys|firmware\.zip|\.nsp|\.xci|bios/i.test(txt.replace(/Firmware, chaves/g, '')));
+  assert.ok(/mount_Eden/.test(JSON.stringify(m.mapa.get('eden').desfazer)) && /Lichii\.AppImage/.test(JSON.stringify(m.mapa.get('lichii').desfazer)));
+});
+
+test('Emuladores Switch: desfazer remove tudo, inclusive configurações e saves', () => {
+  const rm = i => JSON.stringify(m.mapa.get(i).desfazer);
+  assert.ok(/\.config\/eden/.test(rm('eden')) && /\.local\/share\/eden/.test(rm('eden')));
+  assert.ok(/\.config\/Ryujinx/.test(rm('ryubing-canary')));
+  assert.ok(/\.config\/lichii/.test(rm('lichii')));
+});
+
+test('Fontes Microsoft: Carlito e Caladea entram na instalação mas não saem no desfazer', () => {
+  const it = m.mapa.get('fontes-microsoft');
+  assert.ok(/google-carlito-fonts/.test(JSON.stringify(it.aplicar)) && /google-crosextra-caladea-fonts/.test(JSON.stringify(it.aplicar)));
+  assert.ok(!/google-carlito-fonts|caladea/.test(JSON.stringify(it.desfazer).replace(/Carlito e Caladea[^"]*/g, '')));
+});
+
+test('Emuladores: Eden usa nightly.eden-emu.dev, sem versão fixa, e avisa download manual', () => {
+  for (const id of ['eden', 'ryubing-canary']) {
+    const s = JSON.stringify(m.mapa.get(id).aplicar);
+    assert.ok(/FAP-DOWNLOAD-MANUAL/.test(s));
+    assert.ok(!/v1797065992/.test(s));
+  }
+  assert.ok(/nightly\.eden-emu\.dev/.test(JSON.stringify(m.mapa.get('eden').aplicar)));
+  const exe = fs.readFileSync(path.join(__dirname, '..', 'web/js/telas/executando.js'), 'utf8');
+  assert.ok(/FAP-DOWNLOAD-MANUAL/.test(exe));
+  for (const l of ['pt-BR', 'en']) {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', l + '.json'), 'utf8'));
+    assert.ok(j.exec.manual_titulo && j.exec.manual_texto && j.exec.manual_abrir);
+  }
+});
+
+test('Frontend: todos os módulos JS têm sintaxe válida', () => {
+  const { execFileSync } = require('child_process');
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  for (const f of walk(path.join(__dirname, '..', 'web', 'js')).filter(f => f.endsWith('.js'))) {
+    const tmp = path.join(os.tmpdir(), 'fapchk-' + process.pid + '.mjs');
+    fs.copyFileSync(f, tmp);
+    try { execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' }); } catch (e) { assert.fail(f + ': ' + e.stderr); }
+  }
+});
+
+test('Emuladores: o laço de download não sobrescreve a variável U (usuário)', () => {
+  for (const id of ['eden', 'ryubing-canary', 'lichii']) {
+    const s = m.mapa.get(id).aplicar[0].script;
+    assert.ok(!/for U in/.test(s), id);
+    assert.ok(/for L in \$URL \$URL2/.test(s), id);
+  }
 });
