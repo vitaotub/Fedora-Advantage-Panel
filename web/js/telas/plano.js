@@ -26,6 +26,7 @@ export async function renderPlano(raiz) {
   pl.params = pl.params || {};
   if (pl.ids.includes('dnf-velocidade') && pl.params.conexoes === undefined) pl.params.conexoes = 5;
   if (pl.ids.includes('avisos-atualizacao') && pl.params.avisoDias === undefined) pl.params.avisoDias = 15;
+  for (const id of pl.ids) { const o = S.mapa.get(id)?.opcoes; if (o && pl.params[o.param] === undefined) pl.params[o.param] = o.padrao; }
   let politica = 'parar', ultima = null;
 
   const voltarPara = pl.origem === 'montar' ? '/montar' : '/inicio';
@@ -117,6 +118,13 @@ export async function renderPlano(raiz) {
         [5, 15, 30].map(d => h('option', { value: d }, t('avancado.dias', { n: d }))));
       selD.value = String(pl.params.avisoDias);
       card.append(h('label', { class: 'linha' }, h('span', null, nomeItem('avisos-atualizacao')), selD));
+    }
+    for (const id of pl.ids.filter(x => !pl.excluidos.has(x) && S.mapa.get(x)?.opcoes)) {   // menu de compilação de cada emulador do plano
+      const o = S.mapa.get(id).opcoes;
+      const selO = h('select', { class: 'select', 'aria-label': t('compilacao.titulo', { nome: nomeItem(id) }), style: 'height:30px;max-width:260px', onchange: e => { pl.params[o.param] = e.target.value; atualizar(); } },
+        o.valores.map(v => h('option', { value: v }, t('compilacao.' + o.param + '.' + v))));
+      selO.value = pl.params[o.param];
+      card.append(h('label', { class: 'linha' }, h('span', null, nomeItem(id)), selO));
     }
     for (const id of pl.ids.filter(x => !pl.excluidos.has(x) && (S.mapa.get(x)?.parametros || []).includes('kernel'))) {
       const ks = (kernels || []).filter(k => !k.emUso);

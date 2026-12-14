@@ -2,7 +2,7 @@ import { h, icone, limpar, t } from '../dom.js';
 import { post, textoErro } from '../api.js';
 import { S, atualizarEstado } from '../estado.js';
 import { ir, trava } from '../router.js';
-import { badge, botao, barra, aviso, toast } from '../ui.js';
+import { badge, botao, barra, aviso, toast, modal } from '../ui.js';
 import { nomeItem, confirmarEExecutar, executar, origemExec } from '../comum.js';
 
 const MAX_LOG = 1500;
@@ -27,7 +27,16 @@ export async function renderExecutando(raiz, [id]) {
       case 'inicio': M.acao = ev.acao || 'aplicar'; M.itens = ev.itens; M.total = ev.total; for (const i of ev.itens) M.status[i] = 'pend'; break;
       case 'item': M.status[ev.id] = 'ativo'; break;
       case 'passo': M.n = ev.n; M.atual = nomeItem(ev.id); M.log.push({ e: false, l: '$ ' + String(ev.descricao || '').replace(/\s+/g, ' ').slice(0, 300) }); break;   // sob a barra só o nome do que está sendo feito; o comando vai para o log
-      case 'log': M.log.push({ e: ev.canal === 'err', l: ev.linha }); if (M.log.length > MAX_LOG) M.log.splice(0, 300); break;
+      case 'log': {
+        const mm = /^FAP-DOWNLOAD-MANUAL (https:\/\/[\w.\/-]+)$/.exec(ev.linha || '');
+        if (mm) {
+          const u = mm[1];
+          modal(t('exec.manual_titulo'), h('div', null, h('p', null, t('exec.manual_texto')), h('p', null, h('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, u))),
+            botao(t('exec.manual_abrir'), { onclick: () => window.open(u, '_blank', 'noopener,noreferrer') }));
+        }
+        M.log.push({ e: ev.canal === 'err', l: ev.linha }); if (M.log.length > MAX_LOG) M.log.splice(0, 300);
+        break;
+      }
       case 'item-ok': M.status[ev.id] = 'ok'; break;
       case 'passo-falhou': M.status[ev.id] = 'er'; break;
       case 'item-falhou': M.status[ev.id] = 'er'; M.log.push({ e: true, l: ev.motivo || '' }); break;

@@ -268,6 +268,11 @@ export async function renderAvancado(raiz, [grupo]) {
       sel.value = '15';
       const v = await perguntar(t('avancado.param_aviso_dias'), sel); if (v === null) return null; params.avisoDias = Number(v);
     }
+    if (it.opcoes && a === 'aplicar') {   // emuladores com várias compilações: o usuário escolhe uma no menu
+      const sel = h('select', { class: 'select' }, it.opcoes.valores.map(v => h('option', { value: v }, t('compilacao.' + it.opcoes.param + '.' + v))));
+      sel.value = it.opcoes.padrao;
+      const v = await perguntar(t('compilacao.titulo', { nome: nomeItem(it.id) }), sel); if (v === null) return null; params[it.opcoes.param] = v;
+    }
     if ((it.parametros || []).includes('kernel')) {
       let ks = []; try { ks = (await get('/api/kernels')).kernels; } catch (e) { toast(textoErro(e), 'er'); return null; }
       if (!ks.some(k => !k.emUso)) { toast(t('avancado.sem_kernels')); return null; }
