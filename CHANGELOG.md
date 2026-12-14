@@ -3,6 +3,11 @@
 Versionamento do FAP 2: **2.0.0** é a primeira versão; correções viram **2.0.1**, **2.0.2**…; recursos novos ou
 atualizações grandes viram **2.1.0**, **2.2.0**… e uma mudança de série vira **3.0.0**. Sem datas no número.
 
+## 2.1.0
+
+- **Fontes Microsoft (clássicas e Aptos):** o botão agora instala as fontes clássicas (Arial, Times New Roman, Verdana, Courier New, Tahoma…) pelos pacotes `ms-core*` do repositório **Terra** (e o `cleartype`, se existir) a **Aptos**, a fonte atual do Microsoft 365, pelo zip oficial da Microsoft, e **Carlito** e **Caladea** (substitutas compatíveis de Calibri e Cambria, do Fedora; o `cleartype` não existe no Terra do Fedora 45). Se o Terra não tiver os pacotes, usa o instalador mscorefonts2, com a confirmação explícita do rpm sem assinatura. Há um aviso explicando a diferença entre as fontes clássicas e a Aptos. O item passa a exigir o repositório Terra.
+- **Emuladores de Nintendo Switch (AppImage, sempre a versão mais nova):** **Lichii** (Switch 2, muito experimental), **Ryubing Canary** (Switch 1) e **Eden** (Switch 1, nightly). Os que têm várias compilações abrem um menu para você escolher qual baixar (Lichii: padrão ou PGO; Eden: amd64, legado, Steam Deck ou Zen 4, cada um padrão ou PGO). Só o emulador: o FAP não baixa firmware, chaves, BIOS nem jogos. Desfazer remove tudo: programa, atalho, ícone, configurações, saves, chaves e caches do emulador. Se a versão mais recente não puder ser descoberta ou baixada (Eden/Ryubing), um popup avisa para baixar manualmente pelo link do repositório; não há versão fixa de reserva.
+
 ## 2.0.1
 
 Novo colaborador: **Paulinho Soares** ([Telegram @Paulim_Tec](https://t.me/Paulim_Tec)), que ajudou com testes e relatos de bugs. Ele aparece em Sobre o FAP e nos READMEs.

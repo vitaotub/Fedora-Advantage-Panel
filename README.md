@@ -31,7 +31,7 @@ O FAP detecta a versão do Fedora, o desktop, a GPU e o Secure Boot, e propõe s
 |---|---|
 | **Vindo do Windows** | Fontes, relógio em dual-boot, OnlyOffice, Wine, Bottles e o básico do Fedora |
 | **Casa e escritório** | Office, e-mail, impressão, senhas, notas, navegadores, mensageiros e compartilhamento |
-| **Jogos** | Steam, **Epic Games Launcher oficial**, Heroic, Lutris, Proton, emuladores, ferramentas de desempenho, o driver da sua GPU e um atalho para a tela do **EAC Linux v2** |
+| **Jogos** | Steam, **Epic Games Launcher oficial**, emuladores de Nintendo Switch em AppImage (**Lichii**, **Ryubing Canary** e **Eden**, sempre a versão mais nova, com menu para escolher a compilação; só o emulador, sem firmware, chaves nem jogos), Heroic, Lutris, Proton, emuladores, ferramentas de desempenho, o driver da sua GPU e um atalho para a tela do **EAC Linux v2** |
 | **Entretenimento** | Players de áudio e vídeo, Spotify, Plex, Kodi e atalhos web de Netflix, Disney+, Prime Video, Crunchyroll, Pluto TV e outros |
 | **Design e imagem** | Krita, Inkscape, GIMP, Darktable, Blender, CAD e visualizadores de imagem |
 | **Produção multimídia** | Edição de vídeo e áudio, OBS Studio e câmera virtual |
