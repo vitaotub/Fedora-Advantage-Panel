@@ -402,7 +402,9 @@
     {
       "risco": "baixo",
       "reinicio": false,
-      "requer": [],
+      "requer": [
+        "terra-repo"
+      ],
       "conflita": [],
       "hw": null,
       "detecta": {
@@ -418,7 +420,8 @@
           "Times New Roman",
           "Trebuchet MS",
           "Verdana",
-          "Webdings"
+          "Webdings",
+          "Aptos"
         ],
         "arquivos": [
           "andalemo.ttf",
@@ -431,7 +434,8 @@
           "times.ttf",
           "trebuc.ttf",
           "verdana.ttf",
-          "webdings.ttf"
+          "webdings.ttf",
+          "aptos.ttf"
         ]
       },
       "aplicar": [
@@ -442,23 +446,34 @@
             "-y",
             "curl",
             "cabextract",
-            "fontconfig"
+            "fontconfig",
+            "unzip"
+          ]
+        },
+        {
+          "t": "dnf",
+          "args": [
+            "install",
+            "-y",
+            "google-carlito-fonts",
+            "google-crosextra-caladea-fonts"
           ]
         },
         {
           "t": "sh",
-          "script": "set -e; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; curl -fL https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm -o \"$T/f.rpm\"; echo \"Aviso: o instalador das fontes Microsoft (mscorefonts2) não é assinado. Como você pediu esta instalação, o FAP a confirma explicitamente (sem checar a assinatura só deste arquivo).\"; dnf install -y --no-gpgchecks --setopt=localpkg_gpgcheck=0 \"$T/f.rpm\" || rpm -Uvh --nosignature --define \"_pkgverify_level digest\" \"$T/f.rpm\"; fc-cache -f; for f in arial.ttf times.ttf verdana.ttf cour.ttf; do ls /usr/share/fonts/msttcore/ 2>/dev/null | grep -qix \"$f\" || { echo \"As fontes não foram baixadas (sem internet ou o site SourceForge fora do ar): falta $f\" >&2; exit 1; }; done; echo \"Fontes instaladas em /usr/share/fonts/msttcore\""
+          "script": "set -e\nPKGS=$(dnf repoquery --quiet --available --queryformat \"%{name}\\n\" \"ms-core*\" cleartype 2>/dev/null | sort -u | tr \"\\n\" \" \")\nif [ -n \"${PKGS// /}\" ]; then echo \"Fontes clássicas pelo repositório Terra: $PKGS\"; dnf install -y $PKGS\nelse echo \"O repositório Terra não tem os pacotes ms-core; usando o instalador mscorefonts2 (o rpm dele não é assinado e o FAP confirma a instalação explicitamente, só para este arquivo).\"\n  T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT\n  curl -fL https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm -o \"$T/f.rpm\"\n  dnf install -y --no-gpgchecks --setopt=localpkg_gpgcheck=0 \"$T/f.rpm\" || rpm -Uvh --nosignature --define \"_pkgverify_level digest\" \"$T/f.rpm\"\n  fc-cache -f; for f in arial.ttf times.ttf verdana.ttf cour.ttf; do ls /usr/share/fonts/msttcore/ 2>/dev/null | grep -qix \"$f\" || { echo \"As fontes não foram baixadas pelo instalador (sem internet ou SourceForge fora do ar): falta $f\" >&2; exit 1; }; done\nfi\nD=/usr/share/fonts/microsoft-aptos; DOC=/usr/share/doc/microsoft-aptos-fonts; Z=$(mktemp -d); trap 'rm -rf \"$Z\"' EXIT\ncurl -fL --retry 3 --connect-timeout 20 -o \"$Z/aptos.zip\" \"https://download.microsoft.com/download/8/6/0/860a94fa-7feb-44ef-ac79-c072d9113d69/Microsoft%20Aptos%20Fonts.zip\" || { echo \"Não consegui baixar as fontes Aptos do site da Microsoft.\" >&2; exit 1; }\nunzip -tq \"$Z/aptos.zip\" >/dev/null || { echo \"O zip das fontes Aptos veio corrompido.\" >&2; exit 1; }\nmkdir -p \"$D\" \"$DOC\"; unzip -oqj \"$Z/aptos.zip\" \"*.ttf\" \"*.otf\" -d \"$D\" 2>/dev/null || true; unzip -oqj \"$Z/aptos.zip\" \"*.txt\" \"*.pdf\" \"*.rtf\" \"*.md\" -d \"$DOC\" 2>/dev/null || true\nchmod 755 \"$D\" \"$DOC\"; chmod 644 \"$D\"/* \"$DOC\"/* 2>/dev/null || true; restorecon -R \"$D\" \"$DOC\" 2>/dev/null || true\nls \"$D\" | grep -qiE \"\\.(ttf|otf)$\" || { echo \"O zip das fontes Aptos não trouxe arquivos de fonte.\" >&2; exit 1; }\necho \"Aptos instalada em $D ($(ls \"$D\" | wc -l) arquivos)\"\nfc-cache -f; echo \"Fontes Microsoft instaladas.\""
         }
       ],
       "desfazer": [
         {
           "t": "sh",
-          "script": "dnf remove -y msttcore-fonts-installer || true; rm -rf /usr/share/fonts/msttcore /usr/share/fonts/microsoft; fc-cache -f; echo \"Removidas as fontes do FAP (/usr/share/fonts/msttcore). Fontes que você instalou em outra pasta não são apagadas pelo FAP.\""
+          "script": "PKGS=$(rpm -qa --qf \"%{NAME}\\n\" | grep -E \"^(ms-core|cleartype$)\" | tr \"\\n\" \" \"); [ -z \"${PKGS// /}\" ] || dnf remove -y $PKGS || true; dnf remove -y msttcore-fonts-installer || true; rm -rf /usr/share/fonts/msttcore /usr/share/fonts/microsoft /usr/share/fonts/microsoft-aptos /usr/share/doc/microsoft-aptos-fonts; fc-cache -f; echo \"Removidas as fontes Microsoft (clássicas e Aptos) instaladas pelo FAP. Carlito e Caladea (substitutas de Calibri e Cambria) ficam, porque o LibreOffice pode depender delas. Fontes que você instalou em outra pasta não são apagadas.\""
         }
       ],
       "perigoso": false,
       "avisos": [
-        "download-externo"
+        "download-externo",
+        "fontes-microsoft"
       ],
       "atomic": "bloqueia",
       "id": "fontes-microsoft",
@@ -5759,6 +5774,139 @@
       "pacotes": [
         "jstest-gtk"
       ],
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "fuse2-libs"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo-usuario",
+        "path": "Applications/Lichii.AppImage"
+      },
+      "aplicar": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" \"$@\"; }\nD=\"$H/Applications\"; A=\"$D/Lichii.AppImage\"; T=\"$A.parte\"; AP=\"$H/.local/share/applications\"; IC=\"$H/.local/share/icons/hicolor/256x256/apps\"\nUF mkdir -p \"$D\" \"$AP\" \"$IC\"\ncase \"$(uname -m)\" in x86_64) ARQ=x86_64;; aarch64) ARQ=aarch64;; *) echo \"Arquitetura não suportada: $(uname -m)\" >&2; exit 1;; esac\nURL2=\"\"\nPAGINA=https://github.com/zortos293/Lichii/releases\ncase \"{{lichiiBuild}}\" in pgo) SUF=-pgo;; *) SUF=\"\";; esac\nURL=\"$PAGINA/latest/download/lichii-linux-$ARQ$SUF.AppImage\"; VER=$(curl -fsSLI --retry 3 --connect-timeout 20 -o /dev/null -w \"%{url_effective}\" \"$PAGINA/latest\" | sed -n \"s#.*/tag/##p\")\necho \"Lichii ${VER:+($VER)}\"\nURL2=${URL2:-}\nOK=0; for L in $URL $URL2; do rm -f \"$T\"; echo \"Baixando: $L\"; if UF curl -fsSL --retry 3 --connect-timeout 20 -o \"$T\" \"$L\" && [ \"$(stat -c %s \"$T\")\" -gt 5242880 ] && [ \"$(head -c 4 \"$T\" | tail -c 3)\" = \"ELF\" ]; then OK=1; break; fi; done\n[ \"$OK\" = 1 ] || { rm -f \"$T\"; echo \"Não foi possível baixar a versão mais recente automaticamente. Baixe o AppImage à mão na página de releases: $PAGINA\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\nUF mv -f \"$T\" \"$A\"; UF chmod 755 \"$A\"\necho \"${VER:-?}\" | UF tee \"$D/.Lichii.versao\" >/dev/null\nICON=applications-games; X=$(UF mktemp -d); R=\"$X/squashfs-root/.DirIcon\"\n(cd \"$X\" && UF \"$A\" --appimage-extract .DirIcon >/dev/null 2>&1) || true\nif [ -L \"$R\" ]; then ALVO=$(readlink \"$R\"); case \"$ALVO\" in /*|*..*) ALVO=\"\";; esac; if [ -n \"$ALVO\" ]; then (cd \"$X\" && UF \"$A\" --appimage-extract \"$ALVO\" >/dev/null 2>&1) || true; R=\"$X/squashfs-root/$ALVO\"; fi; fi\nif [ -f \"$R\" ] && [ \"$(head -c 4 \"$R\" 2>/dev/null | tail -c 3)\" = \"PNG\" ]; then UF cp -L \"$R\" \"$IC/Lichii-fap.png\" && ICON=\"$IC/Lichii-fap.png\"; fi\nrm -rf \"$X\"\nUF tee \"$AP/Lichii-fap.desktop\" >/dev/null <<EOF\n[Desktop Entry]\nType=Application\nName=Lichii\nComment=Emulador de Nintendo Switch 2 (muito experimental)\nExec=$A %f\nIcon=$ICON\nTerminal=false\nCategories=Game;Emulator;\nEOF\nUF update-desktop-database \"$AP\" >/dev/null 2>&1 || true\nUF gtk-update-icon-cache -q -t \"$H/.local/share/icons/hicolor\" >/dev/null 2>&1 || true\necho \"Só o emulador foi instalado. Firmware, chaves e jogos você precisa ter por conta própria, de cópias que você mesmo fez.\""
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\npkill -u \"$U\" -f '[/]tmp/[.]mount_Lichii' 2>/dev/null || true\nrm -f \"$H/Applications/Lichii.AppImage\" \"$H/Applications/Lichii.AppImage.parte\" \"$H/Applications/.Lichii.versao\" \"$H/.local/share/applications/Lichii-fap.desktop\" \"$H/.local/share/icons/hicolor/256x256/apps/Lichii-fap.png\"\nrm -f \"$H\"/.local/share/applications/appimagekit*Lichii*.desktop 2>/dev/null || true\nrm -rf \"$H/.config/lichii\"\nrm -rf \"$H/.config/Lichii\"\nrm -rf \"$H/.local/share/lichii\"\nrm -rf \"$H/.local/share/Lichii\"\nrm -rf \"$H/.cache/lichii\"\nrm -rf \"$H/.cache/Lichii\"\nrmdir \"$H/Applications\" 2>/dev/null || true\nrunuser -u \"$U\" -- env HOME=\"$H\" update-desktop-database \"$H/.local/share/applications\" >/dev/null 2>&1 || true\necho \"Lichii removido por completo (programa, atalho, ícone, configurações, saves, chaves e caches). Jogos e arquivos em outras pastas não foram tocados.\""
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "emulador"
+      ],
+      "atomic": "permite",
+      "id": "lichii",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "appimage",
+      "parametros": [
+        "lichiiBuild"
+      ],
+      "opcoes": {
+        "param": "lichiiBuild",
+        "padrao": "standard",
+        "valores": [
+          "standard",
+          "pgo"
+        ]
+      },
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "fuse2-libs"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo-usuario",
+        "path": "Applications/RyubingCanary.AppImage"
+      },
+      "aplicar": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" \"$@\"; }\nD=\"$H/Applications\"; A=\"$D/RyubingCanary.AppImage\"; T=\"$A.parte\"; AP=\"$H/.local/share/applications\"; IC=\"$H/.local/share/icons/hicolor/256x256/apps\"\nUF mkdir -p \"$D\" \"$AP\" \"$IC\"\ncase \"$(uname -m)\" in x86_64) ARQ=x86_64;; aarch64) ARQ=aarch64;; *) echo \"Arquitetura não suportada: $(uname -m)\" >&2; exit 1;; esac\nURL2=\"\"\nPAGINA=https://git.ryujinx.app/Ryubing/Canary/releases\ncase \"$ARQ\" in x86_64) AR=x64;; *) AR=arm64;; esac\nJSON=$(curl -fsSL --retry 2 --connect-timeout 20 \"https://git.ryujinx.app/api/v1/repos/Ryubing/Canary/releases?limit=1\" 2>/dev/null || true)\nURL=$(printf \"%s\" \"$JSON\" | grep -o \"https://[^\\\"]*canary-[^\\\"/]*-$AR\\.AppImage\" | head -1); URL2=\"\"; VER=\"\"\nif [ -n \"$URL\" ]; then VER=$(printf \"%s\" \"$URL\" | sed -n \"s#.*/download/\\([^/]*\\)/.*#\\1#p\"); else\n  VER=$(printf \"%s\" \"$JSON\" | grep -oE \"\\\"tag_name\\\" *: *\\\"[^\\\"]+\\\"\" | head -1 | cut -d\\\" -f4)\n  [ -n \"$VER\" ] || VER=$(curl -fsSL --connect-timeout 20 \"$PAGINA\" 2>/dev/null | grep -o \"/releases/tag/[0-9][0-9A-Za-z._-]*\" | head -1 | sed \"s#.*/tag/##\")\n  [ -n \"$VER\" ] && URL=\"$PAGINA/download/$VER/ryujinx-canary-$VER-$AR.AppImage\"\nfi\n[ -n \"$URL\" ] || { echo \"Não consegui descobrir a versão mais recente do Ryubing Canary.\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\necho \"Ryubing Canary ${VER:+($VER)}\"\nURL2=${URL2:-}\nOK=0; for L in $URL $URL2; do rm -f \"$T\"; echo \"Baixando: $L\"; if UF curl -fsSL --retry 3 --connect-timeout 20 -o \"$T\" \"$L\" && [ \"$(stat -c %s \"$T\")\" -gt 5242880 ] && [ \"$(head -c 4 \"$T\" | tail -c 3)\" = \"ELF\" ]; then OK=1; break; fi; done\n[ \"$OK\" = 1 ] || { rm -f \"$T\"; echo \"Não foi possível baixar a versão mais recente automaticamente. Baixe o AppImage à mão na página de releases: $PAGINA\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\nUF mv -f \"$T\" \"$A\"; UF chmod 755 \"$A\"\necho \"${VER:-?}\" | UF tee \"$D/.RyubingCanary.versao\" >/dev/null\nICON=applications-games; X=$(UF mktemp -d); R=\"$X/squashfs-root/.DirIcon\"\n(cd \"$X\" && UF \"$A\" --appimage-extract .DirIcon >/dev/null 2>&1) || true\nif [ -L \"$R\" ]; then ALVO=$(readlink \"$R\"); case \"$ALVO\" in /*|*..*) ALVO=\"\";; esac; if [ -n \"$ALVO\" ]; then (cd \"$X\" && UF \"$A\" --appimage-extract \"$ALVO\" >/dev/null 2>&1) || true; R=\"$X/squashfs-root/$ALVO\"; fi; fi\nif [ -f \"$R\" ] && [ \"$(head -c 4 \"$R\" 2>/dev/null | tail -c 3)\" = \"PNG\" ]; then UF cp -L \"$R\" \"$IC/RyubingCanary-fap.png\" && ICON=\"$IC/RyubingCanary-fap.png\"; fi\nrm -rf \"$X\"\nUF tee \"$AP/RyubingCanary-fap.desktop\" >/dev/null <<EOF\n[Desktop Entry]\nType=Application\nName=Ryubing Canary\nComment=Emulador de Nintendo Switch (Ryujinx, edição Canary)\nExec=$A %f\nIcon=$ICON\nTerminal=false\nCategories=Game;Emulator;\nEOF\nUF update-desktop-database \"$AP\" >/dev/null 2>&1 || true\nUF gtk-update-icon-cache -q -t \"$H/.local/share/icons/hicolor\" >/dev/null 2>&1 || true\necho \"Só o emulador foi instalado. Firmware, chaves e jogos você precisa ter por conta própria, de cópias que você mesmo fez.\""
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\npkill -u \"$U\" -f '[/]tmp/[.]mount_Ryubin' 2>/dev/null || true\nrm -f \"$H/Applications/RyubingCanary.AppImage\" \"$H/Applications/RyubingCanary.AppImage.parte\" \"$H/Applications/.RyubingCanary.versao\" \"$H/.local/share/applications/RyubingCanary-fap.desktop\" \"$H/.local/share/icons/hicolor/256x256/apps/RyubingCanary-fap.png\"\nrm -f \"$H\"/.local/share/applications/appimagekit*RyubingCanary*.desktop 2>/dev/null || true\nrm -rf \"$H/.config/Ryujinx\"\nrm -rf \"$H/.config/Ryubing\"\nrm -rf \"$H/.local/share/Ryujinx\"\nrm -rf \"$H/.local/share/Ryubing\"\nrm -rf \"$H/.cache/Ryujinx\"\nrm -rf \"$H/.cache/Ryubing\"\nrmdir \"$H/Applications\" 2>/dev/null || true\nrunuser -u \"$U\" -- env HOME=\"$H\" update-desktop-database \"$H/.local/share/applications\" >/dev/null 2>&1 || true\necho \"Ryubing Canary removido por completo (programa, atalho, ícone, configurações, saves, chaves e caches). Jogos e arquivos em outras pastas não foram tocados.\""
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "emulador"
+      ],
+      "atomic": "permite",
+      "id": "ryubing-canary",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "appimage",
+      "sessao": "jogos"
+    },
+    {
+      "risco": "baixo",
+      "reinicio": false,
+      "requer": [
+        "fuse2-libs"
+      ],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo-usuario",
+        "path": "Applications/Eden.AppImage"
+      },
+      "aplicar": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" \"$@\"; }\nD=\"$H/Applications\"; A=\"$D/Eden.AppImage\"; T=\"$A.parte\"; AP=\"$H/.local/share/applications\"; IC=\"$H/.local/share/icons/hicolor/256x256/apps\"\nUF mkdir -p \"$D\" \"$AP\" \"$IC\"\ncase \"$(uname -m)\" in x86_64) ARQ=x86_64;; aarch64) ARQ=aarch64;; *) echo \"Arquitetura não suportada: $(uname -m)\" >&2; exit 1;; esac\nURL2=\"\"\nPAGINA=https://git.eden-emu.dev/eden-ci/nightly/releases\nV={{edenBuild}}; CPU=${V%-*}; case \"${V##*-}\" in pgo) CC=clang-pgo;; *) CC=gcc-standard;; esac\ncase \"$ARQ\" in aarch64) CPU=aarch64;; esac\nJSON=$(curl -fsSL --retry 2 --connect-timeout 20 \"https://git.eden-emu.dev/api/v1/repos/eden-ci/nightly/releases?limit=1\" 2>/dev/null || true)\nVER=$(printf \"%s\" \"$JSON\" | grep -oE \"\\\"tag_name\\\" *: *\\\"[^\\\"]+\\\"\" | head -1 | cut -d\\\" -f4)\n[ -n \"$VER\" ] || VER=$(curl -fsSL --connect-timeout 20 \"$PAGINA\" 2>/dev/null | grep -oE \"/releases/tag/v[0-9]+\\.[0-9a-f]+\" | head -1 | sed \"s#.*/tag/##\")\n[ -n \"$VER\" ] || { echo \"Não consegui descobrir o nightly mais recente do Eden.\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\nARQUIVO=\"Eden-Linux-${VER#*.}-$CPU-$CC.AppImage\"; URL=\"https://nightly.eden-emu.dev/$VER/$ARQUIVO\"; URL2=\"$PAGINA/download/$VER/$ARQUIVO\"\necho \"Eden ${VER:+($VER)}\"\nURL2=${URL2:-}\nOK=0; for L in $URL $URL2; do rm -f \"$T\"; echo \"Baixando: $L\"; if UF curl -fsSL --retry 3 --connect-timeout 20 -o \"$T\" \"$L\" && [ \"$(stat -c %s \"$T\")\" -gt 5242880 ] && [ \"$(head -c 4 \"$T\" | tail -c 3)\" = \"ELF\" ]; then OK=1; break; fi; done\n[ \"$OK\" = 1 ] || { rm -f \"$T\"; echo \"Não foi possível baixar a versão mais recente automaticamente. Baixe o AppImage à mão na página de releases: $PAGINA\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\nUF mv -f \"$T\" \"$A\"; UF chmod 755 \"$A\"\necho \"${VER:-?}\" | UF tee \"$D/.Eden.versao\" >/dev/null\nICON=applications-games; X=$(UF mktemp -d); R=\"$X/squashfs-root/.DirIcon\"\n(cd \"$X\" && UF \"$A\" --appimage-extract .DirIcon >/dev/null 2>&1) || true\nif [ -L \"$R\" ]; then ALVO=$(readlink \"$R\"); case \"$ALVO\" in /*|*..*) ALVO=\"\";; esac; if [ -n \"$ALVO\" ]; then (cd \"$X\" && UF \"$A\" --appimage-extract \"$ALVO\" >/dev/null 2>&1) || true; R=\"$X/squashfs-root/$ALVO\"; fi; fi\nif [ -f \"$R\" ] && [ \"$(head -c 4 \"$R\" 2>/dev/null | tail -c 3)\" = \"PNG\" ]; then UF cp -L \"$R\" \"$IC/Eden-fap.png\" && ICON=\"$IC/Eden-fap.png\"; fi\nrm -rf \"$X\"\nUF tee \"$AP/Eden-fap.desktop\" >/dev/null <<EOF\n[Desktop Entry]\nType=Application\nName=Eden\nComment=Emulador de Nintendo Switch (Eden, compilação nightly)\nExec=$A %f\nIcon=$ICON\nTerminal=false\nCategories=Game;Emulator;\nEOF\nUF update-desktop-database \"$AP\" >/dev/null 2>&1 || true\nUF gtk-update-icon-cache -q -t \"$H/.local/share/icons/hicolor\" >/dev/null 2>&1 || true\necho \"Só o emulador foi instalado. Firmware, chaves e jogos você precisa ter por conta própria, de cópias que você mesmo fez.\""
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "sh-usuario",
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\npkill -u \"$U\" -f '[/]tmp/[.]mount_Eden' 2>/dev/null || true\nrm -f \"$H/Applications/Eden.AppImage\" \"$H/Applications/Eden.AppImage.parte\" \"$H/Applications/.Eden.versao\" \"$H/.local/share/applications/Eden-fap.desktop\" \"$H/.local/share/icons/hicolor/256x256/apps/Eden-fap.png\"\nrm -f \"$H\"/.local/share/applications/appimagekit*Eden*.desktop 2>/dev/null || true\nrm -rf \"$H/.config/eden\"\nrm -rf \"$H/.local/share/eden\"\nrm -rf \"$H/.cache/eden\"\nrmdir \"$H/Applications\" 2>/dev/null || true\nrunuser -u \"$U\" -- env HOME=\"$H\" update-desktop-database \"$H/.local/share/applications\" >/dev/null 2>&1 || true\necho \"Eden removido por completo (programa, atalho, ícone, configurações, saves, chaves e caches). Jogos e arquivos em outras pastas não foram tocados.\""
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "emulador"
+      ],
+      "atomic": "permite",
+      "id": "eden",
+      "grupo": "jogos",
+      "tipo": "app",
+      "mecanismo": "appimage",
+      "parametros": [
+        "edenBuild"
+      ],
+      "opcoes": {
+        "param": "edenBuild",
+        "padrao": "amd64-pgo",
+        "valores": [
+          "amd64-pgo",
+          "amd64-standard",
+          "legacy-pgo",
+          "legacy-standard",
+          "steamdeck-pgo",
+          "steamdeck-standard",
+          "rog-ally-pgo",
+          "rog-ally-standard"
+        ]
+      },
       "sessao": "jogos"
     },
     {

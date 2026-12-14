@@ -117,7 +117,10 @@
         "pcsx2",
         "rpcs3",
         "duckstation",
-        "epic-launcher"
+        "epic-launcher",
+        "lichii",
+        "ryubing-canary",
+        "eden"
       ],
       "porGpu": {
         "amd": [
@@ -141,7 +144,10 @@
         "pcsx2",
         "rpcs3",
         "duckstation",
-        "epic-launcher"
+        "epic-launcher",
+        "lichii",
+        "ryubing-canary",
+        "eden"
       ],
       "atalhos": [
         {
