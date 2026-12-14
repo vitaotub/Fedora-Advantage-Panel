@@ -125,16 +125,34 @@ item({ id: 'extras-tainted', grupo: G, tipo: 'config', mecanismo: 'dnf', pt: 'Re
   detecta: { tipo: 'rpm', pkg: 'libdvdcss' },
   aplicar: [dnfI('rpmfusion-free-release-tainted', 'rpmfusion-nonfree-release-tainted'), dnfI('libdvdcss')],
   desfazer: null });
-item({ id: 'fontes-microsoft', grupo: G, tipo: 'config', mecanismo: 'dnf', pt: 'Fontes Microsoft', en: 'Microsoft fonts',
-  ptd: 'Arial, Times New Roman e outras, para documentos compatíveis.', end: 'Arial, Times New Roman and others, for compatible documents.',
-  avisos: ['download-externo'],
-  // Todas as 11 famílias do pacote core fonts precisam existir (de qualquer origem: FAP ou instaladas por você).
-  detecta: { tipo: 'fontes', familias: ['Andale Mono', 'Arial', 'Arial Black', 'Comic Sans MS', 'Courier New', 'Georgia', 'Impact', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Webdings'],
-    arquivos: ['andalemo.ttf', 'arial.ttf', 'ariblk.ttf', 'comic.ttf', 'cour.ttf', 'georgia.ttf', 'impact.ttf', 'times.ttf', 'trebuc.ttf', 'verdana.ttf', 'webdings.ttf'] },
-  // Método do próprio projeto mscorefonts2: o rpm é só o instalador; o %post baixa e extrai as fontes em /usr/share/fonts/msttcore.
-  aplicar: [dnfI('curl', 'cabextract', 'fontconfig'),
-    sh('set -e; T=$(mktemp -d); trap \'rm -rf "$T"\' EXIT; curl -fL https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm -o "$T/f.rpm"; echo "Aviso: o instalador das fontes Microsoft (mscorefonts2) não é assinado. Como você pediu esta instalação, o FAP a confirma explicitamente (sem checar a assinatura só deste arquivo)."; dnf install -y --no-gpgchecks --setopt=localpkg_gpgcheck=0 "$T/f.rpm" || rpm -Uvh --nosignature --define "_pkgverify_level digest" "$T/f.rpm"; fc-cache -f; for f in arial.ttf times.ttf verdana.ttf cour.ttf; do ls /usr/share/fonts/msttcore/ 2>/dev/null | grep -qix "$f" || { echo "As fontes não foram baixadas (sem internet ou o site SourceForge fora do ar): falta $f" >&2; exit 1; }; done; echo "Fontes instaladas em /usr/share/fonts/msttcore"')],
-  desfazer: [sh('dnf remove -y msttcore-fonts-installer || true; rm -rf /usr/share/fonts/msttcore /usr/share/fonts/microsoft; fc-cache -f; echo "Removidas as fontes do FAP (/usr/share/fonts/msttcore). Fontes que você instalou em outra pasta não são apagadas pelo FAP."')] });
+// Fontes Microsoft = clássicas (Arial, Times New Roman, Verdana…, pacotes ms-core do repositório Terra) + Aptos (zip oficial da Microsoft).
+// Plano B das clássicas, se o Terra não tiver os pacotes: instalador mscorefonts2 (rpm sem assinatura, confirmado explicitamente).
+const FONTES_CLASSICAS = [
+  'PKGS=$(dnf repoquery --quiet --available --queryformat "%{name}\\n" "ms-core*" cleartype 2>/dev/null | sort -u | tr "\\n" " ")',
+  'if [ -n "${PKGS// /}" ]; then echo "Fontes clássicas pelo repositório Terra: $PKGS"; dnf install -y $PKGS',
+  'else echo "O repositório Terra não tem os pacotes ms-core; usando o instalador mscorefonts2 (o rpm dele não é assinado e o FAP confirma a instalação explicitamente, só para este arquivo)."',
+  '  T=$(mktemp -d); trap \'rm -rf "$T"\' EXIT',
+  '  curl -fL https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm -o "$T/f.rpm"',
+  '  dnf install -y --no-gpgchecks --setopt=localpkg_gpgcheck=0 "$T/f.rpm" || rpm -Uvh --nosignature --define "_pkgverify_level digest" "$T/f.rpm"',
+  '  fc-cache -f; for f in arial.ttf times.ttf verdana.ttf cour.ttf; do ls /usr/share/fonts/msttcore/ 2>/dev/null | grep -qix "$f" || { echo "As fontes não foram baixadas pelo instalador (sem internet ou SourceForge fora do ar): falta $f" >&2; exit 1; }; done',
+  'fi'].join('\n');
+const FONTES_APTOS = [
+  'D=/usr/share/fonts/microsoft-aptos; DOC=/usr/share/doc/microsoft-aptos-fonts; Z=$(mktemp -d); trap \'rm -rf "$Z"\' EXIT',
+  'curl -fL --retry 3 --connect-timeout 20 -o "$Z/aptos.zip" "APTOS_URL" || { echo "Não consegui baixar as fontes Aptos do site da Microsoft." >&2; exit 1; }',
+  'unzip -tq "$Z/aptos.zip" >/dev/null || { echo "O zip das fontes Aptos veio corrompido." >&2; exit 1; }',
+  'mkdir -p "$D" "$DOC"; unzip -oqj "$Z/aptos.zip" "*.ttf" "*.otf" -d "$D" 2>/dev/null || true; unzip -oqj "$Z/aptos.zip" "*.txt" "*.pdf" "*.rtf" "*.md" -d "$DOC" 2>/dev/null || true',
+  'chmod 755 "$D" "$DOC"; chmod 644 "$D"/* "$DOC"/* 2>/dev/null || true; restorecon -R "$D" "$DOC" 2>/dev/null || true',
+  'ls "$D" | grep -qiE "\\.(ttf|otf)$" || { echo "O zip das fontes Aptos não trouxe arquivos de fonte." >&2; exit 1; }',
+  'echo "Aptos instalada em $D ($(ls "$D" | wc -l) arquivos)"'].join('\n').replace('APTOS_URL', 'https://download.microsoft.com/download/8/6/0/860a94fa-7feb-44ef-ac79-c072d9113d69/Microsoft%20Aptos%20Fonts.zip');
+item({ id: 'fontes-microsoft', grupo: G, tipo: 'config', mecanismo: 'dnf', pt: 'Fontes Microsoft (clássicas e Aptos)', en: 'Microsoft fonts (classic and Aptos)',
+  ptd: 'Clássicas (Arial, Times New Roman, Verdana, Courier New…) pelo repositório Terra, a Aptos (fonte atual do Microsoft 365) do site oficial da Microsoft e Carlito/Caladea, substitutas compatíveis de Calibri e Cambria.',
+  end: 'Classic fonts (Arial, Times New Roman, Verdana, Courier New…) from the Terra repository, Aptos (the current Microsoft 365 font) from Microsoft\'s official site, and Carlito/Caladea, compatible substitutes for Calibri and Cambria.',
+  avisos: ['download-externo', 'fontes-microsoft'], requer: ['terra-repo'],
+  // As 11 famílias clássicas e a Aptos precisam existir (de qualquer origem: FAP ou instaladas por você).
+  detecta: { tipo: 'fontes', familias: ['Andale Mono', 'Arial', 'Arial Black', 'Comic Sans MS', 'Courier New', 'Georgia', 'Impact', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Webdings', 'Aptos'],
+    arquivos: ['andalemo.ttf', 'arial.ttf', 'ariblk.ttf', 'comic.ttf', 'cour.ttf', 'georgia.ttf', 'impact.ttf', 'times.ttf', 'trebuc.ttf', 'verdana.ttf', 'webdings.ttf', 'aptos.ttf'] },
+  aplicar: [dnfI('curl', 'cabextract', 'fontconfig', 'unzip'), dnfI('google-carlito-fonts', 'google-crosextra-caladea-fonts'), sh('set -e\n' + FONTES_CLASSICAS + '\n' + FONTES_APTOS + '\nfc-cache -f; echo "Fontes Microsoft instaladas."')],
+  desfazer: [sh('PKGS=$(rpm -qa --qf "%{NAME}\\n" | grep -E "^(ms-core|cleartype$)" | tr "\\n" " "); [ -z "${PKGS// /}" ] || dnf remove -y $PKGS || true; dnf remove -y msttcore-fonts-installer || true; rm -rf /usr/share/fonts/msttcore /usr/share/fonts/microsoft /usr/share/fonts/microsoft-aptos /usr/share/doc/microsoft-aptos-fonts; fc-cache -f; echo "Removidas as fontes Microsoft (clássicas e Aptos) instaladas pelo FAP. Carlito e Caladea (substitutas de Calibri e Cambria) ficam, porque o LibreOffice pode depender delas. Fontes que você instalou em outra pasta não são apagadas."')] });
 
 // =====================================================================
 // 2) HARDWARE E DRIVERS
@@ -437,6 +455,83 @@ for (const [id, n, a] of [['heroic', 'Heroic Games Launcher', 'com.heroicgamesla
 for (const [id, n, pk] of [['wine', 'Wine', ['wine']], ['winetricks', 'Winetricks', ['winetricks']], ['gamemode', 'GameMode', ['gamemode']], ['mangohud', 'MangoHud', ['mangohud']],
   ['goverlay', 'Goverlay', ['goverlay']], ['gamescope', 'Gamescope', ['gamescope']], ['vkbasalt', 'vkBasalt', ['vkBasalt']], ['jstest-gtk', 'Preferências de joysticks', ['jstest-gtk']]])
   jg(id, n, 'dnf', { pacotes: pk, detecta: { tipo: 'rpm', pkg: pk[0] }, aplicar: [dnfI(...pk)], desfazer: [dnfR(...pk)] });
+
+// ---- Emuladores de Nintendo Switch em AppImage (só o emulador: o FAP não baixa chaves, firmware, BIOS nem jogos) ----
+// Tudo no HOME do usuário (~/Applications), como o OpenShot. Desfazer remove TUDO: programa, atalho, ícone e as pastas de dados do emulador
+// (configurações, saves, chaves, shaders, caches). Jogos e arquivos que você guardou em outras pastas não são tocados.
+function emuInstalar({ nome, arq, mount, categoria, comentario, descobrir }) {
+  return [
+    'U="$1"; H=$(getent passwd "$U" | cut -d: -f6)',
+    '[ -n "$H" ] && [ -d "$H" ] || { echo "Pasta do usuário não encontrada" >&2; exit 1; }',
+    'UF() { runuser -u "$U" -- env HOME="$H" "$@"; }',
+    'D="$H/Applications"; A="$D/' + arq + '.AppImage"; T="$A.parte"; AP="$H/.local/share/applications"; IC="$H/.local/share/icons/hicolor/256x256/apps"',
+    'UF mkdir -p "$D" "$AP" "$IC"',
+    'case "$(uname -m)" in x86_64) ARQ=x86_64;; aarch64) ARQ=aarch64;; *) echo "Arquitetura não suportada: $(uname -m)" >&2; exit 1;; esac',
+    'URL2=""',
+    ...descobrir,
+    'echo "' + nome + ' ${VER:+($VER)}"',
+    'URL2=${URL2:-}',
+    'OK=0; for L in $URL $URL2; do rm -f "$T"; echo "Baixando: $L"; if UF curl -fsSL --retry 3 --connect-timeout 20 -o "$T" "$L" && [ "$(stat -c %s "$T")" -gt 5242880 ] && [ "$(head -c 4 "$T" | tail -c 3)" = "ELF" ]; then OK=1; break; fi; done',
+    '[ "$OK" = 1 ] || { rm -f "$T"; echo "Não foi possível baixar a versão mais recente automaticamente. Baixe o AppImage à mão na página de releases: $PAGINA" >&2; echo "FAP-DOWNLOAD-MANUAL $PAGINA" >&2; exit 1; }',
+    'UF mv -f "$T" "$A"; UF chmod 755 "$A"',
+    'echo "${VER:-?}" | UF tee "$D/.' + arq + '.versao" >/dev/null',
+    'ICON=applications-games; X=$(UF mktemp -d); R="$X/squashfs-root/.DirIcon"',
+    '(cd "$X" && UF "$A" --appimage-extract .DirIcon >/dev/null 2>&1) || true',
+    'if [ -L "$R" ]; then ALVO=$(readlink "$R"); case "$ALVO" in /*|*..*) ALVO="";; esac; if [ -n "$ALVO" ]; then (cd "$X" && UF "$A" --appimage-extract "$ALVO" >/dev/null 2>&1) || true; R="$X/squashfs-root/$ALVO"; fi; fi',
+    'if [ -f "$R" ] && [ "$(head -c 4 "$R" 2>/dev/null | tail -c 3)" = "PNG" ]; then UF cp -L "$R" "$IC/' + arq + '-fap.png" && ICON="$IC/' + arq + '-fap.png"; fi',
+    'rm -rf "$X"',
+    'UF tee "$AP/' + arq + '-fap.desktop" >/dev/null <<EOF',
+    '[Desktop Entry]', 'Type=Application', 'Name=' + nome, 'Comment=' + comentario, 'Exec=$A %f', 'Icon=$ICON', 'Terminal=false', 'Categories=' + categoria, 'EOF',
+    'UF update-desktop-database "$AP" >/dev/null 2>&1 || true',
+    'UF gtk-update-icon-cache -q -t "$H/.local/share/icons/hicolor" >/dev/null 2>&1 || true',
+    'echo "Só o emulador foi instalado. Firmware, chaves e jogos você precisa ter por conta própria, de cópias que você mesmo fez."'].join('\n');
+}
+function emuRemover({ nome, arq, mount, dados }) {
+  return [
+    'U="$1"; H=$(getent passwd "$U" | cut -d: -f6)',
+    '[ -n "$H" ] && [ -d "$H" ] || { echo "Pasta do usuário não encontrada" >&2; exit 1; }',
+    `pkill -u "$U" -f '[/]tmp/[.]mount_${mount}' 2>/dev/null || true`,
+    'rm -f "$H/Applications/' + arq + '.AppImage" "$H/Applications/' + arq + '.AppImage.parte" "$H/Applications/.' + arq + '.versao" "$H/.local/share/applications/' + arq + '-fap.desktop" "$H/.local/share/icons/hicolor/256x256/apps/' + arq + '-fap.png"',
+    'rm -f "$H"/.local/share/applications/appimagekit*' + arq + '*.desktop 2>/dev/null || true',
+    ...dados.map(d => 'rm -rf "$H/' + d + '"'),
+    'rmdir "$H/Applications" 2>/dev/null || true',
+    'runuser -u "$U" -- env HOME="$H" update-desktop-database "$H/.local/share/applications" >/dev/null 2>&1 || true',
+    'echo "' + nome + ' removido por completo (programa, atalho, ícone, configurações, saves, chaves e caches). Jogos e arquivos em outras pastas não foram tocados."'].join('\n');
+}
+const SWITCH_CAT = 'Game;Emulator;';
+const EMUS = {
+  lichii: { nome: 'Lichii', arq: 'Lichii', mount: 'Lichii', dados: ['.config/lichii', '.config/Lichii', '.local/share/lichii', '.local/share/Lichii', '.cache/lichii', '.cache/Lichii'], comentario: 'Emulador de Nintendo Switch 2 (muito experimental)', categoria: SWITCH_CAT,
+    descobrir: ['PAGINA=https://github.com/zortos293/Lichii/releases', 'case "{{lichiiBuild}}" in pgo) SUF=-pgo;; *) SUF="";; esac',
+      'URL="$PAGINA/latest/download/lichii-linux-$ARQ$SUF.AppImage"; VER=$(curl -fsSLI --retry 3 --connect-timeout 20 -o /dev/null -w "%{url_effective}" "$PAGINA/latest" | sed -n "s#.*/tag/##p")'] },
+  ryubing: { nome: 'Ryubing Canary', arq: 'RyubingCanary', mount: 'Ryubin', dados: ['.config/Ryujinx', '.config/Ryubing', '.local/share/Ryujinx', '.local/share/Ryubing', '.cache/Ryujinx', '.cache/Ryubing'], comentario: 'Emulador de Nintendo Switch (Ryujinx, edição Canary)', categoria: SWITCH_CAT,
+    descobrir: ['PAGINA=https://git.ryujinx.app/Ryubing/Canary/releases', 'case "$ARQ" in x86_64) AR=x64;; *) AR=arm64;; esac',
+      // a versão mais nova vem da API do Forgejo; se ela falhar, da página de releases. Sem versão: aviso para baixar à mão (nada de versão antiga em silêncio)
+      'JSON=$(curl -fsSL --retry 2 --connect-timeout 20 "https://git.ryujinx.app/api/v1/repos/Ryubing/Canary/releases?limit=1" 2>/dev/null || true)',
+      'URL=$(printf "%s" "$JSON" | grep -o "https://[^\\"]*canary-[^\\"/]*-$AR\\.AppImage" | head -1); URL2=""; VER=""',
+      'if [ -n "$URL" ]; then VER=$(printf "%s" "$URL" | sed -n "s#.*/download/\\([^/]*\\)/.*#\\1#p"); else',
+      '  VER=$(printf "%s" "$JSON" | grep -oE "\\"tag_name\\" *: *\\"[^\\"]+\\"" | head -1 | cut -d\\" -f4)',
+      '  [ -n "$VER" ] || VER=$(curl -fsSL --connect-timeout 20 "$PAGINA" 2>/dev/null | grep -o "/releases/tag/[0-9][0-9A-Za-z._-]*" | head -1 | sed "s#.*/tag/##")',
+      '  [ -n "$VER" ] && URL="$PAGINA/download/$VER/ryujinx-canary-$VER-$AR.AppImage"',
+      'fi',
+      '[ -n "$URL" ] || { echo "Não consegui descobrir a versão mais recente do Ryubing Canary." >&2; echo "FAP-DOWNLOAD-MANUAL $PAGINA" >&2; exit 1; }'] },
+  eden: { nome: 'Eden', arq: 'Eden', mount: 'Eden', dados: ['.config/eden', '.local/share/eden', '.cache/eden'], comentario: 'Emulador de Nintendo Switch (Eden, compilação nightly)', categoria: SWITCH_CAT,
+    descobrir: ['PAGINA=https://git.eden-emu.dev/eden-ci/nightly/releases', 'V={{edenBuild}}; CPU=${V%-*}; case "${V##*-}" in pgo) CC=clang-pgo;; *) CC=gcc-standard;; esac',
+      'case "$ARQ" in aarch64) CPU=aarch64;; esac',
+      // 1) a API do Forgejo dá a tag mais nova; 2) se falhar, a página de releases; os arquivos ficam em nightly.eden-emu.dev/<tag>/ (e, de reserva, no download do Forgejo)
+      'JSON=$(curl -fsSL --retry 2 --connect-timeout 20 "https://git.eden-emu.dev/api/v1/repos/eden-ci/nightly/releases?limit=1" 2>/dev/null || true)',
+      'VER=$(printf "%s" "$JSON" | grep -oE "\\"tag_name\\" *: *\\"[^\\"]+\\"" | head -1 | cut -d\\" -f4)',
+      '[ -n "$VER" ] || VER=$(curl -fsSL --connect-timeout 20 "$PAGINA" 2>/dev/null | grep -oE "/releases/tag/v[0-9]+\\.[0-9a-f]+" | head -1 | sed "s#.*/tag/##")',
+      '[ -n "$VER" ] || { echo "Não consegui descobrir o nightly mais recente do Eden." >&2; echo "FAP-DOWNLOAD-MANUAL $PAGINA" >&2; exit 1; }',
+      'ARQUIVO="Eden-Linux-${VER#*.}-$CPU-$CC.AppImage"; URL="https://nightly.eden-emu.dev/$VER/$ARQUIVO"; URL2="$PAGINA/download/$VER/$ARQUIVO"'] },
+};
+const emuItem = (id, e, pt, en, extra) => jg(id, pt, 'appimage', Object.assign({ en, requer: ['fuse2-libs'], risco: 'baixo', atomic: 'permite', avisos: ['emulador'],
+  detecta: { tipo: 'arquivo-usuario', path: 'Applications/' + e.arq + '.AppImage' },
+  aplicar: [{ t: 'sh-usuario', script: emuInstalar(e) }], desfazer: [{ t: 'sh-usuario', script: emuRemover(e) }] }, extra));
+emuItem('lichii', EMUS.lichii, 'Lichii (Nintendo Switch 2, AppImage)', 'Lichii (Nintendo Switch 2, AppImage)', { parametros: ['lichiiBuild'], opcoes: { param: 'lichiiBuild', padrao: 'standard', valores: ['standard', 'pgo'] } });
+emuItem('ryubing-canary', EMUS.ryubing, 'Ryubing Canary (Nintendo Switch, AppImage)', 'Ryubing Canary (Nintendo Switch, AppImage)', {});
+emuItem('eden', EMUS.eden, 'Eden (Nintendo Switch, AppImage)', 'Eden (Nintendo Switch, AppImage)', { parametros: ['edenBuild'],
+  opcoes: { param: 'edenBuild', padrao: 'amd64-pgo', valores: ['amd64-pgo', 'amd64-standard', 'legacy-pgo', 'legacy-standard', 'steamdeck-pgo', 'steamdeck-standard', 'rog-ally-pgo', 'rog-ally-standard'] } });
+
 item({ id: 'ntsync', grupo: J, tipo: 'ajuste', mecanismo: 'dnf', pt: 'NTSYNC (sincronização rápida para Wine/Proton)', en: 'NTSYNC (fast sync for Wine/Proton)',
   ptd: 'Exige kernel 6.14 ou mais novo. O pacote é mantido ao desfazer.', end: 'Needs kernel 6.14 or newer. The package is kept on undo.', reinicio: false,
   detecta: { tipo: 'modulo', nome: 'ntsync' },
