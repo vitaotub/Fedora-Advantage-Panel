@@ -129,7 +129,9 @@
     "atualizacoes-aviso": "Isto muda só a frequência do AVISO de que há atualizações; nada é instalado sozinho. As atualizações continuam saindo normalmente e você pode atualizar quando quiser. Avisos mais espaçados significam que você demora mais para saber de correções de segurança. No KDE, o FAP muda o intervalo do notificador do Discover (PlasmaDiscoverUpdates → RequiredNotificationInterval); se não notar efeito, saia da sessão e entre de novo ou reinicie o PC. Esse é o único aviso de atualização do KDE, mas não foi conferido em todas as versões. No GNOME o aplicativo Programas não tem frequência configurável: o FAP silencia o aviso dele e usa um aviso próprio. Em XFCE, Cinnamon, MATE e LXQt, se o dnfdragora-updater estiver instalado, o FAP muda a chave oficial dele (update_interval, em minutos, em ~/.config/dnfdragora.yaml; vale no próximo login) e guarda uma cópia do arquivo para o Desfazer. Sem ele, usa o aviso próprio. Para voltar ao padrão do Fedora, use Desfazer neste mesmo item.",
     "asus-energia": "O asusd cuida dos perfis de energia e pode brigar com o power-profiles-daemon ou o tuned. Os guias do projeto divergem: um manda mascarar o daemon externo, outro manda ficar com o power-profiles-daemon no lugar do tuned. O FAP não mexe nisso. Se os perfis ficarem estranhos depois de instalar, leia o guia do asus-linux.org para o seu caso antes de trocar. A troca de GPU também não é configurada aqui (o supergfxd está obsoleto e o Cardwire é experimental). Reinicie depois de instalar. Não testado em notebook real 🔶.",
     "surface-kernel": "Troca o kernel: o kernel-surface passa a ser o padrão no boot, mas o kernel normal do Fedora continua instalado e aparece no menu do GRUB se algo der errado. Com Secure Boot ligado, o FAP instala antes a chave do projeto (pacote surface-secureboot): ao reiniciar, na tela azul do MOK, escolha Enroll MOK e digite a senha \"surface\"; sem isso o kernel Surface não inicia. Não testado em um Surface real 🔶.",
-    "surface-secureboot": "Com Secure Boot ligado, o FAP instala antes o pacote surface-secureboot, que pede o cadastro da chave do projeto linux-surface. Ao reiniciar aparece a tela azul (MokManager): Enroll MOK → Continue → senha \"surface\". Se você perder essa tela, desinstale e reinstale o pacote e reinicie. Sem cadastrar a chave o kernel Surface não inicia (o kernel normal do Fedora continua no menu do GRUB). Não testado em um Surface real 🔶."
+    "surface-secureboot": "Com Secure Boot ligado, o FAP instala antes o pacote surface-secureboot, que pede o cadastro da chave do projeto linux-surface. Ao reiniciar aparece a tela azul (MokManager): Enroll MOK → Continue → senha \"surface\". Se você perder essa tela, desinstale e reinstale o pacote e reinicie. Sem cadastrar a chave o kernel Surface não inicia (o kernel normal do Fedora continua no menu do GRUB). Não testado em um Surface real 🔶.",
+    "emulador": "O FAP instala só o emulador. Firmware, chaves e jogos não são baixados nem fornecidos: você precisa ter os seus, de cópias que você mesmo fez dos seus jogos. Desfazer remove tudo: programa, atalho, ícone, configurações, saves, chaves e caches do emulador (jogos em outras pastas não são tocados).",
+    "fontes-microsoft": "Duas famílias diferentes. Clássicas (Arial, Times New Roman, Verdana, Courier New, Georgia, Tahoma…): são as fontes dos documentos antigos e de muitos sites; vêm dos pacotes ms-core do repositório Terra (o ClearType, com Calibri e Cambria originais, não existe no Terra do Fedora 45; no lugar o FAP instala Carlito e Caladea, fontes livres do Fedora com as mesmas medidas, que mantêm o layout dos documentos mas não são as originais). Aptos: a fonte padrão atual do Microsoft 365 (o Word e o Excel novos), baixada direto do site oficial da Microsoft. Todas são proprietárias da Microsoft: o FAP não as redistribui, só instala no seu computador, e o uso segue as licenças da Microsoft. A página de download da Aptos não informa a licença; se o zip trouxer um arquivo de licença, o FAP o guarda em /usr/share/doc/microsoft-aptos-fonts."
   },
   "bloqueios": {
     "atomic": "Indisponível em sistemas Fedora Atomic (imutáveis).",
@@ -346,6 +348,9 @@
     "parando_msg": "O FAP está confirmando a parada… ele termina o passo atual e não começa os próximos.",
     "nao_perturbe": "Não perturbe: o computador não suspende enquanto o plano roda.",
     "detalhes": "Detalhes (log)",
+    "manual_titulo": "Download manual necessário",
+    "manual_texto": "O FAP não conseguiu descobrir ou baixar automaticamente a versão mais recente deste emulador. Baixe manualmente a versão mais recente pelo link do repositório abaixo e salve o arquivo .AppImage em ~/Applications (marque como executável).",
+    "manual_abrir": "Abrir repositório",
     "nao_concluiu": "Não foi possível concluir",
     "tudo_certo": "Tudo certo",
     "parcial": "Concluído com pendências",
@@ -483,7 +488,9 @@
     "atualizacoes-aviso": "O que muda e o que não muda",
     "asus-energia": "Energia e ventoinhas ASUS",
     "surface-kernel": "Troca o kernel; chave do Secure Boot",
-    "surface-secureboot": "Cadastrar a chave"
+    "surface-secureboot": "Cadastrar a chave",
+    "emulador": "Só o emulador",
+    "fontes-microsoft": "Clássicas + Aptos"
   },
   "eac": {
     "titulo": "EAC Linux v2",
@@ -857,6 +864,23 @@
         "nome": "Qualquer notebook",
         "desc": "NVIDIA: o driver continua na sessão Placas de vídeo, porque lá está o passo a passo com Secure Boot. Extensão Battery Health Charging, Auto-CPUFreq e TLP UI não são instalados: o TLP briga com o power-profiles-daemon que já vem no Fedora e o Auto-CPUFreq não tem pacote no Fedora."
       }
+    }
+  },
+  "compilacao": {
+    "titulo": "Qual compilação de {nome} você quer baixar?",
+    "lichiiBuild": {
+      "standard": "Padrão (x86_64): compatível com qualquer PC",
+      "pgo": "PGO (x86_64): otimizada, normalmente mais rápida"
+    },
+    "edenBuild": {
+      "amd64-pgo": "amd64 · PGO (recomendada, mais rápida)",
+      "amd64-standard": "amd64 · padrão (PCs comuns, Intel e AMD)",
+      "legacy-pgo": "Legado · PGO (CPUs anteriores ao Ryzen/Haswell)",
+      "legacy-standard": "Legado · padrão (CPUs anteriores ao Ryzen/Haswell)",
+      "steamdeck-pgo": "Steam Deck (Zen 2) · PGO",
+      "steamdeck-standard": "Steam Deck (Zen 2) · padrão",
+      "rog-ally-pgo": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · PGO",
+      "rog-ally-standard": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · padrão"
     }
   }
 }

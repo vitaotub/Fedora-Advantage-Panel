@@ -33,8 +33,8 @@
       "desc": "libdvdcss e repositórios tainted do RPM Fusion."
     },
     "fontes-microsoft": {
-      "nome": "Fontes Microsoft",
-      "desc": "Arial, Times New Roman e outras, para documentos compatíveis."
+      "nome": "Fontes Microsoft (clássicas e Aptos)",
+      "desc": "Clássicas (Arial, Times New Roman, Verdana, Courier New…) pelo repositório Terra, a Aptos (fonte atual do Microsoft 365) do site oficial da Microsoft e Carlito/Caladea, substitutas compatíveis de Calibri e Cambria."
     },
     "amd-vulkan-mesa": {
       "nome": "Vulkan e Mesa 3D (AMD)",
@@ -506,6 +506,18 @@
     },
     "jstest-gtk": {
       "nome": "Preferências de joysticks",
+      "desc": ""
+    },
+    "lichii": {
+      "nome": "Lichii (Nintendo Switch 2, AppImage)",
+      "desc": ""
+    },
+    "ryubing-canary": {
+      "nome": "Ryubing Canary (Nintendo Switch, AppImage)",
+      "desc": ""
+    },
+    "eden": {
+      "nome": "Eden (Nintendo Switch, AppImage)",
       "desc": ""
     },
     "ntsync": {

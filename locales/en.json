@@ -129,7 +129,9 @@
     "atualizacoes-aviso": "This only changes how often you are NOTIFIED that updates exist; nothing is installed by itself. Updates keep being released as usual and you can update whenever you like. Less frequent notices mean you learn about security fixes later. On KDE, FAP changes Discover's notifier interval (PlasmaDiscoverUpdates → RequiredNotificationInterval); if you see no effect, log out and back in or reboot. That is KDE's only update notice, but it was not checked on every version. On GNOME the Software app has no configurable frequency: FAP silences its notice and uses its own. On XFCE, Cinnamon, MATE and LXQt, if dnfdragora-updater is installed, FAP changes its official key (update_interval, in minutes, in ~/.config/dnfdragora.yaml; applies at next login) and keeps a copy of the file for Undo. Without it, FAP uses its own notice. To go back to the Fedora default, use Undo on this same item.",
     "asus-energia": "asusd manages power profiles and can clash with power-profiles-daemon or tuned. The project guides disagree: one says to mask the external daemon, the other says to keep power-profiles-daemon instead of tuned. FAP does not touch this. If profiles look odd after installing, read the asus-linux.org guide for your case before switching. GPU switching is not configured here either (supergfxd is deprecated and Cardwire is experimental). Reboot after installing. Not tested on a real laptop 🔶.",
     "surface-kernel": "Swaps the kernel: kernel-surface becomes the default at boot, but the regular Fedora kernel stays installed and shows up in the GRUB menu if anything goes wrong. With Secure Boot on, FAP first installs the project key (surface-secureboot package): on reboot, on the blue MOK screen, choose Enroll MOK and type the password \"surface\"; without it the Surface kernel will not boot. Not tested on a real Surface 🔶.",
-    "surface-secureboot": "With Secure Boot on, FAP installs the surface-secureboot package first, which requests enrolling the linux-surface project key. On reboot the blue MokManager screen appears: Enroll MOK → Continue → password \"surface\". If you miss that screen, uninstall and reinstall the package and reboot. Without enrolling the key the Surface kernel will not boot (the regular Fedora kernel stays in the GRUB menu). Not tested on a real Surface 🔶."
+    "surface-secureboot": "With Secure Boot on, FAP installs the surface-secureboot package first, which requests enrolling the linux-surface project key. On reboot the blue MokManager screen appears: Enroll MOK → Continue → password \"surface\". If you miss that screen, uninstall and reinstall the package and reboot. Without enrolling the key the Surface kernel will not boot (the regular Fedora kernel stays in the GRUB menu). Not tested on a real Surface 🔶.",
+    "emulador": "FAP installs only the emulator. Firmware, keys and games are neither downloaded nor provided: you must have your own, from copies you made yourself of your games. Undo removes everything: program, shortcut, icon, and the emulator's settings, saves, keys and caches (games in other folders are not touched).",
+    "fontes-microsoft": "Two different families. Classic (Arial, Times New Roman, Verdana, Courier New, Georgia, Tahoma…): the fonts of older documents and many websites; they come from the Terra repository's ms-core packages (ClearType, with the original Calibri and Cambria, is not in Terra for Fedora 45; FAP installs Carlito and Caladea instead, free Fedora fonts with the same metrics that keep documents laid out the same but are not the originals). Aptos: the current default font of Microsoft 365 (new Word and Excel), downloaded straight from Microsoft's official site. All are Microsoft proprietary fonts: FAP does not redistribute them, it only installs them on your computer, and their use follows Microsoft's licenses. The Aptos download page does not state its license; if the zip contains a license file, FAP keeps it in /usr/share/doc/microsoft-aptos-fonts."
   },
   "bloqueios": {
     "atomic": "Not available on Fedora Atomic (immutable) systems.",
@@ -346,6 +348,9 @@
     "parando_msg": "FAP is confirming the stop… it finishes the current step and does not start the next ones.",
     "nao_perturbe": "Do not disturb: the computer will not suspend while the plan runs.",
     "detalhes": "Details (log)",
+    "manual_titulo": "Manual download required",
+    "manual_texto": "FAP could not find or download the latest version of this emulator automatically. Download the latest version manually from the repository link below and save the .AppImage file in ~/Applications (make it executable).",
+    "manual_abrir": "Open repository",
     "nao_concluiu": "Could not finish",
     "tudo_certo": "All good",
     "parcial": "Finished with leftovers",
@@ -483,7 +488,9 @@
     "atualizacoes-aviso": "What changes and what does not",
     "asus-energia": "ASUS power and fans",
     "surface-kernel": "Swaps the kernel; Secure Boot key",
-    "surface-secureboot": "Enroll the key"
+    "surface-secureboot": "Enroll the key",
+    "emulador": "Emulator only",
+    "fontes-microsoft": "Classic + Aptos"
   },
   "eac": {
     "titulo": "EAC Linux v2",
@@ -857,6 +864,23 @@
         "nome": "Any laptop",
         "desc": "NVIDIA: the driver stays in the Graphics cards session, which has the Secure Boot step by step. The Battery Health Charging extension, Auto-CPUFreq and TLP UI are not installed: TLP clashes with the power-profiles-daemon that ships with Fedora and Auto-CPUFreq has no Fedora package."
       }
+    }
+  },
+  "compilacao": {
+    "titulo": "Which {nome} build do you want to download?",
+    "lichiiBuild": {
+      "standard": "Standard (x86_64): works on any PC",
+      "pgo": "PGO (x86_64): optimized, usually faster"
+    },
+    "edenBuild": {
+      "amd64-pgo": "amd64 · PGO (recommended, fastest)",
+      "amd64-standard": "amd64 · standard (regular PCs, Intel and AMD)",
+      "legacy-pgo": "Legacy · PGO (CPUs older than Ryzen/Haswell)",
+      "legacy-standard": "Legacy · standard (CPUs older than Ryzen/Haswell)",
+      "steamdeck-pgo": "Steam Deck (Zen 2) · PGO",
+      "steamdeck-standard": "Steam Deck (Zen 2) · standard",
+      "rog-ally-pgo": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · PGO",
+      "rog-ally-standard": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · standard"
     }
   }
 }
