@@ -428,7 +428,23 @@
     "des_aplicados": "{n} applied on this computer",
     "des_todos": "Select all applied (all sessions)",
     "des_botao": "Undo {n} items",
-    "des_reinicio": "These need a reboot afterwards: {lista}"
+    "des_reinicio": "These need a reboot afterwards: {lista}",
+    "det_app": "Application",
+    "det_emu": "Emulator",
+    "det_sistema": "System",
+    "det_instala": "What it installs",
+    "det_tipo": "Type",
+    "det_depende": "Depends on",
+    "det_sem_isto": "Without this, these do not work",
+    "det_conflita": "Conflicts with",
+    "det_desfazer": "How to undo",
+    "det_desfazer_ok": "Use the Undo button.",
+    "det_desfazer_nao": "No automatic undo.",
+    "det_id": "ID",
+    "det_desc": "About",
+    "det_config": "Setting",
+    "det_repo": "Repository",
+    "det_consulta": "Check"
   },
   "sobre": {
     "o_que_e": "FAP is a local panel that installs, configures and maintains Fedora without you typing commands. Everything runs on your computer.",
@@ -882,5 +898,37 @@
       "rog-ally-pgo": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · PGO",
       "rog-ally-standard": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · standard"
     }
+  },
+  "sistemas": {
+    "switch1": "Nintendo Switch 1",
+    "switch2": "Nintendo Switch 2",
+    "ps1": "Sony PlayStation 1",
+    "ps2": "Sony PlayStation 2",
+    "ps3": "Sony PlayStation 3",
+    "gcwii": "Nintendo GameCube and Wii",
+    "multi": "Many classic consoles (through cores)"
+  },
+  "det_tipos": {
+    "app": "Application",
+    "repo": "Repository",
+    "driver": "Driver",
+    "ajuste": "Setting",
+    "config": "Configuration",
+    "manutencao": "Maintenance",
+    "consulta": "Check"
+  },
+  "det_mec": {
+    "flatpak": "Flatpak",
+    "dnf": "Fedora package (DNF)",
+    "appimage": "AppImage (in ~/Applications)",
+    "sh": "FAP script",
+    "grubby": "boot option",
+    "grupo": "user group",
+    "kernel-install": "kernel",
+    "sysctl": "kernel setting",
+    "timedatectl": "system clock",
+    "usuario": "user account",
+    "webapp": "web shortcut",
+    "consulta": "read-only"
   }
 }

@@ -133,7 +133,7 @@
       "desc": ""
     },
     "grupo-input": {
-      "nome": "Adicionar usuário ao grupo input",
+      "nome": "Add your user to the input group",
       "desc": "Needed by some controllers. Takes effect on next login."
     },
     "regras-controles": {
@@ -397,7 +397,7 @@
       "desc": ""
     },
     "impressao": {
-      "nome": "Impressão (CUPS + Avahi)",
+      "nome": "Printing (CUPS + Avahi)",
       "desc": "Local and network printers."
     },
     "samba": {
@@ -413,7 +413,7 @@
       "desc": ""
     },
     "obs-camera-virtual": {
-      "nome": "Câmera virtual do OBS",
+      "nome": "OBS virtual camera",
       "desc": ""
     },
     "qemu-kvm": {
@@ -505,20 +505,20 @@
       "desc": ""
     },
     "jstest-gtk": {
-      "nome": "Preferências de joysticks",
+      "nome": "Joystick settings",
       "desc": ""
     },
     "lichii": {
-      "nome": "Lichii (Nintendo Switch 2, AppImage)",
+      "nome": "Lichii",
       "desc": ""
     },
     "ryubing-canary": {
-      "nome": "Ryubing Canary (Nintendo Switch, AppImage)",
-      "desc": ""
+      "nome": "Ryubing",
+      "desc": "Canary edition of Ryubing (the Ryujinx continuation)."
     },
     "eden": {
-      "nome": "Eden (Nintendo Switch, AppImage)",
-      "desc": ""
+      "nome": "Eden",
+      "desc": "Nightly build (always the latest)."
     },
     "ntsync": {
       "nome": "NTSYNC (fast sync for Wine/Proton)",
@@ -637,11 +637,11 @@
       "desc": ""
     },
     "selinux-ferramentas": {
-      "nome": "Ferramentas de diagnóstico do SELinux",
+      "nome": "SELinux troubleshooting tools",
       "desc": ""
     },
     "gsmartcontrol": {
-      "nome": "GSmartControl (saúde dos discos)",
+      "nome": "GSmartControl (disk health)",
       "desc": ""
     }
   }

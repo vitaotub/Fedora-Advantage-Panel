@@ -428,7 +428,23 @@
     "des_aplicados": "{n} aplicados neste computador",
     "des_todos": "Marcar todos os aplicados (todas as sessões)",
     "des_botao": "Desfazer {n} itens",
-    "des_reinicio": "Pedem reinício depois: {lista}"
+    "des_reinicio": "Pedem reinício depois: {lista}",
+    "det_app": "Aplicativo",
+    "det_emu": "Emulador",
+    "det_sistema": "Sistema",
+    "det_instala": "O que instala",
+    "det_tipo": "Tipo",
+    "det_depende": "Depende de",
+    "det_sem_isto": "Sem isto, não funcionam",
+    "det_conflita": "Conflita com",
+    "det_desfazer": "Como desfazer",
+    "det_desfazer_ok": "Use o botão Desfazer.",
+    "det_desfazer_nao": "Sem desfazer automático.",
+    "det_id": "ID",
+    "det_desc": "Sobre",
+    "det_config": "Ajuste",
+    "det_repo": "Repositório",
+    "det_consulta": "Consulta"
   },
   "sobre": {
     "o_que_e": "O FAP é um painel local que instala, configura e mantém o Fedora sem você digitar comandos. Tudo roda no seu computador.",
@@ -882,5 +898,37 @@
       "rog-ally-pgo": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · PGO",
       "rog-ally-standard": "Zen 4 (ROG Ally X, Legion Go S, Ryzen Z1/Z2) · padrão"
     }
+  },
+  "sistemas": {
+    "switch1": "Nintendo Switch 1",
+    "switch2": "Nintendo Switch 2",
+    "ps1": "Sony PlayStation 1",
+    "ps2": "Sony PlayStation 2",
+    "ps3": "Sony PlayStation 3",
+    "gcwii": "Nintendo GameCube e Wii",
+    "multi": "Vários consoles clássicos (por núcleos)"
+  },
+  "det_tipos": {
+    "app": "Aplicativo",
+    "repo": "Repositório",
+    "driver": "Driver",
+    "ajuste": "Ajuste",
+    "config": "Configuração",
+    "manutencao": "Manutenção",
+    "consulta": "Consulta"
+  },
+  "det_mec": {
+    "flatpak": "Flatpak",
+    "dnf": "pacote do Fedora (DNF)",
+    "appimage": "AppImage (em ~/Applications)",
+    "sh": "script do FAP",
+    "grubby": "opção de boot",
+    "grupo": "grupo de usuário",
+    "kernel-install": "kernel",
+    "sysctl": "ajuste do kernel",
+    "timedatectl": "relógio do sistema",
+    "usuario": "conta de usuário",
+    "webapp": "atalho web",
+    "consulta": "somente leitura"
   }
 }

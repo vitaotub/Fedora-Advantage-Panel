@@ -509,16 +509,16 @@
       "desc": ""
     },
     "lichii": {
-      "nome": "Lichii (Nintendo Switch 2, AppImage)",
+      "nome": "Lichii",
       "desc": ""
     },
     "ryubing-canary": {
-      "nome": "Ryubing Canary (Nintendo Switch, AppImage)",
-      "desc": ""
+      "nome": "Ryubing",
+      "desc": "Edição Canary do Ryubing (continuação do Ryujinx)."
     },
     "eden": {
-      "nome": "Eden (Nintendo Switch, AppImage)",
-      "desc": ""
+      "nome": "Eden",
+      "desc": "Compilação nightly (sempre a mais recente)."
     },
     "ntsync": {
       "nome": "NTSYNC (sincronização rápida para Wine/Proton)",
