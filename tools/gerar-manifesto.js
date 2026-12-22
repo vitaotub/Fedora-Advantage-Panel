@@ -269,7 +269,7 @@ item({ id: 'tuxedo-control-center', grupo: D, hw: 'tuxedo', tipo: 'driver', meca
   detecta: { tipo: 'rpm', pkg: 'tuxedo-control-center' }, aplicar: [dnfI('tuxedo-control-center')], desfazer: [dnfR('tuxedo-control-center', 'tuxedo-drivers')] });
 item({ id: 'driver-xpadneo', grupo: D, hw: 'xbox-wireless', tipo: 'driver', mecanismo: 'dnf', pt: 'Controle Xbox sem fio (xpadneo)', origem: 'copr', reinicio: true, avisos: ['modulo-externo'],
   detecta: { tipo: 'rpm', pkg: 'xpadneo' }, aplicar: [dnf('copr', 'enable', '-y', 'atim/xpadneo'), dnfI('xpadneo')], desfazer: [dnfR('xpadneo'), dnf('copr', 'disable', '-y', 'atim/xpadneo')] });
-item({ id: 'grupo-input', grupo: D, tipo: 'ajuste', mecanismo: 'grupo', pt: 'Adicionar usuário ao grupo input', ptd: 'Necessário para alguns controles. Vale a partir do próximo login.', end: 'Needed by some controllers. Takes effect on next login.',
+item({ id: 'grupo-input', grupo: D, tipo: 'ajuste', mecanismo: 'grupo', pt: 'Adicionar usuário ao grupo input', en: 'Add your user to the input group', ptd: 'Necessário para alguns controles. Vale a partir do próximo login.', end: 'Needed by some controllers. Takes effect on next login.',
   atomic: 'permite', detecta: { tipo: 'grupo', grupo: 'input' }, aplicar: [grupo('add', 'input')], desfazer: [grupo('del', 'input')] });
 item({ id: 'regras-controles', grupo: D, tipo: 'ajuste', mecanismo: 'dnf', pt: 'Regras udev para controles (Steam Devices)', detecta: { tipo: 'rpm', pkg: 'steam-devices' },
   aplicar: [dnfI('steam-devices')], desfazer: [dnfR('steam-devices')] });
@@ -344,13 +344,13 @@ fp('avidemux', 'Avidemux', V, 'org.avidemux.Avidemux'); fp('drift', 'Drift', V, 
 fp('audacity', 'Audacity', V, 'org.audacityteam.Audacity'); rpm('pitivi', 'Pitivi', V, ['pitivi']); rpm('ardour', 'Ardour', V, ['ardour8']); rpm('lmms', 'LMMS', V, ['lmms']);
 fp('gear-lever', 'Gear Lever', U, 'it.mijorus.gearlever');
 fp('localsend', 'LocalSend', C, 'org.localsend.localsend_app'); fp('warpinator', 'Warpinator', C, 'org.x.Warpinator'); rpm('keepassxc', 'KeePassXC', U, ['keepassxc']);
-item({ id: 'impressao', grupo: 'aplicativos', categoria: C, tipo: 'config', mecanismo: 'dnf', pt: 'Impressão (CUPS + Avahi)', ptd: 'Impressoras locais e de rede.', end: 'Local and network printers.',
+item({ id: 'impressao', grupo: 'aplicativos', categoria: C, tipo: 'config', mecanismo: 'dnf', pt: 'Impressão (CUPS + Avahi)', en: 'Printing (CUPS + Avahi)', ptd: 'Impressoras locais e de rede.', end: 'Local and network printers.',
   detecta: { tipo: 'rpm', pkg: 'cups' }, aplicar: [dnfI('cups', 'avahi'), { t: 'systemctl', args: ['enable', '--now', 'cups'] }, { t: 'systemctl', args: ['enable', '--now', 'avahi-daemon'] }],
   desfazer: [{ t: 'systemctl', args: ['disable', '--now', 'cups'] }] });
 item({ id: 'samba', grupo: 'aplicativos', categoria: C, tipo: 'config', mecanismo: 'dnf', pt: 'Compartilhamento de arquivos (Samba)', risco: 'medio', avisos: ['abre-rede'],
   detecta: { tipo: 'rpm', pkg: 'samba' }, aplicar: [dnfI('samba')], desfazer: [dnfR('samba')] });
 fp('obs-studio', 'OBS Studio', M, 'com.obsproject.Studio'); fp('easyeffects', 'EasyEffects', M, 'com.github.wwmm.easyeffects');
-item({ id: 'obs-camera-virtual', grupo: 'aplicativos', categoria: M, tipo: 'driver', mecanismo: 'dnf', pt: 'Câmera virtual do OBS', requer: ['rpmfusion'], reinicio: true, avisos: ['modulo-externo'],
+item({ id: 'obs-camera-virtual', grupo: 'aplicativos', categoria: M, tipo: 'driver', mecanismo: 'dnf', pt: 'Câmera virtual do OBS', en: 'OBS virtual camera', requer: ['rpmfusion'], reinicio: true, avisos: ['modulo-externo'],
   detecta: { tipo: 'rpm', pkg: 'akmod-v4l2loopback' }, aplicar: [dnfI('akmod-v4l2loopback', 'v4l-utils')], desfazer: [dnfR('akmod-v4l2loopback')] });
 item({ id: 'qemu-kvm', grupo: 'aplicativos', categoria: VZ, tipo: 'app', mecanismo: 'dnf', pt: 'QEMU/KVM + virt-manager', risco: 'medio', avisos: ['kvm-virtualbox'],
   detecta: { tipo: 'rpm', pkg: 'virt-manager' },
@@ -448,13 +448,14 @@ app('openshot', 'aplicativos', 'OpenShot (AppImage oficial)', V, 'appimage', { e
   aplicar: [{ t: 'sh-usuario', script: OS_INSTALAR }], desfazer: [{ t: 'sh-usuario', script: OS_REMOVER }] });
 
 jg('steam', 'Steam', 'dnf', { requer: ['rpmfusion'], detecta: { tipo: 'rpm', pkg: 'steam' }, aplicar: [dnfI('steam')], desfazer: [dnfR('steam')] });
+const SISTEMA_EMU = { retroarch: 'multi', dolphin: 'gcwii', pcsx2: 'ps2', rpcs3: 'ps3', duckstation: 'ps1' };
 for (const [id, n, a] of [['heroic', 'Heroic Games Launcher', 'com.heroicgameslauncher.hgl'], ['lutris', 'Lutris', 'net.lutris.Lutris'],
   ['bottles', 'Bottles', 'com.usebottles.bottles'], ['protonup-qt', 'ProtonUp-Qt', 'net.davidotek.pupgui2'], ['retroarch', 'RetroArch', 'org.libretro.RetroArch'],
   ['dolphin', 'Dolphin', 'org.DolphinEmu.dolphin-emu'], ['pcsx2', 'PCSX2', 'net.pcsx2.PCSX2'], ['rpcs3', 'RPCS3', 'net.rpcs3.RPCS3'], ['duckstation', 'DuckStation', 'org.duckstation.DuckStation']])
-  jg(id, n, 'flatpak', { requer: ['flatpak-flathub'], flatpakId: a, atomic: 'permite', detecta: { tipo: 'flatpak', id: a, escopo: 'user' }, aplicar: [fpI(a)], desfazer: [fpR(a)] });
+  jg(id, n, 'flatpak', { sistema: SISTEMA_EMU[id], requer: ['flatpak-flathub'], flatpakId: a, atomic: 'permite', detecta: { tipo: 'flatpak', id: a, escopo: 'user' }, aplicar: [fpI(a)], desfazer: [fpR(a)] });
 for (const [id, n, pk] of [['wine', 'Wine', ['wine']], ['winetricks', 'Winetricks', ['winetricks']], ['gamemode', 'GameMode', ['gamemode']], ['mangohud', 'MangoHud', ['mangohud']],
   ['goverlay', 'Goverlay', ['goverlay']], ['gamescope', 'Gamescope', ['gamescope']], ['vkbasalt', 'vkBasalt', ['vkBasalt']], ['jstest-gtk', 'Preferências de joysticks', ['jstest-gtk']]])
-  jg(id, n, 'dnf', { pacotes: pk, detecta: { tipo: 'rpm', pkg: pk[0] }, aplicar: [dnfI(...pk)], desfazer: [dnfR(...pk)] });
+  jg(id, n, 'dnf', { ...(id === 'jstest-gtk' ? { en: 'Joystick settings' } : {}), pacotes: pk, detecta: { tipo: 'rpm', pkg: pk[0] }, aplicar: [dnfI(...pk)], desfazer: [dnfR(...pk)] });
 
 // ---- Emuladores de Nintendo Switch em AppImage (só o emulador: o FAP não baixa chaves, firmware, BIOS nem jogos) ----
 // Tudo no HOME do usuário (~/Applications), como o OpenShot. Desfazer remove TUDO: programa, atalho, ícone e as pastas de dados do emulador
@@ -503,7 +504,7 @@ const EMUS = {
   lichii: { nome: 'Lichii', arq: 'Lichii', mount: 'Lichii', dados: ['.config/lichii', '.config/Lichii', '.local/share/lichii', '.local/share/Lichii', '.cache/lichii', '.cache/Lichii'], comentario: 'Emulador de Nintendo Switch 2 (muito experimental)', categoria: SWITCH_CAT,
     descobrir: ['PAGINA=https://github.com/zortos293/Lichii/releases', 'case "{{lichiiBuild}}" in pgo) SUF=-pgo;; *) SUF="";; esac',
       'URL="$PAGINA/latest/download/lichii-linux-$ARQ$SUF.AppImage"; VER=$(curl -fsSLI --retry 3 --connect-timeout 20 -o /dev/null -w "%{url_effective}" "$PAGINA/latest" | sed -n "s#.*/tag/##p")'] },
-  ryubing: { nome: 'Ryubing Canary', arq: 'RyubingCanary', mount: 'Ryubin', dados: ['.config/Ryujinx', '.config/Ryubing', '.local/share/Ryujinx', '.local/share/Ryubing', '.cache/Ryujinx', '.cache/Ryubing'], comentario: 'Emulador de Nintendo Switch (Ryujinx, edição Canary)', categoria: SWITCH_CAT,
+  ryubing: { nome: 'Ryubing', arq: 'RyubingCanary', mount: 'Ryubin', dados: ['.config/Ryujinx', '.config/Ryubing', '.local/share/Ryujinx', '.local/share/Ryubing', '.cache/Ryujinx', '.cache/Ryubing'], comentario: 'Emulador de Nintendo Switch (Ryujinx, edição Canary)', categoria: SWITCH_CAT,
     descobrir: ['PAGINA=https://git.ryujinx.app/Ryubing/Canary/releases', 'case "$ARQ" in x86_64) AR=x64;; *) AR=arm64;; esac',
       // a versão mais nova vem da API do Forgejo; se ela falhar, da página de releases. Sem versão: aviso para baixar à mão (nada de versão antiga em silêncio)
       'JSON=$(curl -fsSL --retry 2 --connect-timeout 20 "https://git.ryujinx.app/api/v1/repos/Ryubing/Canary/releases?limit=1" 2>/dev/null || true)',
@@ -513,7 +514,7 @@ const EMUS = {
       '  [ -n "$VER" ] || VER=$(curl -fsSL --connect-timeout 20 "$PAGINA" 2>/dev/null | grep -o "/releases/tag/[0-9][0-9A-Za-z._-]*" | head -1 | sed "s#.*/tag/##")',
       '  [ -n "$VER" ] && URL="$PAGINA/download/$VER/ryujinx-canary-$VER-$AR.AppImage"',
       'fi',
-      '[ -n "$URL" ] || { echo "Não consegui descobrir a versão mais recente do Ryubing Canary." >&2; echo "FAP-DOWNLOAD-MANUAL $PAGINA" >&2; exit 1; }'] },
+      '[ -n "$URL" ] || { echo "Não consegui descobrir a versão mais recente do Ryubing." >&2; echo "FAP-DOWNLOAD-MANUAL $PAGINA" >&2; exit 1; }'] },
   eden: { nome: 'Eden', arq: 'Eden', mount: 'Eden', dados: ['.config/eden', '.local/share/eden', '.cache/eden'], comentario: 'Emulador de Nintendo Switch (Eden, compilação nightly)', categoria: SWITCH_CAT,
     descobrir: ['PAGINA=https://git.eden-emu.dev/eden-ci/nightly/releases', 'V={{edenBuild}}; CPU=${V%-*}; case "${V##*-}" in pgo) CC=clang-pgo;; *) CC=gcc-standard;; esac',
       'case "$ARQ" in aarch64) CPU=aarch64;; esac',
@@ -527,9 +528,9 @@ const EMUS = {
 const emuItem = (id, e, pt, en, extra) => jg(id, pt, 'appimage', Object.assign({ en, requer: ['fuse2-libs'], risco: 'baixo', atomic: 'permite', avisos: ['emulador'],
   detecta: { tipo: 'arquivo-usuario', path: 'Applications/' + e.arq + '.AppImage' },
   aplicar: [{ t: 'sh-usuario', script: emuInstalar(e) }], desfazer: [{ t: 'sh-usuario', script: emuRemover(e) }] }, extra));
-emuItem('lichii', EMUS.lichii, 'Lichii (Nintendo Switch 2, AppImage)', 'Lichii (Nintendo Switch 2, AppImage)', { parametros: ['lichiiBuild'], opcoes: { param: 'lichiiBuild', padrao: 'standard', valores: ['standard', 'pgo'] } });
-emuItem('ryubing-canary', EMUS.ryubing, 'Ryubing Canary (Nintendo Switch, AppImage)', 'Ryubing Canary (Nintendo Switch, AppImage)', {});
-emuItem('eden', EMUS.eden, 'Eden (Nintendo Switch, AppImage)', 'Eden (Nintendo Switch, AppImage)', { parametros: ['edenBuild'],
+emuItem('lichii', EMUS.lichii, 'Lichii', 'Lichii', { sistema: 'switch2', parametros: ['lichiiBuild'], opcoes: { param: 'lichiiBuild', padrao: 'standard', valores: ['standard', 'pgo'] } });
+emuItem('ryubing-canary', EMUS.ryubing, 'Ryubing', 'Ryubing', { sistema: 'switch1', ptd: 'Edição Canary do Ryubing (continuação do Ryujinx).', end: 'Canary edition of Ryubing (the Ryujinx continuation).' });
+emuItem('eden', EMUS.eden, 'Eden', 'Eden', { sistema: 'switch1', ptd: 'Compilação nightly (sempre a mais recente).', end: 'Nightly build (always the latest).', parametros: ['edenBuild'],
   opcoes: { param: 'edenBuild', padrao: 'amd64-pgo', valores: ['amd64-pgo', 'amd64-standard', 'legacy-pgo', 'legacy-standard', 'steamdeck-pgo', 'steamdeck-standard', 'rog-ally-pgo', 'rog-ally-standard'] } });
 
 item({ id: 'ntsync', grupo: J, tipo: 'ajuste', mecanismo: 'dnf', pt: 'NTSYNC (sincronização rápida para Wine/Proton)', en: 'NTSYNC (fast sync for Wine/Proton)',
@@ -688,9 +689,9 @@ for (const [id, pt, en] of [
   ['verificar-aceleracao', 'Verificar aceleração de vídeo', 'Check video acceleration'], ['estado-ajustes', 'Estado dos ajustes aplicados', 'Applied tweaks status'],
   ['selinux-status', 'Status do SELinux', 'SELinux status'], ['zram-estado', 'Estado do ZRAM', 'ZRAM status'], ['versao-fedora', 'Versão do Fedora e variante', 'Fedora version and variant']])
   item({ id, grupo: 'diagnostico', tipo: 'consulta', mecanismo: 'consulta', consulta: id, pt, en, atomic: 'permite' });
-item({ id: 'selinux-ferramentas', grupo: 'diagnostico', tipo: 'app', mecanismo: 'dnf', pt: 'Ferramentas de diagnóstico do SELinux', detecta: { tipo: 'rpm', pkg: 'setroubleshoot' },
+item({ id: 'selinux-ferramentas', grupo: 'diagnostico', tipo: 'app', mecanismo: 'dnf', pt: 'Ferramentas de diagnóstico do SELinux', en: 'SELinux troubleshooting tools', detecta: { tipo: 'rpm', pkg: 'setroubleshoot' },
   aplicar: [dnfI('setroubleshoot', 'setroubleshoot-server', 'setools-console', 'policycoreutils-python-utils')], desfazer: [dnfR('setroubleshoot', 'setroubleshoot-server')] });
-item({ id: 'gsmartcontrol', grupo: 'diagnostico', tipo: 'app', mecanismo: 'dnf', pt: 'GSmartControl (saúde dos discos)', detecta: { tipo: 'rpm', pkg: 'gsmartcontrol' }, aplicar: [dnfI('gsmartcontrol')], desfazer: [dnfR('gsmartcontrol')] });
+item({ id: 'gsmartcontrol', grupo: 'diagnostico', tipo: 'app', mecanismo: 'dnf', pt: 'GSmartControl (saúde dos discos)', en: 'GSmartControl (disk health)', detecta: { tipo: 'rpm', pkg: 'gsmartcontrol' }, aplicar: [dnfI('gsmartcontrol')], desfazer: [dnfR('gsmartcontrol')] });
 
 // ---- sessões do modo avançado (como no FAP 1, reorganizadas) ----
 const SESSAO_POR_ID = {
