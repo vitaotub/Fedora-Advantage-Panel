@@ -1,14 +1,14 @@
 {
  "estado": {
   "ambiente": {
-   "fedora": "43",
+   "fedora": "45",
    "variante": "workstation",
-   "nome": "Fedora Linux 43 (Workstation Edition)",
+   "nome": "Fedora Linux 45 (Workstation Edition)",
    "atomic": false,
    "desktop": "GNOME",
    "sessao": "wayland",
    "secureBoot": true,
-   "kernel": "6.17.8-300.fc43.x86_64",
+   "kernel": "6.17.8-300.fc45.x86_64",
    "usuario": "vitor"
   },
   "hardware": {
@@ -114,7 +114,7 @@
   },
   "aviso": "nao-e-garantia",
   "contexto": {
-   "kernel": "6.17.8-300.fc43.x86_64",
+   "kernel": "6.17.8-300.fc45.x86_64",
    "lsm": "lockdown,capability,yama,selinux",
    "cpu": "amd"
   }
@@ -132,14 +132,14 @@
    "uptime": 93600
   },
   "versao-fedora": {
-   "fedora": "43",
+   "fedora": "45",
    "variante": "workstation",
-   "nome": "Fedora Linux 43 (Workstation Edition)",
+   "nome": "Fedora Linux 45 (Workstation Edition)",
    "atomic": false,
    "desktop": "GNOME",
    "sessao": "wayland",
    "secureBoot": true,
-   "kernel": "6.17.8-300.fc43.x86_64",
+   "kernel": "6.17.8-300.fc45.x86_64",
    "usuario": "vitor"
   },
   "top-processos": {
@@ -163,11 +163,11 @@
  },
  "kernels": [
   {
-   "versao": "6.17.8-300.fc43.x86_64",
+   "versao": "6.17.8-300.fc45.x86_64",
    "emUso": true
   },
   {
-   "versao": "6.17.6-300.fc43.x86_64",
+   "versao": "6.17.6-300.fc45.x86_64",
    "emUso": false
   }
  ],
