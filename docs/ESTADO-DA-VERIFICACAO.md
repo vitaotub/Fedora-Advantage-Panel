@@ -1,4 +1,4 @@
-# Estado da verificação — FAP 2.1.0 (uso interno)
+# Estado da verificação — FAP 2.1.1 (uso interno)
 
 Este arquivo lista o que foi verificado de verdade e o que ainda é **hipótese** até rodar num Fedora real.
 Não faz parte do material público.
@@ -49,7 +49,7 @@ Não faz parte do material público.
 
 ## Decisões tomadas sem consultar
 - Flatpak por usuário (`--user`), a pedido.
-- Versão única `2.1.0` em todas as etapas.
+- Versão única `2.1.1` em todas as etapas.
 - ZRAM: drop-in próprio do FAP em vez de sobrescrever `/etc/systemd/zram-generator.conf`; perfil por RAM escolhido pelo servidor (nunca pelo navegador); entra só no plano Jogos (não em "Só deixar pronto", por ser otimização extra e não padrão do Fedora), além do Modo avançado e do Montar. Substituiu o antigo item "Uso inteligente de memória e cache", que foi removido (era o outro dono de `vm.swappiness`; também deixou de existir o `vm.vfs_cache_pressure=50` dele).
 - Instalação em `/usr/lib/fap` (root), porque o helper roda como root e o código dele não pode ser editável pelo usuário.
 - URL do instalador igual à do FAP 1 (`vitaotub/Fedora-Advantage-Panel`, ramo `main`); ajustar se o repositório do FAP 2 for outro.
@@ -66,3 +66,4 @@ Não faz parte do material público.
 20m. **RPM Fusion e Flathub já prontos 🔶:** o FAP já pulava dependências detectadas; agora o RPM Fusion só vale como pronto com livre e não-livre, e planos prontos escondem os dois quando completos. Conferir em um Fedora real com os repositórios incompletos.
 20n. **Fontes Microsoft 🔶:** o usuário achou o pacote `ms-core-fonts` no Terra, mas só consegui confirmar, pela documentação do Terra, os nomes `ms-core`, `ms-core-tahoma` e `cleartype` (nenhum exatamente `ms-core-fonts`); o FAP descobre em tempo de execução o que existe (`dnf repoquery 'ms-core*' cleartype`) e instala isso, com plano B pelo mscorefonts2 (rpm sem assinatura confirmado com `--no-gpgchecks`). A Aptos vem do zip oficial da Microsoft (v4.40, 2,8 MB, página sem texto de licença); os nomes dos arquivos dentro do zip não foram vistos e a detecção olha a família "Aptos" no fontconfig. Teste real (usuário, Fedora 45 VM): os 12 pacotes ms-core (inclui `ms-core-fonts` e Tahoma), as 11 famílias clássicas e a Aptos (27 arquivos, `Aptos.ttf` presente) instalaram bem; `cleartype` não existe no Terra. Carlito e Caladea (google-carlito-fonts, google-crosextra-caladea-fonts, no Fedora) foram adicionadas depois e não testadas; ficam no Desfazer porque o LibreOffice pode depender delas.
 20o. **Emuladores Switch 🔶:** Lichii (GitHub, `releases/latest/download/lichii-linux-x86_64[-pgo].AppImage`, nomes conferidos na página de releases). Eden: nomes das 8 compilações Linux x86_64 conferidos na página do nightly; a versão mais nova vem da API do Forgejo (`/api/v1/repos/eden-ci/nightly/releases`), não consultada daqui (com a página de releases como segunda via). O download vem de `nightly.eden-emu.dev/<tag>/Eden-Linux-<hash>-<cpu>-<cc>.AppImage` (padrão confirmado pelo usuário num teste real); sem versão fixa: se nada der certo, um popup manda baixar à mão. A descoberta foi testada aqui só com respostas simuladas 🔶. Ryubing Canary: a página do Forgejo do projeto bloqueia robôs (Anubis) e não consegui ver os nomes dos arquivos; o nome `ryujinx-canary-<versão>-x64.AppImage` é inferido do padrão do arm64 listado por um guia de terceiros, e o site pode bloquear o `curl` (nesse caso o log indica baixar à mão). Não existe AppImage Eden "amd64 v3" para Linux (só no Windows).
+20p. **Janela de detalhes e nomes dos emuladores:** conferidos aqui no navegador de teste (Bottles, PCSX2, Eden). Os sistemas emulados são conhecimento comum. O import que faltava no botão de atualizações está coberto por teste.
