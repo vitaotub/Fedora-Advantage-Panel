@@ -308,14 +308,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (url === '/api/atualizacao' || url === '/api/atualizacao?forcar=1')) {
       const forcar = url.endsWith('forcar=1');
       if (!forcar && lerPrefs().atualizacoes === false) return json(res, 200, { atual: VERSAO, desligado: true });
-      if (DEMO) return json(res, 200, process.env.FAP_DEMO_UPDATE === '1' ? { atual: VERSAO, disponivel: true, ultima: { tag: 'v2.1.0', versao: '2.1.0', notas: 'Correções e melhorias.', url: '' } } : { atual: VERSAO, disponivel: false });
+      if (DEMO) return json(res, 200, process.env.FAP_DEMO_UPDATE === '1' ? { atual: VERSAO, disponivel: true, ultima: { tag: 'v2.1.2', versao: '2.1.2', notas: 'Correções e melhorias.', url: '' } } : { atual: VERSAO, disponivel: false });
       if (forcar || !cacheAtualizacao || Date.now() - cacheAtualizacao.t > 6 * 3600e3) cacheAtualizacao = { t: Date.now(), r: await atualizacao.verificar(VERSAO) };
       return json(res, 200, cacheAtualizacao.r);
     }
     if (post && url === '/api/atualizar') {
       const corpo = await lerCorpo(req);
       if (emAndamento && !emAndamento.fim) return erro(res, 409, 'OCUPADO', 'Já existe uma execução em andamento');
-      const conhecida = DEMO ? { tag: 'v2.1.0' } : cacheAtualizacao && cacheAtualizacao.r.ultima;
+      const conhecida = DEMO ? { tag: 'v2.1.2' } : cacheAtualizacao && cacheAtualizacao.r.ultima;
       // Só se atualiza para a versão que a verificação encontrou; o navegador não escolhe a tag livremente.
       if (!conhecida || corpo.tag !== conhecida.tag || !atualizacao.TAG_OK.test(corpo.tag)) return erro(res, 400, 'PEDIDO_INVALIDO', 'Versão desconhecida; verifique de novo.');
       if (DRYRUN) return json(res, 200, { ok: true, simulado: true, tag: corpo.tag });

@@ -6,9 +6,9 @@
 # ============================================================
 set -euo pipefail
 
-VERSAO="2.1.0"
+VERSAO="2.1.1"
 REPO_TARBALL="https://github.com/vitaotub/Fedora-Advantage-Panel/archive/refs/heads/main.tar.gz"
-# FAP_TAG=v2.1.0 baixa essa versão em vez do ramo principal.
+# FAP_TAG=v2.1.1 baixa essa versão em vez do ramo principal.
 if [ -n "${FAP_TAG:-}" ]; then
   [[ "$FAP_TAG" =~ ^v2\.[0-9]+\.[0-9]+$ ]] || { echo "FAP_TAG inválida: $FAP_TAG" >&2; exit 2; }
   REPO_TARBALL="https://github.com/vitaotub/Fedora-Advantage-Panel/archive/refs/tags/$FAP_TAG.tar.gz"

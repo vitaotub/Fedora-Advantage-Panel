@@ -3,6 +3,16 @@
 Versionamento do FAP 2: **2.0.0** é a primeira versão; correções viram **2.0.1**, **2.0.2**…; recursos novos ou
 atualizações grandes viram **2.1.0**, **2.2.0**… e uma mudança de série vira **3.0.0**. Sem datas no número.
 
+## 2.1.1
+
+- **Janela de detalhes (ⓘ) refeita:** título com o tipo do item (Aplicativo, Emulador, Repositório…), tipo em português, linhas vazias (depende de / sem isto / conflita com) escondidas, "Como desfazer: Use o botão Desfazer." e ID. Vale para todos os itens do modo avançado.
+- **Emuladores mostram o sistema que emulam** (PCSX2: Sony PlayStation 2, DuckStation: PlayStation 1, RPCS3: PlayStation 3, Dolphin: GameCube e Wii, Eden e Ryubing: Switch 1, Lichii: Switch 2, RetroArch: vários).
+- **Nomes curtos:** Eden, Ryubing e Lichii.
+- **Correção:** seis itens apareciam em português na interface em inglês (grupo input, impressão, câmera virtual do OBS, ferramentas do SELinux, GSmartControl, preferências de joysticks); agora têm nome em inglês e um teste impede que isso volte.
+- **Correção:** o botão de verificar atualizações do FAP mostrava "Can't find variable: verificar" (faltava um import).
+
+- **README refeito:** mais curto, com o comando de instalação logo no início e passo a passo para iniciantes (os comandos de Terminal ficaram numa seção à parte). As imagens viram miniaturas que abrem em tamanho grande ao clicar. Os screenshots foram reduzidos a 8 telas (mais a tela inicial no tema claro), todos regenerados com a versão 2.1.1 e Fedora 45.
+
 ## 2.1.0
 
 - **Fontes Microsoft (clássicas e Aptos):** o botão agora instala as fontes clássicas (Arial, Times New Roman, Verdana, Courier New, Tahoma…) pelos pacotes `ms-core*` do repositório **Terra** (e o `cleartype`, se existir) a **Aptos**, a fonte atual do Microsoft 365, pelo zip oficial da Microsoft, e **Carlito** e **Caladea** (substitutas compatíveis de Calibri e Cambria, do Fedora; o `cleartype` não existe no Terra do Fedora 45). Se o Terra não tiver os pacotes, usa o instalador mscorefonts2, com a confirmação explícita do rpm sem assinatura. Há um aviso explicando a diferença entre as fontes clássicas e a Aptos. O item passa a exigir o repositório Terra.
