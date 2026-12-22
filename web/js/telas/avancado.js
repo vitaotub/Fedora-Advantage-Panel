@@ -6,6 +6,7 @@ import { badge, botao, modal, fecharModal, toast, aviso } from '../ui.js';
 import { nomeItem, descItem, origemBadge, riscoBadge, reinicioBadge, confirmarEExecutar, corpoPrevia } from '../comum.js';
 import { hwPresente } from './montar.js';
 import { linkBackup } from './serie1.js';
+import { verificar, abrirAtualizar } from '../atualizacao.js';
 
 // Sessões do modo avançado (como no FAP 1): cada item do manifesto declara a sua em `sessao`.
 const GRUPOS = [['primeiros-passos', 'layers'], ['codecs', 'film'], ['secureboot', 'shield'], ['eac', 'shield'], ['video', 'monitor'], ['notebooks', 'laptop'], ['dispositivos', 'cpu'], ['desempenho', 'settings'],
@@ -299,15 +300,21 @@ export async function renderAvancado(raiz, [grupo]) {
   }
   function detalhes(it) {
     const dependentes = S.itens.filter(x => x.requer.includes(it.id)).map(x => nomeItem(x.id));
+    const emu = !!it.sistema;
+    const rotulo = emu ? t('avancado.det_emu') : t('det_tipos.' + it.tipo);
+    const instala = [...(it.pacotes || []), it.flatpakId].filter(Boolean).join(', ');
+    const mec = t('det_mec.' + it.mecanismo);
     const linhas = [
-      [t('avancado.o_que_instala'), [...(it.pacotes || []), it.flatpakId].filter(Boolean).join(', ') || descItem(it.id) || '—'],
-      [t('avancado.tipo'), `${it.tipo} · ${it.mecanismo}`],
-      [t('avancado.depende_de'), it.requer.map(nomeItem).join(', ') || '—'],
-      [t('avancado.sem_isto'), dependentes.join(', ') || '—'],
-      [t('avancado.conflita_com'), it.conflita.map(nomeItem).join(', ') || '—'],
-      [t('avancado.como_desfazer'), it.temDesfazer ? t('avancado.desfazer_ok') : t('avancado.sem_desfazer')],
-      [t('avancado.id'), it.id]];
-    modal(nomeItem(it.id), h('div', { class: 'det' }, h('dl', null, linhas.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])), it.avisos.map(a => h('div', { style: 'margin-top:12px' }, aviso(t('avisos.' + a))))), [botao(t('geral.fechar'), { onclick: fecharModal })]);
+      emu && [t('avancado.det_sistema'), t('sistemas.' + it.sistema)],
+      descItem(it.id) && [t('avancado.det_desc'), descItem(it.id)],
+      instala && [t('avancado.det_instala'), instala],
+      [t('avancado.det_tipo'), `${t('det_tipos.' + it.tipo)} · ${mec}`],
+      it.requer.length && [t('avancado.det_depende'), it.requer.map(nomeItem).join(', ')],
+      dependentes.length && [t('avancado.det_sem_isto'), dependentes.join(', ')],
+      it.conflita.length && [t('avancado.det_conflita'), it.conflita.map(nomeItem).join(', ')],
+      it.tipo !== 'consulta' && [t('avancado.det_desfazer'), it.temDesfazer ? t('avancado.det_desfazer_ok') : t('avancado.det_desfazer_nao')],
+      [t('avancado.det_id'), it.id]].filter(Boolean);
+    modal(`${rotulo}: ${nomeItem(it.id)}`, h('div', { class: 'det' }, h('dl', null, linhas.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])), it.avisos.map(a => h('div', { style: 'margin-top:12px' }, aviso(t('avisos.' + a))))), [botao(t('geral.fechar'), { onclick: fecharModal })]);
   }
 
   // ---- diagnóstico (somente leitura) ----
