@@ -507,3 +507,29 @@ test('Emuladores: o laço de download não sobrescreve a variável U (usuário)'
     assert.ok(/for L in \$URL \$URL2/.test(s), id);
   }
 });
+
+test('Emuladores: nomes curtos e sistema emulado informado; locales dos detalhes existem', () => {
+  const nomes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'pt-BR.itens.json'), 'utf8')).itens;
+  assert.strictEqual(nomes.eden.nome, 'Eden'); assert.strictEqual(nomes['ryubing-canary'].nome, 'Ryubing'); assert.strictEqual(nomes.lichii.nome, 'Lichii');
+  for (const id of ['lichii', 'ryubing-canary', 'eden', 'retroarch', 'dolphin', 'pcsx2', 'rpcs3', 'duckstation']) assert.ok(m.mapa.get(id).sistema, id);
+  for (const l of ['pt-BR', 'en']) {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', l + '.json'), 'utf8'));
+    for (const it of m.itens) {
+      assert.ok(j.det_tipos[it.tipo], l + ' tipo ' + it.tipo); assert.ok(j.det_mec[it.mecanismo], l + ' mec ' + it.mecanismo);
+      if (it.sistema) assert.ok(j.sistemas[it.sistema], l + ' sistema ' + it.sistema);
+    }
+  }
+});
+
+test('Frontend: funções importadas de outros módulos usadas no avancado.js estão importadas', () => {
+  const s = fs.readFileSync(path.join(__dirname, '..', 'web/js/telas/avancado.js'), 'utf8');
+  for (const n of ['verificar', 'abrirAtualizar']) {
+    if (new RegExp('(?<![\\w.])' + n + '\\(').test(s)) assert.ok(new RegExp('import \\{[^}]*\\b' + n + '\\b[^}]*\\} from').test(s), n);
+  }
+});
+
+test('Todos os itens têm nome em inglês (sem acentos do português)', () => {
+  const en = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'en.itens.json'), 'utf8'));
+  const itens = en.itens || en;
+  for (const [id, v] of Object.entries(itens)) assert.ok(!/[ãçõéíóúâêô]/i.test(v.nome), id + ': ' + v.nome);
+});
