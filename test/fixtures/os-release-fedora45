@@ -1,0 +1,6 @@
+NAME="Fedora Linux"
+VERSION="45 (Workstation Edition)"
+ID=fedora
+VERSION_ID=45
+VARIANT_ID=workstation
+PRETTY_NAME="Fedora Linux 45 (Workstation Edition)"
