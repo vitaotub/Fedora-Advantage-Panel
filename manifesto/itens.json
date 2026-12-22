@@ -5253,6 +5253,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "flatpak",
+      "sistema": "multi",
       "flatpakId": "org.libretro.RetroArch",
       "sessao": "jogos"
     },
@@ -5299,6 +5300,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "flatpak",
+      "sistema": "gcwii",
       "flatpakId": "org.DolphinEmu.dolphin-emu",
       "sessao": "jogos"
     },
@@ -5345,6 +5347,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "flatpak",
+      "sistema": "ps2",
       "flatpakId": "net.pcsx2.PCSX2",
       "sessao": "jogos"
     },
@@ -5391,6 +5394,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "flatpak",
+      "sistema": "ps3",
       "flatpakId": "net.rpcs3.RPCS3",
       "sessao": "jogos"
     },
@@ -5437,6 +5441,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "flatpak",
+      "sistema": "ps1",
       "flatpakId": "org.duckstation.DuckStation",
       "sessao": "jogos"
     },
@@ -5809,6 +5814,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "appimage",
+      "sistema": "switch2",
       "parametros": [
         "lichiiBuild"
       ],
@@ -5837,13 +5843,13 @@
       "aplicar": [
         {
           "t": "sh-usuario",
-          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" \"$@\"; }\nD=\"$H/Applications\"; A=\"$D/RyubingCanary.AppImage\"; T=\"$A.parte\"; AP=\"$H/.local/share/applications\"; IC=\"$H/.local/share/icons/hicolor/256x256/apps\"\nUF mkdir -p \"$D\" \"$AP\" \"$IC\"\ncase \"$(uname -m)\" in x86_64) ARQ=x86_64;; aarch64) ARQ=aarch64;; *) echo \"Arquitetura não suportada: $(uname -m)\" >&2; exit 1;; esac\nURL2=\"\"\nPAGINA=https://git.ryujinx.app/Ryubing/Canary/releases\ncase \"$ARQ\" in x86_64) AR=x64;; *) AR=arm64;; esac\nJSON=$(curl -fsSL --retry 2 --connect-timeout 20 \"https://git.ryujinx.app/api/v1/repos/Ryubing/Canary/releases?limit=1\" 2>/dev/null || true)\nURL=$(printf \"%s\" \"$JSON\" | grep -o \"https://[^\\\"]*canary-[^\\\"/]*-$AR\\.AppImage\" | head -1); URL2=\"\"; VER=\"\"\nif [ -n \"$URL\" ]; then VER=$(printf \"%s\" \"$URL\" | sed -n \"s#.*/download/\\([^/]*\\)/.*#\\1#p\"); else\n  VER=$(printf \"%s\" \"$JSON\" | grep -oE \"\\\"tag_name\\\" *: *\\\"[^\\\"]+\\\"\" | head -1 | cut -d\\\" -f4)\n  [ -n \"$VER\" ] || VER=$(curl -fsSL --connect-timeout 20 \"$PAGINA\" 2>/dev/null | grep -o \"/releases/tag/[0-9][0-9A-Za-z._-]*\" | head -1 | sed \"s#.*/tag/##\")\n  [ -n \"$VER\" ] && URL=\"$PAGINA/download/$VER/ryujinx-canary-$VER-$AR.AppImage\"\nfi\n[ -n \"$URL\" ] || { echo \"Não consegui descobrir a versão mais recente do Ryubing Canary.\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\necho \"Ryubing Canary ${VER:+($VER)}\"\nURL2=${URL2:-}\nOK=0; for L in $URL $URL2; do rm -f \"$T\"; echo \"Baixando: $L\"; if UF curl -fsSL --retry 3 --connect-timeout 20 -o \"$T\" \"$L\" && [ \"$(stat -c %s \"$T\")\" -gt 5242880 ] && [ \"$(head -c 4 \"$T\" | tail -c 3)\" = \"ELF\" ]; then OK=1; break; fi; done\n[ \"$OK\" = 1 ] || { rm -f \"$T\"; echo \"Não foi possível baixar a versão mais recente automaticamente. Baixe o AppImage à mão na página de releases: $PAGINA\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\nUF mv -f \"$T\" \"$A\"; UF chmod 755 \"$A\"\necho \"${VER:-?}\" | UF tee \"$D/.RyubingCanary.versao\" >/dev/null\nICON=applications-games; X=$(UF mktemp -d); R=\"$X/squashfs-root/.DirIcon\"\n(cd \"$X\" && UF \"$A\" --appimage-extract .DirIcon >/dev/null 2>&1) || true\nif [ -L \"$R\" ]; then ALVO=$(readlink \"$R\"); case \"$ALVO\" in /*|*..*) ALVO=\"\";; esac; if [ -n \"$ALVO\" ]; then (cd \"$X\" && UF \"$A\" --appimage-extract \"$ALVO\" >/dev/null 2>&1) || true; R=\"$X/squashfs-root/$ALVO\"; fi; fi\nif [ -f \"$R\" ] && [ \"$(head -c 4 \"$R\" 2>/dev/null | tail -c 3)\" = \"PNG\" ]; then UF cp -L \"$R\" \"$IC/RyubingCanary-fap.png\" && ICON=\"$IC/RyubingCanary-fap.png\"; fi\nrm -rf \"$X\"\nUF tee \"$AP/RyubingCanary-fap.desktop\" >/dev/null <<EOF\n[Desktop Entry]\nType=Application\nName=Ryubing Canary\nComment=Emulador de Nintendo Switch (Ryujinx, edição Canary)\nExec=$A %f\nIcon=$ICON\nTerminal=false\nCategories=Game;Emulator;\nEOF\nUF update-desktop-database \"$AP\" >/dev/null 2>&1 || true\nUF gtk-update-icon-cache -q -t \"$H/.local/share/icons/hicolor\" >/dev/null 2>&1 || true\necho \"Só o emulador foi instalado. Firmware, chaves e jogos você precisa ter por conta própria, de cópias que você mesmo fez.\""
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\nUF() { runuser -u \"$U\" -- env HOME=\"$H\" \"$@\"; }\nD=\"$H/Applications\"; A=\"$D/RyubingCanary.AppImage\"; T=\"$A.parte\"; AP=\"$H/.local/share/applications\"; IC=\"$H/.local/share/icons/hicolor/256x256/apps\"\nUF mkdir -p \"$D\" \"$AP\" \"$IC\"\ncase \"$(uname -m)\" in x86_64) ARQ=x86_64;; aarch64) ARQ=aarch64;; *) echo \"Arquitetura não suportada: $(uname -m)\" >&2; exit 1;; esac\nURL2=\"\"\nPAGINA=https://git.ryujinx.app/Ryubing/Canary/releases\ncase \"$ARQ\" in x86_64) AR=x64;; *) AR=arm64;; esac\nJSON=$(curl -fsSL --retry 2 --connect-timeout 20 \"https://git.ryujinx.app/api/v1/repos/Ryubing/Canary/releases?limit=1\" 2>/dev/null || true)\nURL=$(printf \"%s\" \"$JSON\" | grep -o \"https://[^\\\"]*canary-[^\\\"/]*-$AR\\.AppImage\" | head -1); URL2=\"\"; VER=\"\"\nif [ -n \"$URL\" ]; then VER=$(printf \"%s\" \"$URL\" | sed -n \"s#.*/download/\\([^/]*\\)/.*#\\1#p\"); else\n  VER=$(printf \"%s\" \"$JSON\" | grep -oE \"\\\"tag_name\\\" *: *\\\"[^\\\"]+\\\"\" | head -1 | cut -d\\\" -f4)\n  [ -n \"$VER\" ] || VER=$(curl -fsSL --connect-timeout 20 \"$PAGINA\" 2>/dev/null | grep -o \"/releases/tag/[0-9][0-9A-Za-z._-]*\" | head -1 | sed \"s#.*/tag/##\")\n  [ -n \"$VER\" ] && URL=\"$PAGINA/download/$VER/ryujinx-canary-$VER-$AR.AppImage\"\nfi\n[ -n \"$URL\" ] || { echo \"Não consegui descobrir a versão mais recente do Ryubing.\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\necho \"Ryubing ${VER:+($VER)}\"\nURL2=${URL2:-}\nOK=0; for L in $URL $URL2; do rm -f \"$T\"; echo \"Baixando: $L\"; if UF curl -fsSL --retry 3 --connect-timeout 20 -o \"$T\" \"$L\" && [ \"$(stat -c %s \"$T\")\" -gt 5242880 ] && [ \"$(head -c 4 \"$T\" | tail -c 3)\" = \"ELF\" ]; then OK=1; break; fi; done\n[ \"$OK\" = 1 ] || { rm -f \"$T\"; echo \"Não foi possível baixar a versão mais recente automaticamente. Baixe o AppImage à mão na página de releases: $PAGINA\" >&2; echo \"FAP-DOWNLOAD-MANUAL $PAGINA\" >&2; exit 1; }\nUF mv -f \"$T\" \"$A\"; UF chmod 755 \"$A\"\necho \"${VER:-?}\" | UF tee \"$D/.RyubingCanary.versao\" >/dev/null\nICON=applications-games; X=$(UF mktemp -d); R=\"$X/squashfs-root/.DirIcon\"\n(cd \"$X\" && UF \"$A\" --appimage-extract .DirIcon >/dev/null 2>&1) || true\nif [ -L \"$R\" ]; then ALVO=$(readlink \"$R\"); case \"$ALVO\" in /*|*..*) ALVO=\"\";; esac; if [ -n \"$ALVO\" ]; then (cd \"$X\" && UF \"$A\" --appimage-extract \"$ALVO\" >/dev/null 2>&1) || true; R=\"$X/squashfs-root/$ALVO\"; fi; fi\nif [ -f \"$R\" ] && [ \"$(head -c 4 \"$R\" 2>/dev/null | tail -c 3)\" = \"PNG\" ]; then UF cp -L \"$R\" \"$IC/RyubingCanary-fap.png\" && ICON=\"$IC/RyubingCanary-fap.png\"; fi\nrm -rf \"$X\"\nUF tee \"$AP/RyubingCanary-fap.desktop\" >/dev/null <<EOF\n[Desktop Entry]\nType=Application\nName=Ryubing\nComment=Emulador de Nintendo Switch (Ryujinx, edição Canary)\nExec=$A %f\nIcon=$ICON\nTerminal=false\nCategories=Game;Emulator;\nEOF\nUF update-desktop-database \"$AP\" >/dev/null 2>&1 || true\nUF gtk-update-icon-cache -q -t \"$H/.local/share/icons/hicolor\" >/dev/null 2>&1 || true\necho \"Só o emulador foi instalado. Firmware, chaves e jogos você precisa ter por conta própria, de cópias que você mesmo fez.\""
         }
       ],
       "desfazer": [
         {
           "t": "sh-usuario",
-          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\npkill -u \"$U\" -f '[/]tmp/[.]mount_Ryubin' 2>/dev/null || true\nrm -f \"$H/Applications/RyubingCanary.AppImage\" \"$H/Applications/RyubingCanary.AppImage.parte\" \"$H/Applications/.RyubingCanary.versao\" \"$H/.local/share/applications/RyubingCanary-fap.desktop\" \"$H/.local/share/icons/hicolor/256x256/apps/RyubingCanary-fap.png\"\nrm -f \"$H\"/.local/share/applications/appimagekit*RyubingCanary*.desktop 2>/dev/null || true\nrm -rf \"$H/.config/Ryujinx\"\nrm -rf \"$H/.config/Ryubing\"\nrm -rf \"$H/.local/share/Ryujinx\"\nrm -rf \"$H/.local/share/Ryubing\"\nrm -rf \"$H/.cache/Ryujinx\"\nrm -rf \"$H/.cache/Ryubing\"\nrmdir \"$H/Applications\" 2>/dev/null || true\nrunuser -u \"$U\" -- env HOME=\"$H\" update-desktop-database \"$H/.local/share/applications\" >/dev/null 2>&1 || true\necho \"Ryubing Canary removido por completo (programa, atalho, ícone, configurações, saves, chaves e caches). Jogos e arquivos em outras pastas não foram tocados.\""
+          "script": "U=\"$1\"; H=$(getent passwd \"$U\" | cut -d: -f6)\n[ -n \"$H\" ] && [ -d \"$H\" ] || { echo \"Pasta do usuário não encontrada\" >&2; exit 1; }\npkill -u \"$U\" -f '[/]tmp/[.]mount_Ryubin' 2>/dev/null || true\nrm -f \"$H/Applications/RyubingCanary.AppImage\" \"$H/Applications/RyubingCanary.AppImage.parte\" \"$H/Applications/.RyubingCanary.versao\" \"$H/.local/share/applications/RyubingCanary-fap.desktop\" \"$H/.local/share/icons/hicolor/256x256/apps/RyubingCanary-fap.png\"\nrm -f \"$H\"/.local/share/applications/appimagekit*RyubingCanary*.desktop 2>/dev/null || true\nrm -rf \"$H/.config/Ryujinx\"\nrm -rf \"$H/.config/Ryubing\"\nrm -rf \"$H/.local/share/Ryujinx\"\nrm -rf \"$H/.local/share/Ryubing\"\nrm -rf \"$H/.cache/Ryujinx\"\nrm -rf \"$H/.cache/Ryubing\"\nrmdir \"$H/Applications\" 2>/dev/null || true\nrunuser -u \"$U\" -- env HOME=\"$H\" update-desktop-database \"$H/.local/share/applications\" >/dev/null 2>&1 || true\necho \"Ryubing removido por completo (programa, atalho, ícone, configurações, saves, chaves e caches). Jogos e arquivos em outras pastas não foram tocados.\""
         }
       ],
       "perigoso": false,
@@ -5855,6 +5861,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "appimage",
+      "sistema": "switch1",
       "sessao": "jogos"
     },
     {
@@ -5890,6 +5897,7 @@
       "grupo": "jogos",
       "tipo": "app",
       "mecanismo": "appimage",
+      "sistema": "switch1",
       "parametros": [
         "edenBuild"
       ],
