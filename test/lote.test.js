@@ -235,21 +235,86 @@ test('runner: pedido de parar não inicia os próximos itens e marca parado', as
   assert.ok(evs.includes('parado') && !evs.includes('item:b'));
 });
 
-test('avisos de atualização: um item só, intervalo 5/15/30 por parâmetro, desfazer não pede parâmetro e restaura o padrão', () => {
+test('avisos de atualização: dias do mês por parâmetro (5/10/15/20/25), validação fechada e desfazer sem parâmetro', () => {
   const { spawnSync } = require('child_process');
   const { planejar } = require('../lib/plano');
-  assert.ok(!m.mapa.has('avisos-atualizacao-padrao') && !m.mapa.has('avisos-atualizacao-7'));
   const it = m.mapa.get('avisos-atualizacao'); assert.deepStrictEqual(it.parametros, ['avisoDias']);
-  const ctx = { fedora: 45, usuario: 'u', atomic: false, params: { avisoDias: 30 }, secureBoot: false, chaveCadastrada: true, rpms: new Set() };
+  const ctx = { fedora: 45, usuario: 'u', atomic: false, params: { avisoDias: '5,15,25' }, secureBoot: false, chaveCadastrada: true, rpms: new Set() };
   const ap = planejar(m, ['avisos-atualizacao'], 'aplicar', ctx);
-  const sc = ap.fases.find(f => f.id === 'avisos-atualizacao').passos.map(p => p.argv[4]).find(x => x && x.includes('DIAS='));
-  assert.ok(sc.includes('DIAS=30;')); assert.strictEqual(spawnSync('bash', ['-n'], { input: sc }).status, 0);
-  assert.throws(() => planejar(m, ['avisos-atualizacao'], 'aplicar', { ...ctx, params: { avisoDias: 7 } }));
+  const sc = ap.fases.find(f => f.id === 'avisos-atualizacao').passos.map(p => p.argv[4]).find(x => x && x.includes('DIAS_IN='));
+  assert.ok(sc.includes('DIAS_IN="5,15,25"')); assert.strictEqual(spawnSync('bash', ['-n'], { input: sc }).status, 0);
+  assert.ok(!sc.includes('UseFlatpak') && !sc.includes('DBUS_SYSTEM_BUS_ADDRESS'));
+  for (const ruim of ['7', '30', '5,7', '5;rm', '', '5,5,5,5,5,5', '5,,10']) assert.throws(() => planejar(m, ['avisos-atualizacao'], 'aplicar', { ...ctx, params: { avisoDias: ruim } }), undefined, ruim);
+  planejar(m, ['avisos-atualizacao'], 'aplicar', { ...ctx, params: { avisoDias: '10' } });
   const des = planejar(m, ['avisos-atualizacao'], 'desfazer', { ...ctx, params: {} });
   const sd = des.fases[0].passos[0].argv[4];
   assert.strictEqual(spawnSync('bash', ['-n'], { input: sd }).status, 0);
-  assert.ok(sd.includes('--delete') && sd.includes('gsettings reset') && sd.includes('disable --now'));
+  assert.ok(sd.includes('FAP-gerenciado') && sd.includes('disable --now fap-notificadores-atualizacao.timer') && sd.includes('--delete') && sd.includes('gsettings reset'));
 });
+
+test('avisos de atualização: aplicar numa casa falsa cria timer, vigia e autostart marcado; só toca no que o FAP criou; desfazer limpa tudo e o legado', () => {
+  const fs = require('fs'), path = require('path'), os = require('os');
+  const { spawnSync } = require('child_process');
+  const { planejar } = require('../lib/plano');
+  const ctx = { fedora: 45, usuario: 'u', atomic: false, params: { avisoDias: '25,5' }, secureBoot: false, chaveCadastrada: true, rpms: new Set() };
+  const pega = (acao, c) => planejar(m, ['avisos-atualizacao'], acao, c).fases.flatMap(f => f.passos).map(p => p.argv && p.argv[4]).find(x => x && x.includes('DADOS='));
+  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'fap-av-'));
+  const bin = path.join(casa, 'bin'); fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'systemctl'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const prep = sc => sc.replace(/^U="\$1".*$/m, `U=u; H=${casa}; ID=1`).replace(/^UF\(\).*$/m, 'UF() { "$@"; }')
+    .replace(/\/etc\/xdg\/autostart/g, path.join(casa, 'xdg'));
+  fs.mkdirSync(path.join(casa, 'xdg'), { recursive: true });
+  fs.writeFileSync(path.join(casa, 'xdg', 'org.kde.discover.notifier.desktop'), '[Desktop Entry]\nExec=/usr/libexec/DiscoverNotifier\n');
+  fs.writeFileSync(path.join(casa, 'xdg', 'pk-update-icon.desktop'), '[Desktop Entry]\nExec=pk-update-icon\n');
+  const aut = path.join(casa, '.config', 'autostart'); fs.mkdirSync(aut, { recursive: true });
+  fs.writeFileSync(path.join(aut, 'pk-update-icon.desktop'), '[Desktop Entry]\nName=meu\n');   // arquivo do usuário: não pode ser tocado
+  const env = { ...process.env, PATH: bin + ':' + process.env.PATH, WAYLAND_DISPLAY: '', DISPLAY: '' };
+  let r = spawnSync('bash', ['-eu', '-c', prep(pega('aplicar', ctx))], { encoding: 'utf8', env }); assert.strictEqual(r.status, 0, r.stderr);
+  assert.strictEqual(fs.readFileSync(path.join(casa, '.config/fap/dias-atualizacoes'), 'utf8').trim(), '5,25');
+  assert.match(fs.readFileSync(path.join(aut, 'org.kde.discover.notifier.desktop'), 'utf8'), /FAP-gerenciado[\s\S]*Hidden=true/);
+  assert.strictEqual(fs.readFileSync(path.join(aut, 'pk-update-icon.desktop'), 'utf8'), '[Desktop Entry]\nName=meu\n');
+  const sd = path.join(casa, '.config/systemd/user');
+  assert.match(fs.readFileSync(path.join(sd, 'fap-notificadores-atualizacao.timer'), 'utf8'), /OnStartupSec=30s[\s\S]*Persistent=true/);
+  const exe = path.join(casa, '.local/bin/fap-notificadores-atualizacao');
+  assert.ok(fs.statSync(exe).mode & 0o100); assert.strictEqual(spawnSync('sh', ['-n', exe]).status, 0);
+  r = spawnSync('bash', ['-eu', '-c', prep(pega('desfazer', ctx))], { encoding: 'utf8', env }); assert.strictEqual(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(path.join(aut, 'org.kde.discover.notifier.desktop')) && fs.existsSync(path.join(aut, 'pk-update-icon.desktop')));
+  for (const f of [path.join(sd, 'fap-notificadores-atualizacao.timer'), path.join(sd, 'fap-notificadores-atualizacao.service'), exe, path.join(casa, '.config/fap/dias-atualizacoes')]) assert.ok(!fs.existsSync(f), f);
+});
+
+test('avisos de atualização: o verificador liga o notificador só nos dias escolhidos e nunca encerra o do GNOME', () => {
+  const fs = require('fs'), path = require('path'), os = require('os');
+  const { spawnSync } = require('child_process');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'tools', 'avisos', 'verificador.sh'), 'utf8');
+  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'fap-vf-')), bin = path.join(casa, 'bin'), reg = path.join(casa, 'reg');
+  fs.mkdirSync(bin); fs.mkdirSync(path.join(casa, '.config/fap'), { recursive: true }); fs.mkdirSync(path.join(casa, '.config/autostart'), { recursive: true }); fs.mkdirSync(path.join(casa, '.local/share/fap'), { recursive: true });
+  const falso = (nome, corpo) => fs.writeFileSync(path.join(bin, nome), `#!/bin/sh\n${corpo}\n`, { mode: 0o755 });
+  falso('pgrep', 'exit 1'); falso('systemd-run', `echo "run $*" >> ${reg}`); falso('systemctl', `echo "ctl $*" >> ${reg}`); falso('pkill', `echo "kill $*" >> ${reg}`);
+  const xdg = path.join(casa, 'xdg'); fs.mkdirSync(xdg);
+  const sed = s => s.replace(/\/etc\/xdg\/autostart/g, xdg);
+  fs.writeFileSync(path.join(xdg, 'org.kde.discover.notifier.desktop'), '[Desktop Entry]\nExec=/usr/libexec/DiscoverNotifier\n');
+  fs.writeFileSync(path.join(xdg, 'gnome-software-service.desktop'), '[Desktop Entry]\nExec=gnome-software --gapplication-service\n');
+  for (const f of ['org.kde.discover.notifier.desktop', 'gnome-software-service.desktop']) fs.writeFileSync(path.join(casa, '.config/autostart', f), '# FAP-gerenciado\n[Desktop Entry]\nHidden=true\n');
+  const rodar = dia => {
+    fs.rmSync(reg, { force: true });
+    const hoje = new Date().getDate(); const dias = dia === 'hoje' ? String(hoje) : String(hoje === 1 ? 2 : 1);
+    fs.writeFileSync(path.join(casa, '.config/fap/dias-atualizacoes'), dias + '\n');
+    fs.writeFileSync(path.join(casa, '.local/share/fap/ultimo-gatilho'), '');
+    const r = spawnSync('sh', ['-c', sed(src)], { encoding: 'utf8', env: { PATH: bin + ':' + process.env.PATH, HOME: casa, WAYLAND_DISPLAY: 'x', ...(process.env.TZ ? { TZ: process.env.TZ } : {}) } });
+    assert.strictEqual(r.status, 0, r.stderr);
+    return fs.existsSync(reg) ? fs.readFileSync(reg, 'utf8') : '';
+  };
+  const ligado = rodar('hoje');   // o verificador só compara com o arquivo de dias; o dia real do teste entra na lista
+  assert.match(ligado, /run --user --quiet --collect --unit=fap-notificador-org.kde.discover.notifier \/usr\/libexec\/DiscoverNotifier/);
+  assert.match(ligado, /unit=fap-notificador-gnome-software-service gnome-software --gapplication-service/);
+  assert.match(ligado, /--on-active=20s timeout 180 pkcon -n refresh/);
+  const desligado = rodar('amanha');
+  assert.match(desligado, /ctl --user stop fap-notificador-org.kde.discover.notifier.service/);
+  assert.match(desligado, /kill -u \d+ -f \/usr\/libexec\/DiscoverNotifier/);
+  assert.ok(!/gnome/.test(desligado));   // GNOME: o serviço é o mesmo processo da janela; nunca encerrado
+  assert.ok(!/run /.test(desligado));
+});
+
 
 test('plano: dependência já aplicada não roda de novo (VA-API não reinstala o driver NVIDIA)', () => {
   const { planejar } = require('../lib/plano');
@@ -338,29 +403,6 @@ test('entrada Fedora-EAC: BLS legível manda; sem leitura usa o cmdline do boot 
   assert.strictEqual(entradaEac(marca('')), null);
 });
 
-test('avisos de atualização, dnfdragora: grava update_interval em minutos, guarda cópia e o desfazer restaura', () => {
-  const fs = require('fs'), path = require('path'), os = require('os');
-  const { spawnSync } = require('child_process');
-  const { planejar } = require('../lib/plano');
-  const ctx = { fedora: 45, usuario: 'u', atomic: false, params: { avisoDias: 5 }, secureBoot: false, chaveCadastrada: true, rpms: new Set() };
-  const pega = (acao, c) => planejar(m, ['avisos-atualizacao'], acao, c).fases[0].passos.map(p => p.argv[4]).find(x => x && x.includes('DADOS='));
-  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'fap-dr-'));
-  const prep = sc => sc.replace(/^U="\$1".*$/m, `U=u; H=${casa}; ID=1`).replace(/^UF\(\).*$/m, 'UF() { "$@"; }')
-    .replace(/^KDE=0.*$/m, 'KDE=0').replace(/^GNOME=0.*$/m, 'GNOME=0').replace(/^DR=0.*$/m, 'DR=1')
-    .replace(/UF systemctl[^\n]*/g, 'true');
-  const yf = path.join(casa, '.config', 'dnfdragora.yaml'); fs.mkdirSync(path.dirname(yf), { recursive: true });
-  fs.writeFileSync(yf, 'font: x\n  update_interval: 30\n');
-  let r = spawnSync('bash', ['-eu', '-c', prep(pega('aplicar', ctx))], { encoding: 'utf8' }); assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(fs.readFileSync(yf, 'utf8'), /update_interval: 7200/);
-  assert.ok(!fs.existsSync(path.join(casa, '.config/systemd/user/fap-avisar-atualizacoes.timer')));   // sem aviso duplicado
-  r = spawnSync('bash', ['-eu', '-c', prep(pega('desfazer', ctx))], { encoding: 'utf8' }); assert.strictEqual(r.status, 0, r.stderr);
-  assert.strictEqual(fs.readFileSync(yf, 'utf8'), 'font: x\n  update_interval: 30\n');
-  // sem arquivo do usuário: cria e, ao desfazer, apaga
-  fs.rmSync(yf); r = spawnSync('bash', ['-eu', '-c', prep(pega('aplicar', ctx))], { encoding: 'utf8' }); assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(fs.readFileSync(yf, 'utf8'), /update_interval: 7200/);
-  r = spawnSync('bash', ['-eu', '-c', prep(pega('desfazer', ctx))], { encoding: 'utf8' }); assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(!fs.existsSync(yf));
-});
 
 test('fontes Microsoft: acha pelos arquivos mesmo se o fc-list mostrar nomes de família diferentes; relógio dual-boot lê /etc/adjtime', async () => {
   const it = m.mapa.get('fontes-microsoft');
@@ -439,4 +481,23 @@ test('notebooks ASUS ROG: detecção por DMI e itens do asusctl (Terra, sem mexe
   assert.ok(ids.indexOf('terra-repo') < ids.indexOf('asusctl') && ids.indexOf('asusctl') < ids.indexOf('asusctl-rog-gui'));
   const des = planejar(m, ['asusctl', 'asusctl-rog-gui'], 'desfazer', ctx).fases.map(f => f.id);
   assert.ok(des.indexOf('asusctl-rog-gui') < des.indexOf('asusctl'));
+});
+
+test('desinstalar o FAP: restaura os avisos de atualização só no que o FAP criou; manter é a escolha padrão sem terminal', () => {
+  const fs = require('fs'), path = require('path'), os = require('os');
+  const av = require('../lib/avisos-usuario');
+  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'fap-des-'));
+  const w = (rel, txt) => { const f = path.join(casa, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return f; };
+  assert.strictEqual(av.ativo(casa), false);
+  w('.config/fap/dias-atualizacoes', '5,15\n'); w('.config/autostart/org.kde.discover.notifier.desktop', '# FAP-gerenciado\nHidden=true\n');
+  const meu = w('.config/autostart/pk-update-icon.desktop', '[Desktop Entry]\nName=meu\n');
+  w('.config/systemd/user/fap-notificadores-atualizacao.timer', ''); w('.config/systemd/user/fap-notificadores-atualizacao.service', ''); w('.local/bin/fap-notificadores-atualizacao', '');
+  assert.strictEqual(av.ativo(casa), true);
+  const chamadas = []; const r = av.restaurar(casa, { exec: (c, a) => chamadas.push([c, ...a].join(' ')) });
+  assert.strictEqual(r.removidos.length, 5); assert.ok(fs.existsSync(meu)); assert.strictEqual(av.ativo(casa), false);
+  assert.ok(chamadas.some(c => c === 'systemctl --user disable --now fap-notificadores-atualizacao.timer'));
+  const inst = fs.readFileSync(path.join(__dirname, '..', 'install.sh'), 'utf8');
+  assert.ok(inst.includes('--restaurar-avisos') && inst.includes('--manter-avisos') && inst.includes('AVISOS=manter; echo "Sem terminal'));
+  const srv = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.ok(srv.includes("corpo.restaurarAvisos === true"));
 });

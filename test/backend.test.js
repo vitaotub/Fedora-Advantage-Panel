@@ -143,7 +143,7 @@ test('EAC: todos os requisitos verdes quando o sistema atende', async () => {
   const r = await eac.verificar({ ler: lerFix(OK), existe: () => true, listar: () => ['0'],
     run: ctrl({ mokutil: { ok: true, saida: 'SecureBoot enabled\n', erro: '', codigo: 0 }, lsmod: { ok: true, saida: 'Module Size Used by\n', erro: '', codigo: 0 } }) });
   const est = Object.fromEntries(r.requisitos.map(x => [x.id, x.estado]));
-  assert.deepStrictEqual(est, { 'kernel-assinado': 'nao-verificavel', tpm: 'passou', 'secure-boot': 'passou', 'measured-boot': 'passou', iommu: 'passou', lockdown: 'passou', kexec: 'passou', 'bpf-lsm': 'passou' });
+  assert.deepStrictEqual(est, { 'kernel-assinado': 'nao-verificavel', 'modulos-assinados': 'nao-verificavel', tpm: 'passou', 'secure-boot': 'passou', 'mok-conhecidas': 'passou', 'measured-boot': 'passou', iommu: 'passou', lockdown: 'passou', kexec: 'passou', 'bpf-lsm': 'passou' });
   assert.strictEqual(r.aviso, 'nao-e-garantia');
 });
 test('EAC: falhas e itens corrigíveis x só BIOS', async () => {
@@ -157,14 +157,16 @@ test('EAC: falhas e itens corrigíveis x só BIOS', async () => {
   assert.strictEqual(g('lockdown').corrigivel, 'eac-entrada-boot');
   for (const id of ['eac-kexec', 'eac-entrada-boot']) assert.ok(m.mapa.has(id));
 });
-test('EAC: módulos externos = sem intree=Y, com assinante', async () => {
-  const run = async (bin, args) => {
+test('EAC: módulos externos = sem intree=Y, com assinante; módulos sem assinatura listados', async () => {
+  const run = async (bin) => {
     if (bin === 'lsmod') return { ok: true, saida: 'Module Size Used\next4 1 1\nnvidia 1 1\nv4l2loopback 1 0\n', erro: '', codigo: 0 };
-    if (args[2] === 'ext4') return { ok: true, saida: 'Y\n', erro: '', codigo: 0 };
-    if (args[1] === 'intree') return { ok: true, saida: '\n', erro: '', codigo: 0 };
-    return { ok: true, saida: args[2] === 'nvidia' ? 'Local akmods key\n' : '\n', erro: '', codigo: 0 };
+    if (bin === 'modinfo') return { ok: true, erro: '', codigo: 0, saida: 'filename: /x/ext4.ko.xz\nname: ext4\nintree: Y\nsigner: Fedora kernel signing key\n\nfilename: /x/nvidia.ko\nname: nvidia\nintree: N\nsigner: Local akmods key\n\nfilename: /x/v4l2loopback.ko\nname: v4l2loopback\nintree: N\n' };
+    return { ok: false, saida: '' };
   };
   assert.deepStrictEqual(await eac.modulosExternos(run), [{ nome: 'nvidia', assinante: 'Local akmods key' }, { nome: 'v4l2loopback', assinante: null }]);
+  const an = await eac.analisarModulos(run);
+  assert.deepStrictEqual(an.semAssinatura, ['v4l2loopback']); assert.strictEqual(an.total, 3);
+  assert.strictEqual(await eac.analisarModulos(async () => ({ ok: false, saida: '' })), null);
 });
 test('EAC: contexto do sistema', () => {
   const c = eac.contextoEac(lerFix({ '/sys/kernel/security/lsm': 'lockdown,capability\n', '/proc/cpuinfo': 'vendor_id : AuthenticAMD' }));
@@ -289,18 +291,18 @@ test('requisitos: TPM 1.2 avisa nos itens do EAC; NTSYNC em kernel velho; KVM se
   assert.deepStrictEqual(await avaliar(m, ['steam'], sem), []);
 });
 
-test('EAC: chave MOK local (akmods) derruba "kernel e módulos assinados"; Fedora/Microsoft não', async () => {
+test('EAC: chave MOK local (akmods) derruba "só chaves MOK conhecidas"; Fedora/Microsoft não', async () => {
   const bloco = (n, cn) => `[key ${n}]\nSHA1 Fingerprint: aa\nCertificate:\n    Data:\n        Issuer: CN=${cn}\n        Subject: CN=${cn}\n`;
   const sb = { ok: true, saida: 'SecureBoot enabled\n', erro: '', codigo: 0 };
   const rodar = lista => async (bin, args) => bin === 'mokutil' && args[0] === '--list-enrolled' ? { ok: true, saida: lista, erro: '', codigo: 0 } : (bin === 'mokutil' ? sb : { ok: true, saida: 'Module Size Used by\n', erro: '', codigo: 0 });
   const base = { ler: lerFix(OK), existe: () => true, listar: () => ['0'] };
   const ruim = await eac.verificar({ ...base, run: rodar(bloco(1, 'Fedora Secure Boot CA') + bloco(2, 'maquina akmods local key')) });
-  const k = ruim.requisitos.find(x => x.id === 'kernel-assinado');
+  const k = ruim.requisitos.find(x => x.id === 'mok-conhecidas');
   assert.strictEqual(k.estado, 'falhou'); assert.strictEqual(k.variante, 'mok-local'); assert.strictEqual(k.detalhe, 'mok-local'); assert.deepStrictEqual(k.chaves, [{ nome: 'maquina akmods local key', qtd: 1 }]);
   const dup = await eac.verificar({ ...base, run: rodar(bloco(1, 'VMware') + bloco(2, 'VMware') + bloco(3, 'Ventoy')) });
-  const kd = dup.requisitos.find(x => x.id === 'kernel-assinado'); assert.strictEqual(kd.total, 3); assert.deepStrictEqual(kd.chaves.map(c => c.nome + ':' + c.qtd), ['Ventoy:1', 'VMware:2']);
+  const kd = dup.requisitos.find(x => x.id === 'mok-conhecidas'); assert.strictEqual(kd.total, 3); assert.deepStrictEqual(kd.chaves.map(c => c.nome + ':' + c.qtd), ['Ventoy:1', 'VMware:2']);
   const bom = await eac.verificar({ ...base, run: rodar(bloco(1, 'Fedora Secure Boot CA') + bloco(2, 'Microsoft Corporation UEFI CA 2011')) });
-  assert.strictEqual(bom.requisitos.find(x => x.id === 'kernel-assinado').estado, 'nao-verificavel');
+  assert.strictEqual(bom.requisitos.find(x => x.id === 'mok-conhecidas').estado, 'passou');
 });
 test('requisitos: plano com EAC avisa chave local; driver NVIDIA avisa conflito com EAC', async () => {
   const m = require('../lib/manifesto').carregar();
