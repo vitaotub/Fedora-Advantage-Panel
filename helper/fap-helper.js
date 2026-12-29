@@ -77,6 +77,14 @@ async function principal(corpo) {
       emitir({ ev: 'fim' });
       return process.exit(0);
     }
+    if (req.acao === 'mok-remover' || req.acao === 'mok-restaurar' || req.acao === 'mok-cancelar') {   // só impressões digitais SHA1 + senha provisória; nada de comandos
+      const ops = require(path.join(RAIZ, 'lib', 'mok-ops'));
+      const r = req.acao === 'mok-remover' ? { chaves: ops.removerChaves({ fps: req.fps, senha: req.senha }) }
+        : req.acao === 'mok-restaurar' ? ops.restaurarChaves({ fps: req.fps, senha: req.senha }) : ops.cancelarPedidos({});
+      emitir({ ev: 'mok-pedido', acao: req.acao, ...r });
+      emitir({ ev: 'fim' });
+      return process.exit(0);
+    }
     // Arquivo-sinal de parada: só caminho exato dentro de /run/user/<uid>/ do usuário que chamou; é lido apenas para saber se existe.
     if (typeof req.arqParar === 'string' && req.arqParar === `/run/user/${uid}/` + path.basename(req.arqParar) && /^fap-parar-[0-9a-f]{16}$/.test(path.basename(req.arqParar))) arqParar = req.arqParar;
     const passwd = fs.readFileSync('/etc/passwd', 'utf8').split('\n').map(l => l.split(':')).find(c => +c[2] === uid);
