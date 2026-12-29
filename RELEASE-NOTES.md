@@ -26,6 +26,7 @@ Atualização do FAP 2.1.1 (já publicada). Quem já tem o FAP instalado recebe 
 ## Correções
 
 - A CA do Fedora (`fedoraca`) nunca é tratada como chave local.
+- Na tela do EAC, o texto de botões longos (como "Verificar a entrada de boot (pede senha)") não ultrapassa mais o botão: ele quebra a linha.
 
 ## O que ainda precisa de teste em máquina real 🔶
 
