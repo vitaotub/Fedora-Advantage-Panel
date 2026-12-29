@@ -2,7 +2,7 @@ import { h, icone, limpar, t } from '../dom.js';
 import { get, post, textoErro } from '../api.js';
 import { S, previa, instalado, novoPlano } from '../estado.js';
 import { ir } from '../router.js';
-import { badge, botao, aviso, modal, fecharModal, toast } from '../ui.js';
+import { badge, botao, aviso, modal, fecharModal, toast, seletorDias, normalizarDias } from '../ui.js';
 import { nomeItem, descItem, origemBadge, riscoBadge, reinicioBadge, confirmarEExecutar, corpoPrevia } from '../comum.js';
 
 const FASES = ['fundacao', 'drivers', 'apps', 'ajustes'];
@@ -22,10 +22,10 @@ export async function renderPlano(raiz) {
   if (!pl.excluidos) pl.excluidos = new Set([...(pl.desmarcados || []), ...(completo ? [] : pl.ids.filter(id => instalado(id) === true))]);   // opcionais do plano vêm desmarcados
   let kernels = null;   // kernels removíveis (o em uso fica de fora); só carrega se o plano tiver "remover kernel"
   if (pl.ids.includes('remover-kernel')) { try { kernels = (await get('/api/kernels')).kernels; } catch { kernels = []; } }
-  const falta = id => (S.mapa.get(id)?.parametros || []).includes('kernel') && !pl.params.kernel;
+  const falta = id => ((S.mapa.get(id)?.parametros || []).includes('kernel') && !pl.params.kernel) || (id === 'avisos-atualizacao' && !pl.params.avisoDias);
   pl.params = pl.params || {};
   if (pl.ids.includes('dnf-velocidade') && pl.params.conexoes === undefined) pl.params.conexoes = 5;
-  if (pl.ids.includes('avisos-atualizacao') && pl.params.avisoDias === undefined) pl.params.avisoDias = 15;
+  if (pl.ids.includes('avisos-atualizacao')) pl.params.avisoDias = pl.params.avisoDias === '' ? '' : (normalizarDias(pl.params.avisoDias) || '15');
   for (const id of pl.ids) { const o = S.mapa.get(id)?.opcoes; if (o && pl.params[o.param] === undefined) pl.params[o.param] = o.padrao; }
   let politica = 'parar', ultima = null;
 
@@ -58,7 +58,7 @@ export async function renderPlano(raiz) {
       adicionada && h('div', { class: 'porque' }, t('plano.adicionado_por', { nome: nomeItem(adicionada.porque) })),
       bloq && h('div', { class: 'porque', style: 'color:var(--er)' }, t('bloqueios.' + bloq.motivo)),
       completo && ja && h('div', { class: 'porque' }, t('plano.ja_incluido')),
-      falta(id) && !pl.excluidos.has(id) && h('div', { class: 'porque', style: 'color:var(--er)' }, t('plano.escolha_kernel')),
+      falta(id) && !pl.excluidos.has(id) && h('div', { class: 'porque', style: 'color:var(--er)' }, t(id === 'avisos-atualizacao' ? 'avancado.aviso_dias_minimo' : 'plano.escolha_kernel')),
       h('div', { class: 'selos' }, origemBadge(it), riscoBadge(it), reinicioBadge(it), ...(it.avisos || []).slice(0, 2).map(a => badge(t('avisos_curto.' + a), 'wn')))));
   }
 
@@ -114,10 +114,8 @@ export async function renderPlano(raiz) {
         h('input', { class: 'input', type: 'number', min: 1, max: 20, value: pl.params.conexoes, style: 'width:80px;height:30px', onchange: e => { pl.params.conexoes = Number(e.target.value); atualizar(); } })));
     }
     if (pl.ids.includes('avisos-atualizacao') && !pl.excluidos.has('avisos-atualizacao')) {
-      const selD = h('select', { class: 'select', 'aria-label': t('avancado.param_aviso_dias'), style: 'height:30px;max-width:190px', onchange: e => { pl.params.avisoDias = Number(e.target.value); atualizar(); } },
-        [5, 15, 30].map(d => h('option', { value: d }, t('avancado.dias', { n: d }))));
-      selD.value = String(pl.params.avisoDias);
-      card.append(h('label', { class: 'linha' }, h('span', null, nomeItem('avisos-atualizacao')), selD));
+      const selD = seletorDias(pl.params.avisoDias, v => { pl.params.avisoDias = v; atualizar(); });
+      card.append(h('div', { class: 'linha', style: 'flex-direction:column;align-items:flex-start;gap:8px' }, h('span', null, nomeItem('avisos-atualizacao')), selD));
     }
     for (const id of pl.ids.filter(x => !pl.excluidos.has(x) && S.mapa.get(x)?.opcoes)) {   // menu de compilação de cada emulador do plano
       const o = S.mapa.get(id).opcoes;

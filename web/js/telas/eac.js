@@ -3,8 +3,10 @@ import { get, post, textoErro } from '../api.js';
 import { S, instalado, atualizarEstado } from '../estado.js';
 import { ir } from '../router.js';
 import { badge, botao, aviso, modal, fecharModal, toast } from '../ui.js';
+import { cardMok } from './eac-mok.js';
 import { nomeItem, descItem, riscoBadge, reinicioBadge, confirmarEExecutar } from '../comum.js';
 
+const DETALHES = new Set(['sem-assinatura', 'nao-pe', 'ilegivel', 'sem-imagem', 'sem-openssl', 'sem-permissao']);
 const TOM = { passou: 'ok', falhou: 'er', 'nao-verificavel': 'wn' };
 const ICO = { passou: 'check', falhou: 'x', 'nao-verificavel': 'info' };
 
@@ -41,7 +43,9 @@ export async function renderEac(raiz) {
   const corpo = h('div'); raiz.append(corpo);
   corpo.append(h('p', { class: 'mu' }, t('geral.carregando')));
   let r; try { r = await get('/api/eac'); } catch (e) { limpar(corpo); corpo.append(aviso(textoErro(e), 'er')); return; }
+  const mokEst = await get('/api/mok').catch(() => null);   // chaves MOK: se falhar, o resto da tela continua igual
   limpar(corpo);
+  const recarregar = () => { limpar(raiz); renderEac(raiz); };
 
   const b = r.boot;
   const cardBoot = b && h('div', { class: 'card pad', style: 'display:flex;flex-direction:column;gap:10px' },
@@ -55,7 +59,7 @@ export async function renderEac(raiz) {
       h('div', { class: 'nome' }, t(`eac.req.${q.id}.nome`), badge(t('eac.estado.' + q.estado), TOM[q.estado]), q.corrigivel && q.estado !== 'passou' && badge(t('eac.fap_corrige'), 'ac'), q.soBios && q.estado !== 'passou' && badge(t('eac.so_bios'), 'wn')),
       h('div', { class: 'desc' }, t(`eac.req.${q.id}.desc`)),
       q.estado !== 'passou' && h('div', { class: 'desc', style: 'color:var(--tx)' }, t(`eac.como.${q.id}${q.variante ? '-' + q.variante : ''}`)),
-      q.variante === 'mok-local' ? h('div', { class: 'desc' }, botaoChaves(q)) : (q.detalhe && h('div', { class: 'desc mono' }, q.detalhe))))));
+      q.variante === 'mok-local' ? h('div', { class: 'desc' }, botaoChaves(q)) : (q.detalhe && h('div', { class: 'desc mono' }, DETALHES.has(q.detalhe) ? t('eac.det.' + q.detalhe) : (q.id === 'modulos-assinados' ? t(String(q.detalhe).includes('/') ? 'eac.det_modulos' : 'eac.det_modulos_ok', { n: q.detalhe }) : q.detalhe)))))));
 
   const mods = r.modulos;
   const cardMods = h('div', { class: 'card pad', style: 'display:flex;flex-direction:column;gap:10px' }, h('h3', null, t('eac.modulos')),
@@ -108,10 +112,10 @@ export async function renderEac(raiz) {
   const veredito = duros.length
     ? aviso(t('eac.veredito_hw', { lista: duros.map(q => t(`eac.req.${q.id}.nome`) + (q.id === 'tpm' && q.detalhe && q.detalhe !== 'sem-tpm' ? ` (${q.detalhe})` : '')).join(', ') }), 'er', 'x')
     : mokLocal ? null : (r.resumo.passou === r.resumo.total ? aviso(t('eac.veredito_ok'), 'info', 'check') : aviso(t('eac.veredito_corrigivel'), 'info', 'info'));
-  corpo.append(h('div', { style: 'margin-bottom:16px;display:flex;flex-direction:column;gap:10px' }, veredito, mokLocal && aviso(h('div', { style: 'display:flex;flex-direction:column;gap:8px;align-items:flex-start' }, h('span', null, t('eac.mok_local', { qtd: mokLocal.total })), botaoChaves(mokLocal)), 'er', 'x'), aviso(h('div', { style: 'display:flex;flex-direction:column;gap:2px' }, h('b', null, t('eac.nao_garantia')), h('span', null, t('eac.nao_garantia_2')), h('span', null, t('eac.nao_garantia_3'))), 'info', 'info')),
+  corpo.append(h('div', { style: 'margin-bottom:16px;display:flex;flex-direction:column;gap:10px' }, veredito, mokLocal && aviso(h('div', { style: 'display:flex;flex-direction:column;gap:8px;align-items:flex-start' }, h('span', null, t('eac.mok_local', { qtd: mokLocal.total })), h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, botaoChaves(mokLocal), botao(t('eac.mok_gerenciar'), { classe: 'sm', icone: 'shield', onclick: () => { const c = document.getElementById('mok-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }))), 'er', 'x'), aviso(h('div', { style: 'display:flex;flex-direction:column;gap:2px' }, h('b', null, t('eac.nao_garantia')), h('span', null, t('eac.nao_garantia_2')), h('span', null, t('eac.nao_garantia_3'))), 'info', 'info')),
     h('div', { class: 'eac-layout' },
       h('div', null, h('h2', { style: 'margin-bottom:10px;font-size:15px' }, t('eac.requisitos', { passou: r.resumo.passou, total: r.resumo.total }), b && b.viaEntrada && h('span', { style: 'margin-left:8px' }, badge(t('eac.boot_via'), 'ok', 'check'))), lista,
         h('div', { class: 'card pad', style: 'margin-top:16px' }, h('h3', { style: 'margin-bottom:6px' }, t('eac.servico')), h('p', { class: 'mu' }, t('eac.servico_desc'))),
         h('div', { style: 'margin-top:16px' }, cardPronto)),
-      h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, cardBoot, cardFix, cardMods)));
+      h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, cardBoot, cardMok(mokEst, recarregar), cardFix, cardMods)));
 }

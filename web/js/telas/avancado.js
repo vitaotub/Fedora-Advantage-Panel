@@ -2,7 +2,7 @@ import { h, icone, limpar, t } from '../dom.js';
 import { get, post, textoErro, sessao } from '../api.js';
 import { S, previa, instalado, atualizarEstado, SEL, carregarSelecao, salvarSelecao, alternarSelecao, limparSelecao } from '../estado.js';
 import { ir } from '../router.js';
-import { badge, botao, modal, fecharModal, toast, aviso } from '../ui.js';
+import { badge, botao, modal, fecharModal, toast, aviso, seletorDias } from '../ui.js';
 import { nomeItem, descItem, origemBadge, riscoBadge, reinicioBadge, confirmarEExecutar, corpoPrevia } from '../comum.js';
 import { hwPresente } from './montar.js';
 import { linkBackup } from './serie1.js';
@@ -265,9 +265,10 @@ export async function renderAvancado(raiz, [grupo]) {
       if (v === null) return null; params.conexoes = Number(v);
     }
     if (a === 'aplicar' && (it.parametros || []).includes('avisoDias')) {
-      const sel = h('select', { class: 'select' }, [5, 15, 30].map(d => h('option', { value: d }, t('avancado.dias', { n: d }))));
-      sel.value = '15';
-      const v = await perguntar(t('avancado.param_aviso_dias'), sel); if (v === null) return null; params.avisoDias = Number(v);
+      const sel = seletorDias('15');
+      const v = await perguntar(t('avancado.param_aviso_dias'), sel); if (v === null) return null;
+      if (!v) { toast(t('avancado.aviso_dias_minimo'), 'er'); return null; }
+      params.avisoDias = v;
     }
     if (it.opcoes && a === 'aplicar') {   // emuladores com várias compilações: o usuário escolhe uma no menu
       const sel = h('select', { class: 'select' }, it.opcoes.valores.map(v => h('option', { value: v }, t('compilacao.' + it.opcoes.param + '.' + v))));
@@ -381,13 +382,16 @@ export async function renderAvancado(raiz, [grupo]) {
   }
   function abrirDesinstalar() {
     const dados = h('input', { type: 'checkbox', id: 'des-dados' });
+    const avisosAtivos = instalado('avisos-atualizacao') === true;   // os avisos por dia do mês mexem em arquivos do usuário: o usuário escolhe se restaura
+    const restAv = h('select', { class: 'select', 'aria-label': t('sobre.des_avisos_titulo') },
+      h('option', { value: 'restaurar' }, t('sobre.des_avisos_restaurar')), h('option', { value: 'manter' }, t('sobre.des_avisos_manter')));
     const ok = h('input', { type: 'checkbox', id: 'des-ok' });
     const go = botao(t('sobre.des_confirmar'), { classe: 'perigo', icone: 'trash', desativado: true, onclick: async () => {
       go.disabled = true; go.textContent = t('sobre.des_removendo');
       try {
-        const r = await post('/api/desinstalar-fap', { dados: dados.checked });
+        const r = await post('/api/desinstalar-fap', { dados: dados.checked, restaurarAvisos: avisosAtivos ? restAv.value === 'restaurar' : false });
         fecharModal(); limpar(raiz);
-        raiz.append(h('div', { class: 'card pad', style: 'max-width:640px;margin:48px auto;text-align:center' }, h('h2', null, t(r.simulado ? 'sobre.des_simulado' : 'sobre.des_pronto')), h('p', { class: 'mu' }, t(r.dados ? 'sobre.des_pronto_dados' : 'sobre.des_pronto_guardou')), h('p', { class: 'mu' }, t('sobre.des_pode_fechar'))));
+        raiz.append(h('div', { class: 'card pad', style: 'max-width:640px;margin:48px auto;text-align:center' }, h('h2', null, t(r.simulado ? 'sobre.des_simulado' : 'sobre.des_pronto')), h('p', { class: 'mu' }, t(r.dados ? 'sobre.des_pronto_dados' : 'sobre.des_pronto_guardou')), avisosAtivos && !r.simulado && h('p', { class: 'mu' }, t(r.avisos ? 'sobre.des_pronto_avisos' : 'sobre.des_pronto_avisos_mantidos')), h('p', { class: 'mu' }, t('sobre.des_pode_fechar'))));
       } catch (e) { fecharModal(); toast(textoErro(e), 'er'); }
     } });
     ok.addEventListener('change', () => { go.disabled = !ok.checked; });
@@ -395,6 +399,7 @@ export async function renderAvancado(raiz, [grupo]) {
       aviso(t('sobre.des_antes'), 'er', 'x'),
       h('h4', { style: 'margin:14px 0 6px' }, t('sobre.des_remove_titulo')), h('ul', null, ['des_r1', 'des_r2', 'des_r3'].map(k => h('li', null, t('sobre.' + k)))),
       h('h4', { style: 'margin:14px 0 6px' }, t('sobre.des_fica_titulo')), h('ul', null, ['des_f1', 'des_f2', 'des_f3'].map(k => h('li', null, t('sobre.' + k)))),
+      avisosAtivos && h('div', { style: 'margin-top:14px' }, aviso(t('sobre.des_avisos_aviso'), 'er', 'x'), h('h4', { style: 'margin:10px 0 6px' }, t('sobre.des_avisos_titulo')), restAv),
       h('label', { class: 'switch', style: 'margin-top:14px;display:flex' }, dados, h('span', null, t('sobre.des_dados'))),
       h('label', { class: 'switch', style: 'margin-top:10px;display:flex' }, ok, h('span', null, t('sobre.des_entendo')))),
       [botao(t('geral.cancelar'), { onclick: fecharModal }), go]);
