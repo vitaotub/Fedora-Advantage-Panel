@@ -63,7 +63,8 @@ Os planos são um ponto de partida: dá para marcar os opcionais, criar o seu em
 
 - **Modo avançado:** todos os itens em sessões, com busca, **Prévia**, **Aplicar** e **Desfazer**, e seleção de vários itens de uma vez.
 - **Placa de vídeo e Secure Boot:** guia para AMD, Intel e NVIDIA, com criação e cadastro da chave de assinatura dos drivers.
-- **EAC Linux v2:** uma tela só com requisitos, ajustes (entrada de boot separada "Fedora-EAC") e desfazer. O FAP prepara o sistema, mas **não garante** que um jogo funcione. Detalhes em [docs/EAC-E-CHAVES-SECURE-BOOT.md](docs/EAC-E-CHAVES-SECURE-BOOT.md).
+- **Avisos de atualização:** escolha os dias do mês (5, 10, 15, 20, 25) em que o ícone de atualizações do seu desktop aparece; nos outros dias ele fica desligado, e a loja e o terminal continuam livres.
+- **EAC Linux v2:** uma tela só com requisitos, ajustes (entrada de boot separada "Fedora-EAC") e desfazer. Faz a mesma verificação do `ujust check-anticheat` do Bazzite e, **novidade da 2.1.2**, mostra as chaves MOK do computador, explica cada uma e permite remover (com cópia) e restaurar as que o EAC não reconhece. O FAP prepara o sistema, mas **não garante** que um jogo funcione. Detalhes em [docs/EAC-E-CHAVES-SECURE-BOOT.md](docs/EAC-E-CHAVES-SECURE-BOOT.md).
 - **Atualizações:** o FAP avisa na tela inicial quando existe uma versão nova e só atualiza depois do seu clique (dá para desligar o aviso).
 - **Tema** claro ou escuro, em **português (Brasil)** e **inglês**.
 
@@ -71,7 +72,7 @@ Os planos são um ponto de partida: dá para marcar os opcionais, criar o seu em
 
 ```bash
 /usr/lib/fap/install.sh --update       # atualizar o FAP
-/usr/lib/fap/install.sh --uninstall    # desinstalar o FAP (o que ele instalou fica)
+/usr/lib/fap/install.sh --uninstall    # desinstalar o FAP (o que ele instalou fica; se houver avisos de atualização por dia, ele pergunta se restaura o padrão)
 fap perfis                             # lista os planos prontos
 fap previa jogos                       # mostra o que seria feito
 fap aplicar meu-plano.json             # aplica um plano exportado

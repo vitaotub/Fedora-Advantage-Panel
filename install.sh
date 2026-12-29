@@ -2,13 +2,13 @@
 # ============================================================
 # FAP 2.0 — instalador
 #   bash <(curl -s https://raw.githubusercontent.com/vitaotub/Fedora-Advantage-Panel/main/install.sh)
-#   install.sh --update | --uninstall [--purge] | --local | --destdir DIR
+#   install.sh --update | --uninstall [--purge] [--restaurar-avisos|--manter-avisos] | --local | --destdir DIR
 # ============================================================
 set -euo pipefail
 
-VERSAO="2.1.1"
+VERSAO="2.1.2"
 REPO_TARBALL="https://github.com/vitaotub/Fedora-Advantage-Panel/archive/refs/heads/main.tar.gz"
-# FAP_TAG=v2.1.1 baixa essa versão em vez do ramo principal.
+# FAP_TAG=v2.1.2 baixa essa versão em vez do ramo principal.
 if [ -n "${FAP_TAG:-}" ]; then
   [[ "$FAP_TAG" =~ ^v2\.[0-9]+\.[0-9]+$ ]] || { echo "FAP_TAG inválida: $FAP_TAG" >&2; exit 2; }
   REPO_TARBALL="https://github.com/vitaotub/Fedora-Advantage-Panel/archive/refs/tags/$FAP_TAG.tar.gz"
@@ -19,6 +19,8 @@ while [ $# -gt 0 ]; do
     --update) MODO="atualizar" ;;
     --uninstall) MODO="desinstalar" ;;
     --purge) PURGE=1 ;;
+    --restaurar-avisos) AVISOS=restaurar ;;
+    --manter-avisos) AVISOS=manter ;;
     --local) LOCAL=1 ;;
     --destdir) DESTDIR="${2:?informe o diretório}"; shift ;;
     -h|--help) sed -n 2,6p "$0"; exit 0 ;;
@@ -43,6 +45,27 @@ raiz() { $SUDO "$@"; }
 # ---------- desinstalar ----------
 if [ "$MODO" = "desinstalar" ]; then
   msg "Removendo o FAP 2.0"
+  # Avisos de atualização por dias do mês (item do FAP): o usuário escolhe restaurar o padrão do Fedora ou manter
+  DIAS_AV="$HOME/.config/fap/dias-atualizacoes"
+  if [ -z "$DESTDIR" ] && [ -f "$DIAS_AV" ]; then
+    echo "O FAP configurou os avisos de atualização do seu desktop só para os dias $(tr -d '[:space:]' < "$DIAS_AV") do mês (timer e arquivos em ~/.config/autostart)."
+    if [ -z "${AVISOS:-}" ]; then
+      if [ -t 0 ]; then
+        read -r -p "Restaurar o padrão do Fedora (r) ou manter as configurações do FAP (m)? [r/M] " R || R=m
+        case "$R" in r|R) AVISOS=restaurar ;; *) AVISOS=manter ;; esac
+      else AVISOS=manter; echo "Sem terminal interativo: mantendo. Use --restaurar-avisos para restaurar."; fi
+    fi
+    if [ "$AVISOS" = restaurar ]; then
+      systemctl --user disable --now fap-notificadores-atualizacao.timer >/dev/null 2>&1 || true
+      for d in org.kde.discover.notifier gnome-software-service org.mageia.dnfdragora-updater pk-update-icon; do
+        systemctl --user stop "fap-notificador-$d.service" >/dev/null 2>&1 || true
+        f="$HOME/.config/autostart/$d.desktop"; if [ -f "$f" ] && grep -q '^# FAP-gerenciado' "$f"; then rm -f "$f"; fi   # arquivo seu (sem a marca) fica
+      done
+      rm -f "$HOME/.config/systemd/user/fap-notificadores-atualizacao.timer" "$HOME/.config/systemd/user/fap-notificadores-atualizacao.service" "$HOME/.local/bin/fap-notificadores-atualizacao" "$DIAS_AV" "$HOME/.local/share/fap/ultimo-gatilho"
+      systemctl --user daemon-reload >/dev/null 2>&1 || true
+      msg "Avisos de atualização restaurados ao padrão do Fedora (o notificador do desktop volta no próximo login)."
+    else msg "Avisos de atualização mantidos como o FAP configurou."; fi
+  fi
   raiz rm -rf "$LIB" "$BIN" "$HELPER" "$POLICY" "$DESKTOP" "$ICONES/scalable/apps/fap.svg"
   for s in $TAMANHOS; do raiz rm -f "$ICONES/${s}x${s}/apps/fap.png"; done
   if [ "$PURGE" = 1 ]; then rm -rf "${XDG_STATE_HOME:-$HOME/.local/state}/fap"; msg "Preferências e planos salvos removidos."; fi

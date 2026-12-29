@@ -63,7 +63,8 @@ Plans are a starting point: tick the optional items, create your own in **Build 
 
 - **Advanced mode:** every item in sessions, with search, **Preview**, **Apply** and **Undo**, and multi-select.
 - **Graphics card and Secure Boot:** guide for AMD, Intel and NVIDIA, with creation and enrolment of the driver signing key.
-- **EAC Linux v2:** one screen with requirements, tweaks (a separate "Fedora-EAC" boot entry) and undo. FAP prepares the system but **does not guarantee** a game will work. Details in [docs/EAC-E-CHAVES-SECURE-BOOT.md](docs/EAC-E-CHAVES-SECURE-BOOT.md) (Portuguese).
+- **Update notices:** pick the days of the month (5, 10, 15, 20, 25) when your desktop's update icon shows up; on other days it stays off, and the store and terminal stay free.
+- **EAC Linux v2:** one screen with requirements, tweaks (a separate "Fedora-EAC" boot entry) and undo. It runs the same checks as Bazzite's `ujust check-anticheat` and, **new in 2.1.2**, lists the computer's MOK keys, explains each one, and can remove (with a backup) and restore the ones EAC does not recognise. FAP prepares the system but **does not guarantee** a game will work. Details in [docs/EAC-E-CHAVES-SECURE-BOOT.md](docs/EAC-E-CHAVES-SECURE-BOOT.md) (Portuguese).
 - **Updates:** FAP tells you on the home screen when a new version exists and only updates after you click (the notice can be turned off).
 - **Light or dark theme**, in **English** and **Portuguese (Brazil)**.
 
@@ -71,7 +72,7 @@ Plans are a starting point: tick the optional items, create your own in **Build 
 
 ```bash
 /usr/lib/fap/install.sh --update       # update FAP
-/usr/lib/fap/install.sh --uninstall    # uninstall FAP (what it installed stays)
+/usr/lib/fap/install.sh --uninstall    # uninstall FAP (what it installed stays; if per-day update notices are set up, it asks whether to restore the default)
 fap perfis                             # list the ready-made plans
 fap previa jogos                       # show what would be done
 fap aplicar meu-plano.json             # apply an exported plan

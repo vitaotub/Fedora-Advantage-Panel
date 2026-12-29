@@ -79,6 +79,17 @@ async function contexto(corpo) {
   const amb = DEMO ? DEMO.estado.ambiente : await ambiente();
   return { fedora: versaoFedora(), usuario: amb.usuario, atomic: amb.atomic, params: paramsDe(corpo), eac: DEMO ? DEMO.eac.contexto : eac.contextoEac(undefined, { estado: ESTADO }), ram: DEMO ? 16 * 2 ** 30 - 400 * 2 ** 20 : sistema.ramBytes(), rpms: DEMO ? [] : sistema.rpmsInstalados(), flathub: DEMO ? null : sistema.flathubEscopo(os.homedir()),  ...(DEMO ? { secureBoot: true, chaveCadastrada: DEMO.secureboot.chaveCadastrada } : await estadoSb()) };
 }
+// Dados de demonstração das chaves MOK (FAP_DEMO_MOK=1 mostra chaves locais; FAP_DEMO_MOK_BACKUP=1 mostra cópias de chaves removidas).
+function demoMok() {
+  const mk = require('./lib/mok');
+  const c = (i, nome, org, extra = {}) => ({ indice: i, sha1: (nome + i).split('').map(ch => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('').padEnd(40, '0').slice(0, 40), assunto: `CN=${nome}, O=${org}`, emissor: `CN=${nome}, O=${org}`, validade: 'Dec 31 23:59:59 2046 GMT', nome, ...extra });
+  const lista = process.env.FAP_DEMO_MOK === '1'
+    ? [c(1, 'fedoraca', 'Red Hat, Inc.'), c(2, 'fedora-demo_4102938_9f3a1c', 'fedora-demo'), c(3, 'Ventoy Secure Boot Root CA', 'ventoy.net'), c(4, 'VMware, Inc.', 'VMware')]
+    : [c(1, 'fedoraca', 'Red Hat, Inc.')];
+  const chaves = lista.map(k => mk.avaliarChave(k, { modulos: process.env.FAP_DEMO_MOK === '1' ? [{ nome: 'nvidia', assinante: 'fedora-demo_4102938_9f3a1c' }, { nome: 'nvidia_drm', assinante: 'fedora-demo_4102938_9f3a1c' }] : [], nvidiaAkmod: process.env.FAP_DEMO_MOK === '1' }));
+  const backups = process.env.FAP_DEMO_MOK_BACKUP === '1' ? [{ sha1: 'ab'.repeat(20), nome: 'Ventoy Secure Boot Root CA', classe: 'ventoy', quando: Date.UTC(2026, 11, 20), status: 'removida' }] : [];
+  return { lido: true, vazio: false, chaves, semImpressao: false, backups, nvidiaAkmod: process.env.FAP_DEMO_MOK === '1', secureBoot: true };
+}
 async function estadoSb() { const e = await require('./lib/secureboot').estado().catch(() => null); return { secureBoot: e ? e.secureBoot : null, chaveCadastrada: e ? e.chaveCadastrada : null }; }
 
 function publicarEvento(ex, ev) {
@@ -183,9 +194,9 @@ const server = http.createServer(async (req, res) => {
     if (DEMO && req.method === 'GET' && url === '/api/eac') {
       const bootDemo = eac.bootAtual(process.env.FAP_DEMO_BOOT === '1' ? { ler: f => ({ '/proc/cmdline': 'root=/x quiet lockdown=integrity intel_iommu=on iommu.passthrough=0 sysctl.kernel.kexec_load_disabled=1', '/sys/kernel/security/lockdown': 'none [integrity] confidentiality', '/proc/sys/kernel/kexec_load_disabled': '1', '/sys/kernel/security/lsm': 'lockdown,capability,yama,bpf', '/proc/cpuinfo': 'GenuineIntel' }[f] ?? null), listar: () => ['dmar0'] } : undefined);
       if (process.env.FAP_DEMO_MOK !== '1') return json(res, 200, { ...DEMO.eac, boot: bootDemo });
-      const nomes = ['akmods local signing CA', 'VMware, Inc.', 'VMware, Inc.', 'Ventoy', 'V4L2Loopback', 'fedora_4f1a', 'fgc-local', 'VMware, Inc.', 'akmods local signing CA'];
+      const nomes = ['fedora-demo_4102938_9f3a1c', 'Ventoy Secure Boot Root CA', 'VMware, Inc.'];
       const ag = eac.agruparChaves(nomes);
-      return json(res, 200, { ...DEMO.eac, boot: bootDemo, requisitos: DEMO.eac.requisitos.map(q => q.id === 'kernel-assinado' ? { ...q, estado: 'falhou', detalhe: 'mok-local', variante: 'mok-local', chaves: ag, total: nomes.length } : q) });
+      return json(res, 200, { ...DEMO.eac, boot: bootDemo, resumo: { ...DEMO.eac.resumo, passou: DEMO.eac.resumo.passou - 1 }, requisitos: DEMO.eac.requisitos.map(q => q.id === 'mok-conhecidas' ? { ...q, estado: 'falhou', detalhe: 'mok-local', variante: 'mok-local', chaves: ag, total: nomes.length } : q) });
     }
     if (DEMO && req.method === 'GET' && url === '/api/kernels') return json(res, 200, { kernels: DEMO.kernels });
     if (DEMO && req.method === 'GET' && (m = url.match(/^\/api\/consultas\/([a-z0-9-]+)$/)) && DEMO.consultas[m[1]]) return json(res, 200, DEMO.consultas[m[1]]);
@@ -304,18 +315,41 @@ const server = http.createServer(async (req, res) => {
       sb.definirVerificacao({ cadastrada: c });
       return json(res, 200, { ok: true, cadastrada: c, detalhe: r.dados ? r.dados.detalhe : null });
     }
+    // ---- chaves MOK: ver (qualquer usuário), pedir remoção/restauração/cancelamento (helper de root, uma senha) ----
+    if (req.method === 'GET' && url === '/api/mok') {
+      if (DEMO) return json(res, 200, demoMok());
+      const sbm = require('./lib/secureboot'), run = require('./lib/exec-seguro').rodarLeitura;
+      const an = await eac.analisarModulos(run).catch(() => null);
+      const rpm = await run('rpm', ['-q', 'akmod-nvidia', 'akmod-nvidia-open', 'akmod-nvidia-580xx']);
+      const e = await require('./lib/mok').estado({ run, modulos: an ? an.externos : [], nvidiaAkmod: /^akmod-nvidia(-open|-580xx)?-\d/m.test(rpm.saida || '') });
+      return json(res, 200, { ...e, secureBoot: await sbm.secureBootLigado(run).catch(() => null) });
+    }
+    if (post && (m = url.match(/^\/api\/mok\/(remover|restaurar|cancelar)$/))) {
+      const sb = require('./lib/secureboot'), mk = require('./lib/mok');
+      const corpo = await lerCorpo(req), acao = m[1];
+      if (acao !== 'cancelar') {
+        if (!Array.isArray(corpo.fps) || !corpo.fps.length || corpo.fps.length > 50 || !corpo.fps.every(f => typeof f === 'string' && mk.SHA1.test(mk.normFp(f)))) return erro(res, 400, 'MOK_CHAVES', 'Escolha pelo menos uma chave.');
+        if (!sb.validarSenha(corpo.senha)) return erro(res, 400, 'SENHA_MOK', 'A senha provisória precisa ter de 8 a 16 letras e números.');
+      }
+      if (emAndamento && !emAndamento.fim) return erro(res, 409, 'OCUPADO', 'Já existe uma execução em andamento');
+      if (DRYRUN) return json(res, 200, { ok: true, simulado: true });
+      const r = await require('./lib/desinstalar').chamarHelper({ acao: 'mok-' + acao, fps: acao === 'cancelar' ? undefined : corpo.fps.map(mk.normFp), senha: acao === 'cancelar' ? undefined : corpo.senha });
+      sb.definirVerificacao(null);
+      if (!r.ok) return erro(res, r.autorizacao ? 403 : 500, r.autorizacao ? 'autorizacao' : 'HELPER', r.autorizacao ? 'Autorização cancelada ou negada.' : 'Não foi possível concluir o pedido (' + r.mensagem + ').');
+      return json(res, 200, { ok: true });
+    }
     // ---- atualização pelo GitHub (só consulta; instalar exige o clique e a senha do sistema) ----
     if (req.method === 'GET' && (url === '/api/atualizacao' || url === '/api/atualizacao?forcar=1')) {
       const forcar = url.endsWith('forcar=1');
       if (!forcar && lerPrefs().atualizacoes === false) return json(res, 200, { atual: VERSAO, desligado: true });
-      if (DEMO) return json(res, 200, process.env.FAP_DEMO_UPDATE === '1' ? { atual: VERSAO, disponivel: true, ultima: { tag: 'v2.1.2', versao: '2.1.2', notas: 'Correções e melhorias.', url: '' } } : { atual: VERSAO, disponivel: false });
+      if (DEMO) return json(res, 200, process.env.FAP_DEMO_UPDATE === '1' ? { atual: VERSAO, disponivel: true, ultima: { tag: 'v2.1.3', versao: '2.1.3', notas: 'Correções e melhorias.', url: '' } } : { atual: VERSAO, disponivel: false });
       if (forcar || !cacheAtualizacao || Date.now() - cacheAtualizacao.t > 6 * 3600e3) cacheAtualizacao = { t: Date.now(), r: await atualizacao.verificar(VERSAO) };
       return json(res, 200, cacheAtualizacao.r);
     }
     if (post && url === '/api/atualizar') {
       const corpo = await lerCorpo(req);
       if (emAndamento && !emAndamento.fim) return erro(res, 409, 'OCUPADO', 'Já existe uma execução em andamento');
-      const conhecida = DEMO ? { tag: 'v2.1.2' } : cacheAtualizacao && cacheAtualizacao.r.ultima;
+      const conhecida = DEMO ? { tag: 'v2.1.3' } : cacheAtualizacao && cacheAtualizacao.r.ultima;
       // Só se atualiza para a versão que a verificação encontrou; o navegador não escolhe a tag livremente.
       if (!conhecida || corpo.tag !== conhecida.tag || !atualizacao.TAG_OK.test(corpo.tag)) return erro(res, 400, 'PEDIDO_INVALIDO', 'Versão desconhecida; verifique de novo.');
       if (DRYRUN) return json(res, 200, { ok: true, simulado: true, tag: corpo.tag });
@@ -337,11 +371,14 @@ const server = http.createServer(async (req, res) => {
       const corpo = await lerCorpo(req);
       if (emAndamento && !emAndamento.fim) return erro(res, 409, 'OCUPADO', 'Já existe uma execução em andamento');
       const apagarDados = corpo.dados === true;
-      if (DRYRUN) return json(res, 200, { ok: true, simulado: true, dados: apagarDados });
+      const restaurarAvisos = corpo.restaurarAvisos === true;
+      if (DRYRUN) return json(res, 200, { ok: true, simulado: true, dados: apagarDados, avisos: restaurarAvisos });
+      let avisosRestaurados = false;
+      if (restaurarAvisos) { try { const av = require('./lib/avisos-usuario'); if (av.ativo(os.homedir())) { av.restaurar(os.homedir()); avisosRestaurados = true; } } catch { /* o desinstalar segue mesmo assim */ } }
       const r = await require('./lib/desinstalar').desinstalarViaHelper();
       if (!r.ok) return erro(res, r.autorizacao ? 403 : 500, r.autorizacao ? 'autorizacao' : 'HELPER', r.autorizacao ? 'Autorização cancelada ou negada.' : 'Não foi possível remover o FAP (' + r.mensagem + ').');
       if (apagarDados && path.basename(ESTADO) === 'fap') { try { fs.rmSync(ESTADO, { recursive: true, force: true }); } catch { /* segue */ } }
-      json(res, 200, { ok: true, dados: apagarDados });
+      json(res, 200, { ok: true, dados: apagarDados, avisos: avisosRestaurados });
       return void setTimeout(() => process.exit(0), 1500);
     }
     if (req.method === 'GET' && url === '/api/execucao-atual') return json(res, 200, { id: emAndamento && !emAndamento.fim ? emAndamento.id : null });

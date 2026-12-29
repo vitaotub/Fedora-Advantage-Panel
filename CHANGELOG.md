@@ -3,6 +3,24 @@
 Versionamento do FAP 2: **2.0.0** é a primeira versão; correções viram **2.0.1**, **2.0.2**…; recursos novos ou
 atualizações grandes viram **2.1.0**, **2.2.0**… e uma mudança de série vira **3.0.0**. Sem datas no número.
 
+## 2.1.2
+
+- **Verificação do EAC igual à do Bazzite (`ujust check-anticheat`):** kernel assinado (a assinatura de `/boot/vmlinuz-*` é lida de verdade), módulos assinados, TPM 2.0, Secure Boot, **só chaves MOK conhecidas** e boot medido, mais os parâmetros de boot que o FAP já checava (10 requisitos).
+- **Cartão "Chaves MOK" na tela do EAC:** lista todas as MOKs cadastradas, diz o que é cada uma (chave conhecida, chave local de módulos akmods/DKMS, Ventoy, VMware, VirtualBox, terceiros), o risco de remover (alto, médio, baixo) e se está em uso agora por algum módulo.
+- **Botão para remover as chaves que o EAC não reconhece**, com cópia de cada certificado em `/var/lib/fap/mok-backup/`, senha provisória e passos da tela azul (MokManager) na própria janela. **Botão para restaurar** as chaves removidas e **cancelar pedidos pendentes**.
+- **Segurança para quem usa NVIDIA:** chaves em uso por módulos carregados, ou locais com `akmod-nvidia` instalado, são "risco alto": começam desmarcadas, exigem aceite explícito e a janela recomenda trocar antes para o driver livre. AMD/Intel normalmente não têm chave local. Aviso fixo sobre TPM/BitLocker/LUKS.
+- O FAP **nunca remove chave conhecida** (Fedora, Microsoft, Canonical, Debian, openSUSE, SUSE, Rocky, AlmaLinux, Universal Blue) e nunca usa `mokutil --reset`. O helper privilegiado só recebe impressões digitais, nunca comandos.
+- **Correção:** a CA do Fedora (`fedoraca`) nunca é tratada como chave local.
+- Documentação: `docs/EAC-E-CHAVES-SECURE-BOOT.md` atualizado; notas da 2.1.1 em `docs/RELEASE-NOTES-2.1.1.md`.
+
+- **Avisos de atualização só nos dias que você escolher (5, 10, 15, 20, 25 do mês), com o ícone do próprio desktop.** O item "Avisar de atualizações…" foi refeito: o FAP desliga o início automático do notificador nativo (Discover Notifier no KDE, Programas no GNOME, dnfdragora-updater e pk-update-icon nos demais) com um arquivo marcado em `~/.config/autostart` (`Hidden=true`) e um timer de usuário (`fap-notificadores-atualizacao.timer`) liga o notificador de verdade só nos dias marcados. Cobre pacotes, Flatpaks e firmware, porque é o próprio notificador do desktop que consulta. Nos outros dias ele fica desligado.
+- Sem proxy de D-Bus, sem `UseFlatpak=false` e sem mexer na loja: abrir o Discover/Programas ou rodar `dnf`/`flatpak` continua livre a qualquer hora.
+- O notificador é iniciado como serviço transitório do systemd de usuário (sobrevive ao fim do timer), usando o `Exec` do arquivo oficial em `/etc/xdg/autostart` (acompanha atualizações do pacote).
+- O FAP só mexe no que ele mesmo criou (arquivo com a marca `# FAP-gerenciado`); arquivos seus em `~/.config/autostart` são mantidos. No GNOME o serviço é o mesmo processo da janela, então não é encerrado no fim do dia (para no próximo logout).
+- Interface: caixas de marcar (Dia 5, 10, 15, 20, 25) no modo avançado e no plano, com texto explicativo; é preciso marcar pelo menos um dia.
+- Desfazer devolve o padrão do Fedora e também limpa o que a versão antiga deste item (intervalo de 5/15/30 dias) deixou.
+- **Ao desinstalar o FAP, ele avisa sobre esses avisos e deixa você escolher:** restaurar o padrão do Fedora (remove o timer e os arquivos do FAP) ou manter as configurações. Na janela "Desinstalar o FAP" há um menu para isso; no terminal, `install.sh --uninstall` pergunta (`--restaurar-avisos` ou `--manter-avisos` para não perguntar; sem terminal interativo, mantém).
+
 ## 2.1.1
 
 - **Janela de detalhes (ⓘ) refeita:** título com o tipo do item (Aplicativo, Emulador, Repositório…), tipo em português, linhas vazias (depende de / sem isto / conflita com) escondidas, "Como desfazer: Use o botão Desfazer." e ID. Vale para todos os itens do modo avançado.
