@@ -43,8 +43,15 @@
   "requisitos": [
    {
     "id": "kernel-assinado",
-    "estado": "nao-verificavel",
-    "detalhe": "kernel-fedora",
+    "estado": "passou",
+    "detalhe": "Fedora Secure Boot Signing",
+    "corrigivel": null,
+    "soBios": false
+   },
+   {
+    "id": "modulos-assinados",
+    "estado": "passou",
+    "detalhe": "118",
     "corrigivel": null,
     "soBios": false
    },
@@ -61,6 +68,13 @@
     "detalhe": "SecureBoot enabled",
     "corrigivel": null,
     "soBios": true
+   },
+   {
+    "id": "mok-conhecidas",
+    "estado": "passou",
+    "detalhe": null,
+    "corrigivel": null,
+    "soBios": false
    },
    {
     "id": "measured-boot",
@@ -109,8 +123,8 @@
    }
   ],
   "resumo": {
-   "passou": 4,
-   "total": 8
+   "passou": 7,
+   "total": 10
   },
   "aviso": "nao-e-garantia",
   "contexto": {
