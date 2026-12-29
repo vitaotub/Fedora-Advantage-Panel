@@ -13,8 +13,8 @@
 ## O que o FAP 2.0 faz com chaves
 
 - **Como o FAP sabe que a chave está cadastrada, sem pedir senha:** lê `mokutil --list-enrolled` (qualquer usuário lê) e procura a chave desta máquina; com o driver NVIDIA já carregado e Secure Boot ligado, isso também é prova. Só se nada disso bastar aparece "não verificado" e o botão "Verificar agora", que pede a senha uma vez.
-- O FAP **não cria nem cadastra chave nenhuma**. Ele só avisa e orienta (`kmodgenca -a` e `mokutil --import`), porque o cadastro exige reinício e confirmação na tela azul do firmware, que nenhum programa consegue confirmar.
-- Quem seguir essa orientação cria o conflito com o EAC. Por isso o FAP agora avisa antes.
+- O FAP **não cria chave nenhuma**. O cadastro da chave do Secure Boot (`kmodgenca -a` e `mokutil --import`) continua guiado. **Desde a 2.1.2 ele também sabe remover e restaurar chaves MOK** (veja a seção "FAP 2.1.2" abaixo); a confirmação sempre acontece na tela azul do firmware, que nenhum programa consegue confirmar por você.
+- Quem cria uma chave local cria o conflito com o EAC. Por isso o FAP avisa antes.
 
 ## O que foi alterado (ainda em 2.0.0)
 1. **Tela do EAC:** o requisito "Kernel e módulos assinados" deixa de ser sempre "não dá para verificar". Se houver MOK que não esteja na lista conhecida, vira **Não atendido**, com o nome da chave, uma explicação e o que fazer.
@@ -23,7 +23,7 @@
 
 ## O que não dá para resolver, e por quê
 - Manter o driver NVIDIA proprietário no Fedora **e** passar no EAC: o módulo é compilado na máquina (akmods) e assinado com chave local. Não existe, hoje, módulo NVIDIA pré-assinado por chave conhecida para o Fedora. É uma limitação do ecossistema, não do FAP.
-- Remover a MOK automaticamente: exige reinício e confirmação na tela do firmware. O FAP só pode orientar. Além disso, sem a chave o driver NVIDIA deixa de carregar.
+- Remover a MOK sem reinício: não existe. O FAP (2.1.2) pede a remoção e guarda uma cópia, mas ela só vale depois do reinício e da confirmação na tela azul. Além disso, sem a chave o driver NVIDIA proprietário deixa de carregar.
 - Alternar rápido entre "modo jogo EAC" e "modo NVIDIA": a MOK vale para todos os boots. A alternância por boot que a Epic cita depende de chaves no `db` do firmware, o que o FAP não faz.
 
 ## Caminhos para o usuário (texto para documentação)
@@ -61,3 +61,32 @@ Fontes: [anúncio do beta do Fortnite](https://onlineservices.epicgames.com/news
 - O que o usuário NVIDIA pode fazer hoje: (1) jogar com EAC em outro PC ou com AMD/Intel; (2) usar o driver livre do kernel (nouveau com Vulkan NVK do Mesa), que vem do kernel assinado pelo Fedora e portanto não gera chave local, aceitando o desempenho e a compatibilidade dele 🔶 (não testei com o Fortnite); (3) manter o driver proprietário e não jogar com EAC.
 - Não é possível ter o driver proprietário via akmods **e** passar no EAC ao mesmo tempo: a MOK vale para todos os boots, então a entrada Fedora-EAC também falharia. Remover a MOK para jogar e cadastrar de novo depois exige reiniciar e confirmar na tela azul a cada troca. Por isso o FAP não automatiza isso.
 - O FAP continua fazendo o que dá: detecta MOK local, marca "Kernel e módulos assinados" como não atendido com o nome da chave, e avisa antes de instalar o driver NVIDIA ou outros módulos locais que isso conflita com o EAC.
+
+## FAP 2.1.2: verificação igual à do Bazzite e gerenciador de chaves MOK
+Fontes: guia do easy.ac (Linux setup), o comando `ujust check-anticheat` do Bazzite e a documentação do `mokutil` (o texto que o usuário passou como "documentação da Red Hat" é, na verdade, da Oracle Linux: docs.oracle.com, "Removing keys using mokutil"; o procedimento é o mesmo do `mokutil` upstream).
+
+**A verificação agora cobre os seis itens do Bazzite**, mais os parâmetros de boot que o FAP já checava:
+1. Kernel assinado: o FAP lê a assinatura (PE/Authenticode) de `/boot/vmlinuz-<versão>` e confere o signatário (Fedora Secure Boot Signing = ok).
+2. Módulos assinados: `lsmod` + `modinfo`; módulos carregados sem assinatura ou assinados por quem não é conhecido reprovam.
+3. TPM 2.0.
+4. Secure Boot ligado.
+5. **Só chaves MOK conhecidas** (antes ficava junto do kernel assinado).
+6. Boot medido (measured boot).
+
+**Cartão "Chaves MOK" na tela do EAC**
+- Lista todas as MOKs (`mokutil --list-enrolled`) e diz o que é cada uma: chave conhecida (por exemplo `fedoraca`, a CA do Fedora: o FAP nunca remove), chave local de módulos (akmods/DKMS, nome da máquina), Ventoy, VMware, VirtualBox e outras de terceiros.
+- Cada chave mostra o risco de remover: **alto** (assina módulos que estão carregados agora, ou há `akmod-nvidia` instalado e a chave é local: o driver NVIDIA proprietário deixa de carregar), **médio** (chave local de módulos, VMware, VirtualBox) e **baixo** (Ventoy e outras: só afeta aquela ferramenta).
+- **Remover chaves:** abre a lista das chaves que o EAC não reconhece. As de risco alto começam desmarcadas e só entram com um aceite explícito; para NVIDIA a janela recomenda antes trocar para o driver livre (sessão Vídeo) e só depois remover. O usuário cria uma senha provisória (8 a 16 letras e números), o FAP guarda uma cópia do certificado em `/var/lib/fap/mok-backup/` e roda `mokutil --delete`. Nada muda até reiniciar e confirmar na tela azul (Perform MOK management → Delete MOK → View key → Continue → Yes → senha → Reboot); a janela mostra esses passos.
+- **Restaurar chaves:** cadastra a cópia de novo (`mokutil --import`) ou, se a remoção ainda não foi confirmada, só cancela o pedido (`--revoke-delete`). **Cancelar pedidos pendentes** usa `--revoke-delete` e `--revoke-import`.
+- O FAP **nunca** usa `mokutil --reset`, nunca remove chave conhecida e só aceita impressões digitais (SHA1) vindas da lista que ele mesmo leu. O helper privilegiado recebe só identificadores, nunca comandos.
+- Avisos sempre mostrados: remover chaves do Secure Boot pode mudar as medições do TPM (BitLocker no Windows, disco Linux criptografado preso ao TPM): deixe a chave de recuperação à mão. As cópias não são apagadas quando o FAP é desinstalado.
+
+**Quem usa NVIDIA, quem usa AMD/Intel**
+- AMD/Intel: normalmente não há chave local; se houver (VirtualBox, câmera virtual do OBS), é risco médio e a remoção é segura.
+- NVIDIA com driver proprietário (akmod-nvidia): a chave local assina o módulo. Remover a chave faz o driver parar de carregar no próximo boot (tela preta ou driver livre). O FAP trata como risco alto, exige aceite, recomenda trocar antes para o driver livre e mantém a cópia para restaurar.
+
+**A verificar na máquina real 🔶**
+- Formato exato de `mokutil --list-enrolled` (linha `SHA1 Fingerprint:`) e de `mokutil --export` (arquivos `MOK-000N.der` na pasta atual) no Fedora 45; `--delete` com vários arquivos e `--hash-file`; `--revoke-delete`/`--revoke-import`. Testado só com `mokutil` simulado e certificados reais do `openssl`.
+- Se `/boot/vmlinuz-*` é legível sem root (se não, o requisito do kernel aparece como "não verificável" em vez de chutar).
+- Se o nome do signatário em `modinfo` bate com o nome da chave (usado para marcar "em uso agora").
+- As palavras exatas da tela azul do MOK (a janela de passos segue a documentação do `mokutil`).

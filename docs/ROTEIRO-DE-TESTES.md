@@ -1,4 +1,4 @@
-# Roteiro de testes do FAP 2.1.1 (máquina virtual)
+# Roteiro de testes do FAP 2.1.2 (máquina virtual)
 
 Siga na ordem. Em cada passo há **Faça**, **Esperado** e **Anote**. Se algo divergir, pare no passo, anote
 (usando o modelo da seção "O que anotar") e junte os logs listados no fim. Itens marcados com 🔶 testam uma
@@ -40,7 +40,7 @@ Limites da VM: não testa driver NVIDIA/AMD real, Wi-Fi/Bluetooth, Razer, contro
    **Esperado:** janela única "FAP" com a tela inicial em até ~3 s. Sem barra de endereço.
    **Anote 🔶:** janela em branco/erro? Veja `~/.local/state/fap/servidor.log`.
 7. **Faça:** em outro terminal: `ss -ltnp | grep 3000` e `curl -s http://127.0.0.1:3000/api/sessao`.
-   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.1.1"`.
+   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.1.2"`.
 8. **Faça:** troque o tema (dois botões: sol = claro, lua = escuro; o padrão é escuro) e o idioma para English; feche e abra o FAP.
    **Esperado:** claro/escuro funcionam; o idioma e o tema continuam como deixou. Arquivo: `~/.local/state/fap/preferencias.json`.
 9. **Faça:** olhe todos os textos em pt-BR e em English.
@@ -302,3 +302,24 @@ cat /etc/os-release; uname -r; rpm -q nodejs webkit2gtk4.1
 109. **Janela de detalhes (ⓘ):** em Avançado, clique no ⓘ do **Bottles**. **Esperado:** título "Aplicativo: Bottles"; linhas O que instala, Tipo (Aplicativo · Flatpak), Depende de (Flatpak e Flathub), Como desfazer ("Use o botão Desfazer.") e ID; **sem** linhas "Sem isto" e "Conflita com" quando vazias. Teste também um repositório, um ajuste e uma consulta.
 110. **Emuladores informam o sistema:** em Jogos, ⓘ de PCSX2, DuckStation, RPCS3, Dolphin, RetroArch, Eden, Ryubing e Lichii. **Esperado:** título "Emulador: …" e a linha **Sistema** correta. Os nomes na lista são só **Eden**, **Ryubing** e **Lichii**.
 111. **Verificar atualizações:** Avançado → Sobre → botão de verificar atualizações. **Esperado:** aparece "em dia" (ou a atualização disponível), sem a mensagem "Can't find variable: verificar".
+
+### FAP 2.1.2: chaves MOK e verificação do EAC
+
+112. **Requisitos como no Bazzite 🔶:** Fedora 45 com Secure Boot ligado e TPM. Abra EAC Linux v2. **Esperado:** 10 requisitos; "Kernel assinado" mostra "Fedora Secure Boot Signing"; "Módulos assinados" mostra a contagem; compare com `ujust check-anticheat` de um Bazzite, se tiver. Se `/boot/vmlinuz-*` não for legível sem root, o item aparece como "não verificável" (anote).
+113. **Formato do mokutil 🔶:** rode `mokutil --list-enrolled | head -40` e `mokutil --export` numa pasta vazia. **Esperado:** blocos `[key N]` com `SHA1 Fingerprint:`, arquivos `MOK-000N.der`. Compare com a lista do cartão "Chaves MOK" (mesmas chaves, nomes certos, `fedoraca` como "Chave conhecida").
+114. **Informações das chaves 📸:** clique em Detalhes de cada chave. **Esperado:** o que é, risco ao remover, validade e impressão digital. Com NVIDIA (akmod) a chave local aparece como risco alto e "em uso agora".
+115. **Remover uma chave de risco baixo 🔶:** cadastre antes uma chave de teste (por exemplo a do Ventoy, ou `mokutil --import` de um certificado qualquer e reinicie). Em "Remover chaves…", marque só essa, crie a senha provisória e peça. **Esperado:** nada muda até reiniciar; no reinício a tela azul pede "Perform MOK management → Delete MOK → Continue → Yes → senha"; depois `mokutil --list-enrolled` não lista mais a chave, e `/var/lib/fap/mok-backup/<sha1>.der` existe. A janela de passos descreve as telas corretamente?
+116. **Restaurar 🔶:** em "Restaurar", escolha a chave removida e peça. **Esperado:** a tela azul pede "Enroll MOK" no próximo boot; depois a chave volta na lista.
+117. **Cancelar pedidos 🔶:** peça uma remoção, não reinicie e clique em "Cancelar pedidos pendentes". **Esperado:** `mokutil --list-delete` vazio; no reinício a tela azul não aparece.
+118. **NVIDIA 🔶:** com akmod-nvidia, tente remover a chave local. **Esperado:** vem desmarcada; só entra após marcar o aceite; a janela oferece ir à sessão Vídeo (driver livre). Não confirme a remoção numa máquina em uso sem ter o driver livre à mão: sem a chave o proprietário não carrega.
+119. **Chave conhecida nunca sai:** tente (via API, só em teste) remover o `fedoraca`. **Esperado:** o helper recusa ("chave conhecida"). Confirme também que o FAP nunca roda `mokutil --reset` (`grep -rn reset lib/mok-ops.js`).
+120. **Desinstalar o FAP:** **Esperado:** `/var/lib/fap/mok-backup` continua existindo.
+
+### FAP 2.1.2: avisos de atualização por dias do mês
+
+121. **Aplicar 🔶:** Avançado → "Avisar de atualizações só em dias escolhidos do mês" → marque o dia de hoje e mais um → Continuar. **Esperado:** o ícone de atualizações do desktop aparece (KDE: bandeja do Discover) em até ~1 minuto; `systemctl --user list-timers | grep fap` mostra o timer; `ls ~/.config/autostart` mostra os arquivos com `# FAP-gerenciado` e `Hidden=true`.
+122. **Dia não escolhido 🔶:** aplique com dias que não incluam hoje. **Esperado:** o notificador some (KDE: `pgrep DiscoverNotifier` vazio); abra o Discover pelo menu: a loja funciona, com Flatpaks. Reinicie a sessão: o ícone não volta.
+123. **Dia escolhido após login 🔶:** marque hoje, saia e entre de novo. **Esperado:** em até 1 minuto o notificador sobe e o ícone aparece; `systemctl --user status fap-notificador-org.kde.discover.notifier` (ou o do seu desktop) mostra "active".
+124. **Terminal livre:** `sudo dnf upgrade` / `flatpak update` num dia não escolhido. **Esperado:** funciona; `cat ~/.config/fap/dias-atualizacoes` continua igual.
+125. **Desfazer e arquivo seu 🔶:** crie antes `~/.config/autostart/pk-update-icon.desktop` seu, aplique e desfaça. **Esperado:** o seu é mantido; os do FAP somem; o timer some; no próximo login o notificador padrão volta. Teste também sem nenhum dia marcado (deve avisar "Marque pelo menos um dia").
+126. **Desinstalar com avisos configurados 🔶:** com o item aplicado, abra Avançado → Sobre → Desinstalar o FAP. **Esperado:** aparece um aviso e um menu "Restaurar o padrão do Fedora / Manter as configurações". Teste os dois: restaurar remove o timer, `~/.config/fap/dias-atualizacoes` e os arquivos `# FAP-gerenciado` de `~/.config/autostart` (arquivos seus ficam); manter deixa tudo. Pelo terminal: `/usr/lib/fap/install.sh --uninstall` pergunta [r/M]; com `--restaurar-avisos` ou `--manter-avisos` não pergunta.
