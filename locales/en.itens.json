@@ -577,8 +577,8 @@
       "desc": ""
     },
     "avisos-atualizacao": {
-      "nome": "Notify about updates only every so often",
-      "desc": "You pick the interval (5, 15 or 30 days). Only changes how often you are told updates exist; installs nothing by itself. Undo restores the Fedora default."
+      "nome": "Notify about updates only on chosen days of the month",
+      "desc": "You tick the days of the month (5, 10, 15, 20, 25). On those days your own desktop's update notifier (Discover on KDE, Software on GNOME, dnfdragora on XFCE/Cinnamon/MATE/LXQt) runs and shows its normal icon, covering packages, Flatpaks and firmware. On the other days it stays off. Nothing is installed by itself and you can update whenever you like. Undo restores the Fedora default."
     },
     "limpeza-sistema": {
       "nome": "Clean cache and orphan packages",

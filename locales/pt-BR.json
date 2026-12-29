@@ -126,7 +126,7 @@
     "kvm-virtualbox": "Dá para instalar os dois, mas não use máquinas virtuais dos dois ao mesmo tempo. No dia a dia, prefira o QEMU/KVM (virt-manager): é o indicado no Fedora e não precisa compilar nada. Em ambos, ligue a virtualização na BIOS.",
     "eac-kexec-reinicio": "Ajuste antigo: depois de desfazer, o kernel em uso só volta ao normal quando você reiniciar.",
     "epic-launcher": "Versão de testes (Preview) do launcher da Epic, baixada do site oficial. A Epic não publica código de verificação, então o FAP só confere se o arquivo veio completo. Se o login não abrir o navegador, troque o navegador padrão do sistema. Remover o launcher não apaga seus jogos nem sua conta.",
-    "atualizacoes-aviso": "Isto muda só a frequência do AVISO de que há atualizações; nada é instalado sozinho. As atualizações continuam saindo normalmente e você pode atualizar quando quiser. Avisos mais espaçados significam que você demora mais para saber de correções de segurança. No KDE, o FAP muda o intervalo do notificador do Discover (PlasmaDiscoverUpdates → RequiredNotificationInterval); se não notar efeito, saia da sessão e entre de novo ou reinicie o PC. Esse é o único aviso de atualização do KDE, mas não foi conferido em todas as versões. No GNOME o aplicativo Programas não tem frequência configurável: o FAP silencia o aviso dele e usa um aviso próprio. Em XFCE, Cinnamon, MATE e LXQt, se o dnfdragora-updater estiver instalado, o FAP muda a chave oficial dele (update_interval, em minutos, em ~/.config/dnfdragora.yaml; vale no próximo login) e guarda uma cópia do arquivo para o Desfazer. Sem ele, usa o aviso próprio. Para voltar ao padrão do Fedora, use Desfazer neste mesmo item.",
+    "atualizacoes-aviso": "Isto muda só QUANDO o ícone de atualizações aparece; nada é instalado sozinho e as atualizações continuam saindo normalmente. Nos dias escolhidos, o notificador do próprio desktop (Discover no KDE, Programas no GNOME, dnfdragora no XFCE, Cinnamon, MATE e LXQt) é ligado e mostra o ícone padrão, com pacotes, Flatpaks e firmware. Nos outros dias o FAP o mantém desligado: isso inclui o aviso de \"reiniciar para aplicar atualizações\" do KDE, que também só aparece nos dias marcados. Abrir a loja ou rodar dnf/flatpak continua livre a qualquer hora. Avisos mais espaçados significam que você demora mais para saber de correções de segurança. O FAP só mexe nos notificadores que ele mesmo desligou (arquivo marcado em ~/.config/autostart); se você já tinha um arquivo seu ali, ele é mantido. No GNOME o serviço do Programas é o mesmo processo da janela, por isso o FAP não o encerra no fim do dia: ele para no próximo logout. Para voltar ao padrão do Fedora, use Desfazer neste item (os ajustes ficam mesmo se você desinstalar o FAP; desfaça antes).",
     "asus-energia": "O asusd cuida dos perfis de energia e pode brigar com o power-profiles-daemon ou o tuned. Os guias do projeto divergem: um manda mascarar o daemon externo, outro manda ficar com o power-profiles-daemon no lugar do tuned. O FAP não mexe nisso. Se os perfis ficarem estranhos depois de instalar, leia o guia do asus-linux.org para o seu caso antes de trocar. A troca de GPU também não é configurada aqui (o supergfxd está obsoleto e o Cardwire é experimental). Reinicie depois de instalar. Não testado em notebook real 🔶.",
     "surface-kernel": "Troca o kernel: o kernel-surface passa a ser o padrão no boot, mas o kernel normal do Fedora continua instalado e aparece no menu do GRUB se algo der errado. Com Secure Boot ligado, o FAP instala antes a chave do projeto (pacote surface-secureboot): ao reiniciar, na tela azul do MOK, escolha Enroll MOK e digite a senha \"surface\"; sem isso o kernel Surface não inicia. Não testado em um Surface real 🔶.",
     "surface-secureboot": "Com Secure Boot ligado, o FAP instala antes o pacote surface-secureboot, que pede o cadastro da chave do projeto linux-surface. Ao reiniciar aparece a tela azul (MokManager): Enroll MOK → Continue → senha \"surface\". Se você perder essa tela, desinstale e reinstale o pacote e reinicie. Sem cadastrar a chave o kernel Surface não inicia (o kernel normal do Fedora continua no menu do GRUB). Não testado em um Surface real 🔶.",
@@ -167,7 +167,8 @@
     "autorizacao": "Autorização cancelada ou negada.",
     "HELPER": "Não foi possível remover o FAP.",
     "SENHA_MOK": "A senha provisória precisa ter de 8 a 16 letras e números.",
-    "PEDIDO_INVALIDO": "O pedido não é válido. Verifique as atualizações de novo."
+    "PEDIDO_INVALIDO": "O pedido não é válido. Verifique as atualizações de novo.",
+    "MOK_CHAVES": "Escolha pelo menos uma chave."
   },
   "origem": {
     "repo": "Repositório do fabricante"
@@ -420,7 +421,7 @@
     "hw_nao_aplica_curto": "Não se aplica a este PC",
     "kernel_em_uso": "em uso, protegido",
     "dias": "{n} dias",
-    "param_aviso_dias": "De quanto em quanto tempo o Fedora deve avisar que há atualizações?",
+    "param_aviso_dias": "Em quais dias do mês o Fedora deve avisar que há atualizações?",
     "modo_des": "Selecionar para desfazer",
     "modo_des_dica": "Marque vários itens já aplicados e desfaça todos de uma vez, com uma senha só.",
     "selecionar_des": "Marcar para desfazer",
@@ -444,7 +445,10 @@
     "det_desc": "Sobre",
     "det_config": "Ajuste",
     "det_repo": "Repositório",
-    "det_consulta": "Consulta"
+    "det_consulta": "Consulta",
+    "dia_n": "Dia {n}",
+    "aviso_dias_explica": "Escolha em quais dias do mês o ícone de atualizações do seu desktop (KDE, GNOME, XFCE e outros) deve aparecer. Marque 1 dia para revisar uma vez por mês, ou vários para avisos mais frequentes. Nos outros dias o notificador fica desligado, mas você continua livre para abrir a loja (Discover, Programas) ou atualizar pelo terminal (dnf, flatpak) quando quiser. Cobre pacotes, Flatpaks e firmware.",
+    "aviso_dias_minimo": "Marque pelo menos um dia."
   },
   "sobre": {
     "o_que_e": "O FAP é um painel local que instala, configura e mantém o Fedora sem você digitar comandos. Tudo roda no seu computador.",
@@ -474,7 +478,13 @@
     "des_pronto_guardou": "Suas preferências e planos salvos foram mantidos; se instalar o FAP de novo, eles voltam.",
     "des_pode_fechar": "Você já pode fechar esta janela.",
     "agradecimentos": "Agradecimentos",
-    "agradecimentos_desc": "Pessoas que ajudaram o FAP 2.0 com ideias, sugestões, testes e feedback. Obrigado!"
+    "agradecimentos_desc": "Pessoas que ajudaram o FAP 2.0 com ideias, sugestões, testes e feedback. Obrigado!",
+    "des_avisos_titulo": "Avisos de atualização por dias do mês",
+    "des_avisos_aviso": "O FAP configurou os avisos de atualização do seu desktop (timer e arquivos em ~/.config/autostart). Se você desinstalar sem restaurar, o notificador do desktop continua desligado nos dias que você não escolheu e ligado só nos escolhidos, e não haverá mais o botão Desfazer.",
+    "des_avisos_restaurar": "Restaurar o padrão do Fedora (remove os arquivos e o timer do FAP)",
+    "des_avisos_manter": "Manter as configurações feitas pelo FAP",
+    "des_pronto_avisos": "Os avisos de atualização voltaram ao padrão do Fedora.",
+    "des_pronto_avisos_mantidos": "Os avisos de atualização continuam como o FAP configurou."
   },
   "avisos_curto": {
     "remover-arrasta-pacotes": "Arrasta pacotes",
@@ -523,8 +533,8 @@
     },
     "req": {
       "kernel-assinado": {
-        "nome": "Kernel e módulos assinados",
-        "desc": "O kernel e os módulos precisam estar assinados por uma chave conhecida. O kernel do Fedora usa a Fedora Secure Boot CA."
+        "nome": "Kernel assinado",
+        "desc": "O kernel precisa estar assinado por uma chave conhecida. O kernel do Fedora é assinado pela Fedora Secure Boot CA."
       },
       "tpm": {
         "nome": "TPM 2.0",
@@ -553,10 +563,18 @@
       "bpf-lsm": {
         "nome": "BPF LSM ativo",
         "desc": "O módulo de segurança BPF precisa estar carregado."
+      },
+      "modulos-assinados": {
+        "nome": "Módulos do kernel assinados",
+        "desc": "Todos os módulos carregados precisam ter assinatura. Os do kernel do Fedora têm; módulos compilados por você precisam de chave."
+      },
+      "mok-conhecidas": {
+        "nome": "Só chaves MOK conhecidas",
+        "desc": "Toda chave MOK cadastrada precisa ser conhecida (Fedora, Microsoft…). Uma chave local, como a do driver NVIDIA, reprova o computador."
       }
     },
     "como": {
-      "kernel-assinado": "O FAP não consegue confirmar isto. Use o kernel do Fedora, sem módulos assinados por chaves próprias.",
+      "kernel-assinado": "Use o kernel do Fedora (pacote kernel-core), sem kernel de terceiros ou compilado por você.",
       "tpm": "Ative o TPM 2.0 (fTPM/PTT) na BIOS.",
       "secure-boot": "Ligue o Secure Boot na BIOS.",
       "measured-boot": "Costuma vir junto com TPM e Secure Boot em GRUB e systemd-boot. Nada a fazer pelo FAP.",
@@ -564,7 +582,9 @@
       "lockdown": "O FAP adiciona lockdown=integrity na entrada de boot separada.",
       "kexec": "O FAP já inclui sysctl.kernel.kexec_load_disabled=1 na entrada de boot separada.",
       "bpf-lsm": "No Fedora o BPF LSM costuma já vir ativo; se não vier, o FAP o adiciona na entrada de boot separada.",
-      "kernel-assinado-mok-local": "Placas AMD e Intel usam drivers do próprio kernel, assinados pelo Fedora, e dispensam a chave local. Remover a chave exige reiniciar e confirmar na tela azul do firmware (o FAP não faz isso por você); sem ela, o driver NVIDIA deixa de carregar."
+      "modulos-assinados": "Descarregue ou desinstale os módulos sem assinatura (veja a lista de módulos de fora do kernel abaixo).",
+      "mok-conhecidas": "Veja as chaves no cartão \"Chaves MOK\" desta tela.",
+      "mok-conhecidas-mok-local": "Placas AMD e Intel usam drivers do próprio kernel, assinados pelo Fedora, e dispensam a chave local. Use o cartão \"Chaves MOK\" para ver cada chave e pedir a remoção; sem a chave, o driver NVIDIA proprietário deixa de carregar."
     },
     "corrigir": "Ajustes do FAP para o EAC",
     "corrigir_desc": "O FAP cria a entrada de boot \"Fedora-EAC\" com o que o EAC precisa (lockdown, IOMMU e kexec). Seu boot normal não muda e tudo pode ser desfeito aqui.",
@@ -585,7 +605,7 @@
     "veredito_hw": "Este computador não atende aos requisitos de hardware/firmware do EAC v2: {lista}. Isso depende do equipamento e da BIOS; o FAP não consegue corrigir por software. Os ajustes abaixo não farão o EAC funcionar sozinhos.",
     "veredito_ok": "Este computador atende a todos os requisitos que o FAP consegue verificar. Isso ainda não garante que um jogo vá funcionar.",
     "veredito_corrigivel": "O hardware e o firmware parecem adequados. O que falta é configuração do Fedora, e o FAP faz isso por você (reversível) no cartão ao lado.",
-    "mok_local": "Chaves locais (MOK) cadastradas que o EAC não reconhece: {qtd}. Enquanto elas existirem, o EAC Linux v2 pode recusar este computador.",
+    "mok_local": "Chaves locais (MOK) cadastradas que o EAC não reconhece: {qtd}. Enquanto elas existirem, o EAC Linux v2 pode recusar este computador. O cartão \"Chaves MOK\" mostra cada uma e permite removê-las.",
     "sessao_titulo": "Easy Anti-Cheat Linux v2",
     "sessao_desc": "Tudo do EAC fica em uma tela só: requisitos, ajustes, desfazer e ferramentas de jogo.",
     "sessao_verificar": "Abrir o EAC Linux v2",
@@ -613,7 +633,7 @@
     "mok_popup_1": "O EAC Linux v2 só aceita chaves conhecidas (Fedora, Microsoft e outras da lista da Epic). Estas foram criadas neste computador ou por programas de terceiros.",
     "mok_popup_2": "Exemplos comuns: a chave do driver NVIDIA (akmods), VirtualBox, VMware, Ventoy e câmera virtual.",
     "mok_popup_lista": "{qtd} certificado(s), {distintas} nome(s) diferente(s):",
-    "mok_popup_honesto": "O FAP não remove chaves por você. Esta é a regra publicada pela Epic; o FAP ainda não confirmou na prática se manter só a chave do driver NVIDIA impede o EAC.",
+    "mok_popup_honesto": "Para remover chaves use o cartão \"Chaves MOK\". Esta é a regra publicada pela Epic; o FAP ainda não confirmou na prática se manter só a chave do driver NVIDIA impede o EAC.",
     "nao_garantia_2": "Todos os itens verdes não são um certificado de compatibilidade.",
     "nao_garantia_3": "No Fedora, o comportamento do EAC ainda não foi validado na prática.",
     "boot_titulo": "Este boot",
@@ -649,7 +669,18 @@
     "verif_nao": "A entrada Fedora-EAC não existe.",
     "verif_ind": "Não deu para verificar a entrada.",
     "remover_entrada": "Remover a entrada Fedora-EAC",
-    "remover_entrada_desc": "Remove só a entrada de boot \"Fedora-EAC\" (com os parâmetros dela) do menu do GRUB. Seus kernels e a entrada normal do Fedora não são tocados. Funciona mesmo que o FAP não tenha criado a entrada; se ela não existir, nada acontece."
+    "remover_entrada_desc": "Remove só a entrada de boot \"Fedora-EAC\" (com os parâmetros dela) do menu do GRUB. Seus kernels e a entrada normal do Fedora não são tocados. Funciona mesmo que o FAP não tenha criado a entrada; se ela não existir, nada acontece.",
+    "det": {
+      "sem-assinatura": "kernel sem assinatura",
+      "nao-pe": "formato não reconhecido",
+      "ilegivel": "não foi possível ler",
+      "sem-imagem": "imagem do kernel não encontrada",
+      "sem-openssl": "openssl indisponível",
+      "sem-permissao": "sem permissão para ler o kernel"
+    },
+    "mok_gerenciar": "Gerenciar chaves",
+    "det_modulos": "{n} (sem assinatura / carregados)",
+    "det_modulos_ok": "{n} módulos carregados, todos assinados"
   },
   "requisitos": {
     "eac-tpm": "Este computador não atende ao requisito de TPM 2.0 do EAC ({detalhe}). Isso é hardware/firmware: o FAP não consegue corrigir por software. Veja na BIOS se há fTPM (AMD) ou PTT (Intel); sem isso, aplicar estes ajustes não fará o EAC funcionar.",
@@ -657,7 +688,7 @@
     "ntsync-kernel": "O NTSYNC exige kernel 6.14 ou mais novo, e este computador usa o {kernel}. Atualize o kernel primeiro.",
     "kvm-cpu": "Esta CPU não mostra suporte a virtualização (VT-x/AMD-V). Ative a virtualização na BIOS; sem ela o QEMU/KVM não funciona.",
     "virtualbox-secureboot": "Com o Secure Boot ligado, os módulos do VirtualBox precisam ser assinados e cadastrados (MOK) para carregar.",
-    "eac-mok-local": "Há {qtd} chave(s) local(is) (MOK) cadastrada(s) que o EAC não conhece. Elas impedem este requisito de passar. O FAP não remove chaves por você; veja a lista e a explicação na tela do EAC.",
+    "eac-mok-local": "Há {qtd} chave(s) local(is) (MOK) cadastrada(s) que o EAC não conhece. Elas impedem este requisito de passar. Na tela do EAC o FAP mostra cada chave, explica o risco e permite removê-la (com cópia para restaurar).",
     "eac-modulo-externo": "Atenção para jogos com EAC: este item usa um módulo fora do kernel que, com Secure Boot, é assinado por uma chave local (MOK). Enquanto essa chave estiver cadastrada, o EAC Linux v2 não aceita este computador. Placas AMD e Intel usam drivers do próprio kernel e não têm esse problema.",
     "chave-sera-criada": "Secure Boot ligado: o FAP vai criar a chave de assinatura junto com este driver. Depois de aplicar, abra Modo avançado → Secure Boot e cadastre a chave no firmware (exige reiniciar). Sem isso o módulo não carrega.",
     "chave-nao-cadastrada": "Secure Boot ligado e a chave de assinatura ainda não está cadastrada no firmware. Abra Modo avançado → Secure Boot, cadastre a chave e reinicie para confirmar na tela azul; sem isso o módulo não carrega.",
@@ -930,5 +961,130 @@
     "usuario": "conta de usuário",
     "webapp": "atalho web",
     "consulta": "somente leitura"
+  },
+  "mok": {
+    "titulo": "Chaves MOK (Secure Boot)",
+    "intro": "MOK são as chaves extras que o computador aceita além das de fábrica. O Easy Anti-Cheat v2 só aceita chaves conhecidas (Fedora, Microsoft e outras distribuições); qualquer outra reprova o computador. Aqui o FAP mostra o que cada chave é e o que acontece se você removê-la.",
+    "ilegivel": "Não foi possível ler as chaves cadastradas (o comando mokutil não respondeu). Sem isso o FAP não mostra nem remove chaves.",
+    "sb_desligado": "O Secure Boot está desligado. As chaves continuam cadastradas, mas o EAC v2 exige o Secure Boot ligado.",
+    "nenhuma": "Nenhuma chave MOK cadastrada.",
+    "resumo": "{total} chave(s) cadastrada(s): {conhecidas} conhecida(s) (o FAP mantém) e {outras} que o EAC não reconhece.",
+    "classe": {
+      "conhecida": "Chave conhecida",
+      "modulos-local": "Chave local de módulos (akmods/DKMS)",
+      "ventoy": "Chave do Ventoy",
+      "vmware": "Chave do VMware",
+      "virtualbox": "Chave do VirtualBox",
+      "terceiros": "Chave de terceiros"
+    },
+    "perigo": {
+      "alto": "Risco alto ao remover",
+      "medio": "Risco médio ao remover",
+      "baixo": "Risco baixo ao remover",
+      "nenhum": "Sem risco"
+    },
+    "badge_uso": "Em uso agora",
+    "oque_curto": {
+      "conhecida": "Chave oficial aceita pelo EAC. O FAP nunca remove.",
+      "modulos-local": "Criada neste computador para assinar drivers compilados aqui (NVIDIA, câmera virtual do OBS, VirtualBox…).",
+      "ventoy": "Permite iniciar pendrives Ventoy com o Secure Boot ligado.",
+      "vmware": "Assina os módulos do VMware (vmmon, vmnet).",
+      "virtualbox": "Assina os módulos do VirtualBox (vboxdrv…).",
+      "terceiros": "Não está na lista de chaves conhecidas; foi cadastrada por outro programa, pendrive ou sistema."
+    },
+    "oque": {
+      "conhecida": "É uma chave oficial de uma distribuição Linux ou da Microsoft. É ela que deixa o computador iniciar com o Secure Boot ligado, e o Easy Anti-Cheat a reconhece.",
+      "modulos-local": "O Fedora não distribui drivers como o NVIDIA proprietário já assinados. Por isso o computador cria uma chave própria (akmods/DKMS), compila o driver aqui e assina com ela. Para o Secure Boot aceitar esses módulos, a chave foi cadastrada como MOK. O Linux confia em todas as MOKs para validar módulos, e é por isso que o EAC reprova quando ela existe.",
+      "ventoy": "O Ventoy é um programa para criar pendrives de instalação com vários sistemas. Para iniciar o pendrive com o Secure Boot ligado, a chave dele foi cadastrada como MOK.",
+      "vmware": "O VMware Workstation/Player compila módulos de kernel (vmmon, vmnet) e os assina com uma chave que foi cadastrada como MOK.",
+      "virtualbox": "O VirtualBox usa módulos de kernel (vboxdrv…) assinados com uma chave que foi cadastrada como MOK.",
+      "terceiros": "Esta chave não consta na lista de chaves conhecidas. Costuma vir de um programa, de um pendrive de instalação ou de outro sistema instalado no mesmo computador."
+    },
+    "se_remover": "O que acontece se você remover",
+    "risco": {
+      "modulos-local": "Depois do reinício, os módulos assinados por esta chave deixam de carregar com o Secure Boot ligado. Com o driver NVIDIA proprietário, a placa de vídeo fica sem o driver (a imagem continua, mas sem aceleração) até você usar o driver livre (nouveau) ou cadastrar uma chave de novo. Atenção: novas compilações do akmods continuam usando a mesma chave, então o driver recompilado também não carrega.",
+      "ventoy": "Os pendrives Ventoy deixam de iniciar com o Secure Boot ligado até você restaurar a chave. O Fedora instalado não é afetado.",
+      "vmware": "Os módulos do VMware deixam de carregar com o Secure Boot ligado e as máquinas virtuais não iniciam até você restaurar a chave.",
+      "virtualbox": "Os módulos do VirtualBox deixam de carregar com o Secure Boot ligado e as máquinas virtuais não iniciam até você restaurar a chave.",
+      "terceiros": "Depende de quem usa a chave: programas, módulos ou outro sistema assinado por ela podem deixar de iniciar com o Secure Boot ligado. Veja os dados técnicos e, se não souber o que é, mantenha a chave."
+    },
+    "risco_curto": {
+      "modulos-local": "Os módulos assinados por ela (ex.: driver NVIDIA) deixam de carregar.",
+      "ventoy": "Só afeta pendrives Ventoy.",
+      "vmware": "As máquinas virtuais do VMware deixam de iniciar.",
+      "virtualbox": "As máquinas virtuais do VirtualBox deixam de iniciar.",
+      "terceiros": "Pode afetar um programa ou sistema que dependa dela."
+    },
+    "em_uso": "Em uso agora por: {lista}.",
+    "nvidia_instalado": "O driver NVIDIA proprietário está instalado neste computador e depende desta chave.",
+    "conhecida_manter": "O FAP mantém esta chave e nunca a remove: sem ela o computador pode deixar de iniciar com o Secure Boot ligado.",
+    "det_titulo": "Chave: {nome}",
+    "det_tecnico": "Dados técnicos do certificado",
+    "det_assunto": "Assunto",
+    "det_emissor": "Emissor",
+    "det_validade": "Válida até",
+    "detalhes": "Detalhes",
+    "sem_impressao": "O mokutil deste computador não informa a impressão digital das chaves; sem ela o FAP não consegue remover chaves com segurança. Atualize o pacote mokutil.",
+    "explica_eac": "Para o EAC aceitar o computador, só podem restar chaves conhecidas. O FAP guarda uma cópia de cada chave que remover, para você restaurar quando quiser.",
+    "remover_btn": "Remover chaves que o EAC não reconhece ({qtd})",
+    "so_conhecidas": "Só há chaves conhecidas cadastradas. Nada a remover.",
+    "removidas_titulo": "Chaves removidas pelo FAP",
+    "removidas_desc": "O FAP guardou uma cópia de cada uma. Restaurar cadastra a chave de novo (também exige reiniciar e confirmar na tela azul).",
+    "status": {
+      "removida": "Removida",
+      "aguardando-remocao": "Remoção aguardando reinício",
+      "aguardando-restauracao": "Restauração aguardando reinício"
+    },
+    "restaurar": "Restaurar",
+    "restaurar_todas": "Restaurar todas",
+    "cancelar_pedidos": "Cancelar pedidos pendentes",
+    "ver_passos": "Ver o passo a passo",
+    "passos_titulo": {
+      "remover": "Falta confirmar no reinício",
+      "restaurar": "Falta confirmar no reinício"
+    },
+    "passos_intro": {
+      "remover": "O pedido foi registrado no firmware. A chave só sai depois que você confirmar na tela azul do próximo reinício; nenhum programa consegue fazer essa confirmação por você.",
+      "restaurar": "O pedido foi registrado no firmware. A chave só volta depois que você confirmar na tela azul do próximo reinício."
+    },
+    "passos": {
+      "remover": {
+        "1": "Salve o que estiver aberto e reinicie o computador.",
+        "2": "Na tela azul (MOK manager) com a contagem regressiva, aperte qualquer tecla para abrir \"Perform MOK management\".",
+        "3": "Escolha \"Delete MOK\".",
+        "4": "Escolha \"View key 0\" (e \"View key 1\"… se houver mais) e confira se é só a chave que você quer remover. Depois escolha \"Continue\".",
+        "5": "Responda \"Yes\" em \"Delete the key(s)?\" e digite a senha provisória que você criou no FAP.",
+        "6": "Escolha \"Reboot\". Depois volte ao FAP: a tela do EAC mostra o resultado."
+      },
+      "restaurar": {
+        "1": "Salve o que estiver aberto e reinicie o computador.",
+        "2": "Na tela azul (MOK manager) com a contagem regressiva, aperte qualquer tecla para abrir \"Perform MOK management\".",
+        "3": "Escolha \"Enroll MOK\".",
+        "4": "Escolha \"View key 0\" e confira a chave. Depois escolha \"Continue\".",
+        "5": "Responda \"Yes\" em \"Enroll the key(s)?\" e digite a senha provisória que você criou no FAP.",
+        "6": "Escolha \"Reboot\". Depois volte ao FAP: a tela do EAC mostra o resultado."
+      }
+    },
+    "passos_cancelar": "Se você não quiser mais, é só escolher \"Continue boot\" na tela azul (nada muda) e usar \"Cancelar pedidos pendentes\" aqui no FAP.",
+    "senha_desc": "Crie uma senha provisória (8 a 16 letras e números). Você a digitará só uma vez, na tela azul do próximo reinício; depois pode esquecê-la.",
+    "aceite": "Entendo que os módulos ligados a estas chaves (como o driver NVIDIA) deixarão de carregar.",
+    "alto_titulo": "Atenção: risco alto",
+    "alto_txt": "Há módulos em uso, ou o driver NVIDIA proprietário instalado, que dependem de chave marcada. Se você removê-la, eles não carregam depois do reinício.",
+    "alto_nvidia": "Quem usa NVIDIA proprietário normalmente não consegue jogar com EAC: o driver precisa da chave local. O caminho seguro é trocar antes para o driver livre (desfaça o driver NVIDIA na sessão Vídeo) e só depois remover a chave.",
+    "abrir_video": "Abrir a sessão Vídeo",
+    "remover_intro": "Escolha as chaves que o FAP vai pedir para remover. As de risco alto começam desmarcadas.",
+    "remover_geral": "A remoção só vale depois de reiniciar e confirmar na tela azul do firmware. Até lá nada muda no computador.",
+    "remover_tpm": "Mexer nas chaves do Secure Boot pode mudar as medições do TPM. Em quem usa Windows com BitLocker ou disco Linux criptografado preso ao TPM, o próximo boot pode pedir a chave de recuperação ou a senha: deixe-as à mão antes de continuar.",
+    "remover_backup": "O FAP guarda uma cópia do certificado de cada chave removida (em /var/lib/fap) e permite restaurá-la. Desinstalar o FAP não apaga essas cópias.",
+    "remover_titulo": "Remover chaves MOK",
+    "remover_botao": "Pedir a remoção",
+    "remover_ok": "Pedido registrado. Falta reiniciar e confirmar.",
+    "restaurar_titulo": "Restaurar chaves MOK",
+    "restaurar_intro": "O FAP vai cadastrar de novo estas chaves, a partir da cópia que guardou:",
+    "restaurar_eac": "Com estas chaves cadastradas, o EAC v2 volta a reprovar este requisito.",
+    "restaurar_pendente": "A remoção ainda não foi confirmada. O FAP cancela o pedido de remoção em vez de cadastrar de novo.",
+    "restaurar_botao": "Pedir a restauração",
+    "restaurar_ok": "Pedido registrado. Falta reiniciar e confirmar.",
+    "cancelar_ok": "Pedidos pendentes cancelados."
   }
 }

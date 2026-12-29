@@ -577,8 +577,8 @@
       "desc": ""
     },
     "avisos-atualizacao": {
-      "nome": "Avisar de atualizações só de tempos em tempos",
-      "desc": "Você escolhe o intervalo (5, 15 ou 30 dias). Muda só a frequência do aviso de que há atualizações; não instala nada sozinho. Desfazer devolve o padrão do Fedora."
+      "nome": "Avisar de atualizações só em dias escolhidos do mês",
+      "desc": "Você marca os dias do mês (5, 10, 15, 20, 25). Nesses dias o notificador do seu próprio desktop (Discover no KDE, Programas no GNOME, dnfdragora no XFCE/Cinnamon/MATE/LXQt) roda e mostra o ícone padrão, cobrindo pacotes, Flatpaks e firmware. Nos outros dias ele fica desligado. Não instala nada sozinho e você pode atualizar quando quiser. Desfazer devolve o padrão do Fedora."
     },
     "limpeza-sistema": {
       "nome": "Limpar cache e pacotes órfãos",

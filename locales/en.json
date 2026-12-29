@@ -126,7 +126,7 @@
     "kvm-virtualbox": "You can install both, but do not run virtual machines from both at the same time. For daily use, prefer QEMU/KVM (virt-manager): it is the recommended choice on Fedora and builds nothing. For both, enable virtualization in the BIOS.",
     "eac-kexec-reinicio": "Legacy adjustment: after undoing, the running kernel only goes back to normal when you reboot.",
     "epic-launcher": "Preview release of Epic's launcher, downloaded from Epic's official site. Epic publishes no checksum, so FAP only checks that the file arrived complete. If sign-in does not open the browser, change the system's default browser. Removing the launcher does not delete your games or account.",
-    "atualizacoes-aviso": "This only changes how often you are NOTIFIED that updates exist; nothing is installed by itself. Updates keep being released as usual and you can update whenever you like. Less frequent notices mean you learn about security fixes later. On KDE, FAP changes Discover's notifier interval (PlasmaDiscoverUpdates → RequiredNotificationInterval); if you see no effect, log out and back in or reboot. That is KDE's only update notice, but it was not checked on every version. On GNOME the Software app has no configurable frequency: FAP silences its notice and uses its own. On XFCE, Cinnamon, MATE and LXQt, if dnfdragora-updater is installed, FAP changes its official key (update_interval, in minutes, in ~/.config/dnfdragora.yaml; applies at next login) and keeps a copy of the file for Undo. Without it, FAP uses its own notice. To go back to the Fedora default, use Undo on this same item.",
+    "atualizacoes-aviso": "This only changes WHEN the update icon appears; nothing is installed by itself and updates keep being released as usual. On the chosen days your own desktop's notifier (Discover on KDE, Software on GNOME, dnfdragora on XFCE, Cinnamon, MATE and LXQt) is started and shows its normal icon, with packages, Flatpaks and firmware. On the other days FAP keeps it off: that includes KDE's \"restart to apply updates\" notice, which also only appears on the chosen days. Opening the store or running dnf/flatpak stays free at any time. Less frequent notices mean you learn about security fixes later. FAP only touches notifiers it turned off itself (a marked file in ~/.config/autostart); if you already had your own file there, it is left alone. On GNOME the Software service is the same process as its window, so FAP does not stop it at the end of the day: it ends at the next logout. To go back to the Fedora default, use Undo on this item (the tweaks stay if you uninstall FAP; undo first).",
     "asus-energia": "asusd manages power profiles and can clash with power-profiles-daemon or tuned. The project guides disagree: one says to mask the external daemon, the other says to keep power-profiles-daemon instead of tuned. FAP does not touch this. If profiles look odd after installing, read the asus-linux.org guide for your case before switching. GPU switching is not configured here either (supergfxd is deprecated and Cardwire is experimental). Reboot after installing. Not tested on a real laptop 🔶.",
     "surface-kernel": "Swaps the kernel: kernel-surface becomes the default at boot, but the regular Fedora kernel stays installed and shows up in the GRUB menu if anything goes wrong. With Secure Boot on, FAP first installs the project key (surface-secureboot package): on reboot, on the blue MOK screen, choose Enroll MOK and type the password \"surface\"; without it the Surface kernel will not boot. Not tested on a real Surface 🔶.",
     "surface-secureboot": "With Secure Boot on, FAP installs the surface-secureboot package first, which requests enrolling the linux-surface project key. On reboot the blue MokManager screen appears: Enroll MOK → Continue → password \"surface\". If you miss that screen, uninstall and reinstall the package and reboot. Without enrolling the key the Surface kernel will not boot (the regular Fedora kernel stays in the GRUB menu). Not tested on a real Surface 🔶.",
@@ -167,7 +167,8 @@
     "autorizacao": "Authorization cancelled or denied.",
     "HELPER": "Could not remove FAP.",
     "SENHA_MOK": "The temporary password must be 8 to 16 letters and numbers.",
-    "PEDIDO_INVALIDO": "The request is not valid. Check for updates again."
+    "PEDIDO_INVALIDO": "The request is not valid. Check for updates again.",
+    "MOK_CHAVES": "Choose at least one key."
   },
   "origem": {
     "repo": "Vendor repository"
@@ -420,7 +421,7 @@
     "hw_nao_aplica_curto": "Not for this PC",
     "kernel_em_uso": "in use, protected",
     "dias": "{n} days",
-    "param_aviso_dias": "How often should Fedora tell you updates are available?",
+    "param_aviso_dias": "On which days of the month should Fedora tell you updates are available?",
     "modo_des": "Select to undo",
     "modo_des_dica": "Tick several items already applied and undo them all at once, with a single password.",
     "selecionar_des": "Tick to undo",
@@ -444,7 +445,10 @@
     "det_desc": "About",
     "det_config": "Setting",
     "det_repo": "Repository",
-    "det_consulta": "Check"
+    "det_consulta": "Check",
+    "dia_n": "Day {n}",
+    "aviso_dias_explica": "Choose on which days of the month your desktop's update icon (KDE, GNOME, XFCE and others) should show up. Tick 1 day to review once a month, or several for more frequent notices. On the other days the notifier stays off, but you are still free to open the store (Discover, Software) or update from the terminal (dnf, flatpak) whenever you like. Covers packages, Flatpaks and firmware.",
+    "aviso_dias_minimo": "Tick at least one day."
   },
   "sobre": {
     "o_que_e": "FAP is a local panel that installs, configures and maintains Fedora without you typing commands. Everything runs on your computer.",
@@ -474,7 +478,13 @@
     "des_pronto_guardou": "Your preferences and saved plans were kept; if you install FAP again, they come back.",
     "des_pode_fechar": "You can close this window now.",
     "agradecimentos": "Acknowledgements",
-    "agradecimentos_desc": "People who helped FAP 2.0 with ideas, suggestions, testing and feedback. Thank you!"
+    "agradecimentos_desc": "People who helped FAP 2.0 with ideas, suggestions, testing and feedback. Thank you!",
+    "des_avisos_titulo": "Update notices by day of the month",
+    "des_avisos_aviso": "FAP configured your desktop's update notices (a timer and files in ~/.config/autostart). If you uninstall without restoring, your desktop's notifier stays off on the days you did not choose and on only on the chosen ones, and there will be no Undo button any more.",
+    "des_avisos_restaurar": "Restore the Fedora default (removes FAP's files and timer)",
+    "des_avisos_manter": "Keep the settings made by FAP",
+    "des_pronto_avisos": "Update notices are back to the Fedora default.",
+    "des_pronto_avisos_mantidos": "Update notices stay as FAP configured them."
   },
   "avisos_curto": {
     "remover-arrasta-pacotes": "Pulls packages",
@@ -523,8 +533,8 @@
     },
     "req": {
       "kernel-assinado": {
-        "nome": "Signed kernel and modules",
-        "desc": "The kernel and modules must be signed by a known key. Fedora's kernel uses the Fedora Secure Boot CA."
+        "nome": "Signed kernel",
+        "desc": "The kernel must be signed by a well-known key. Fedora's kernel is signed by the Fedora Secure Boot CA."
       },
       "tpm": {
         "nome": "TPM 2.0",
@@ -553,10 +563,18 @@
       "bpf-lsm": {
         "nome": "BPF LSM active",
         "desc": "The BPF security module must be loaded."
+      },
+      "modulos-assinados": {
+        "nome": "Signed kernel modules",
+        "desc": "Every loaded module must carry a signature. Fedora kernel modules do; modules you build need a key."
+      },
+      "mok-conhecidas": {
+        "nome": "Only well-known MOK keys",
+        "desc": "Every enrolled MOK must be well known (Fedora, Microsoft…). A local key, such as the NVIDIA driver's, fails the computer."
       }
     },
     "como": {
-      "kernel-assinado": "FAP cannot confirm this. Use Fedora's kernel, without modules signed by your own keys.",
+      "kernel-assinado": "Use Fedora's kernel (kernel-core package), not a third-party or self-built kernel.",
       "tpm": "Enable TPM 2.0 (fTPM/PTT) in the BIOS.",
       "secure-boot": "Turn Secure Boot on in the BIOS.",
       "measured-boot": "Usually comes with TPM and Secure Boot on GRUB and systemd-boot. Nothing for FAP to do.",
@@ -564,7 +582,9 @@
       "lockdown": "FAP adds lockdown=integrity to the separate boot entry.",
       "kexec": "FAP already adds sysctl.kernel.kexec_load_disabled=1 to the separate boot entry.",
       "bpf-lsm": "On Fedora the BPF LSM is usually already active; if not, FAP adds it to the separate boot entry.",
-      "kernel-assinado-mok-local": "AMD and Intel GPUs use in-kernel drivers signed by Fedora and do not need the local key. Removing the key requires a reboot and confirmation on the firmware's blue screen (FAP cannot do that for you); without it the NVIDIA driver stops loading."
+      "modulos-assinados": "Unload or uninstall the unsigned modules (see the list of out-of-tree modules below).",
+      "mok-conhecidas": "See the keys in the \"MOK keys\" card on this screen.",
+      "mok-conhecidas-mok-local": "AMD and Intel GPUs use in-kernel drivers signed by Fedora and do not need the local key. Use the \"MOK keys\" card to see each key and request its removal; without the key, the proprietary NVIDIA driver stops loading."
     },
     "corrigir": "FAP adjustments for EAC",
     "corrigir_desc": "FAP creates the \"Fedora-EAC\" boot entry with what EAC needs (lockdown, IOMMU and kexec). Your normal boot is unchanged and everything can be undone here.",
@@ -585,7 +605,7 @@
     "veredito_hw": "This computer does not meet the EAC v2 hardware/firmware requirements: {lista}. That depends on the equipment and BIOS; FAP cannot fix it in software. The tweaks below will not make EAC work on their own.",
     "veredito_ok": "This computer meets every requirement FAP can check. That still does not guarantee a game will work.",
     "veredito_corrigivel": "Hardware and firmware look adequate. What is missing is Fedora configuration, which FAP does for you (reversibly) in the card beside.",
-    "mok_local": "Local (MOK) keys enrolled that EAC does not recognise: {qtd}. While they exist, EAC Linux v2 may refuse this computer.",
+    "mok_local": "Local (MOK) keys enrolled that EAC does not recognize: {qtd}. While they exist, EAC Linux v2 may refuse this computer. The \"MOK keys\" card shows each one and lets you remove them.",
     "sessao_titulo": "Easy Anti-Cheat Linux v2",
     "sessao_desc": "Everything about EAC is on a single screen: requirements, adjustments, undo and gaming tools.",
     "sessao_verificar": "Open EAC Linux v2",
@@ -613,7 +633,7 @@
     "mok_popup_1": "EAC Linux v2 only accepts well-known keys (Fedora, Microsoft and others on Epic's list). These were created on this computer or by third-party software.",
     "mok_popup_2": "Common examples: the NVIDIA driver key (akmods), VirtualBox, VMware, Ventoy and the virtual camera.",
     "mok_popup_lista": "{qtd} certificate(s), {distintas} different name(s):",
-    "mok_popup_honesto": "FAP does not remove keys for you. This is the rule Epic published; FAP has not yet confirmed in practice whether keeping only the NVIDIA driver key blocks EAC.",
+    "mok_popup_honesto": "To remove keys use the \"MOK keys\" card. This is the rule Epic published; FAP has not yet confirmed in practice whether keeping only the NVIDIA driver key blocks EAC.",
     "nao_garantia_2": "All-green results are not a compatibility certificate.",
     "nao_garantia_3": "EAC behaviour on Fedora has not been validated in practice yet.",
     "boot_titulo": "This boot",
@@ -649,7 +669,18 @@
     "verif_nao": "The Fedora-EAC entry does not exist.",
     "verif_ind": "Could not verify the entry.",
     "remover_entrada": "Remove the Fedora-EAC entry",
-    "remover_entrada_desc": "Removes only the \"Fedora-EAC\" boot entry (with its parameters) from the GRUB menu. Your kernels and the normal Fedora entry are untouched. Works even if FAP did not create the entry; if it does not exist, nothing happens."
+    "remover_entrada_desc": "Removes only the \"Fedora-EAC\" boot entry (with its parameters) from the GRUB menu. Your kernels and the normal Fedora entry are untouched. Works even if FAP did not create the entry; if it does not exist, nothing happens.",
+    "det": {
+      "sem-assinatura": "kernel is unsigned",
+      "nao-pe": "format not recognized",
+      "ilegivel": "could not be read",
+      "sem-imagem": "kernel image not found",
+      "sem-openssl": "openssl unavailable",
+      "sem-permissao": "no permission to read the kernel"
+    },
+    "mok_gerenciar": "Manage keys",
+    "det_modulos": "{n} (unsigned / loaded)",
+    "det_modulos_ok": "{n} loaded modules, all signed"
   },
   "requisitos": {
     "eac-tpm": "This computer does not meet the EAC TPM 2.0 requirement ({detalhe}). That is hardware/firmware: FAP cannot fix it in software. Look for fTPM (AMD) or PTT (Intel) in the BIOS; without it, applying these tweaks will not make EAC work.",
@@ -657,7 +688,7 @@
     "ntsync-kernel": "NTSYNC needs kernel 6.14 or newer, and this computer runs {kernel}. Update the kernel first.",
     "kvm-cpu": "This CPU does not show virtualization support (VT-x/AMD-V). Enable virtualization in the BIOS; without it QEMU/KVM will not work.",
     "virtualbox-secureboot": "With Secure Boot on, VirtualBox modules must be signed and enrolled (MOK) to load.",
-    "eac-mok-local": "{qtd} local (MOK) key(s) enrolled that EAC does not know. They keep this requirement from passing. FAP does not remove keys for you; see the list and explanation on the EAC screen.",
+    "eac-mok-local": "{qtd} local (MOK) key(s) enrolled that EAC does not know. They keep this requirement from passing. On the EAC screen FAP shows each key, explains the risk and lets you remove it (with a copy to restore).",
     "eac-modulo-externo": "Heads-up for EAC games: this item uses an out-of-kernel module that, with Secure Boot, is signed by a local key (MOK). While that key is enrolled, EAC Linux v2 will not accept this computer. AMD and Intel GPUs use in-kernel drivers and do not have this problem.",
     "chave-sera-criada": "Secure Boot is on: FAP will create the signing key together with this driver. After applying, open Advanced mode → Secure Boot and enroll the key in the firmware (needs a reboot). Without it the module will not load.",
     "chave-nao-cadastrada": "Secure Boot is on and the signing key is not enrolled in the firmware yet. Open Advanced mode → Secure Boot, enroll the key and reboot to confirm on the blue screen; without it the module will not load.",
@@ -930,5 +961,130 @@
     "usuario": "user account",
     "webapp": "web shortcut",
     "consulta": "read-only"
+  },
+  "mok": {
+    "titulo": "MOK keys (Secure Boot)",
+    "intro": "MOKs are extra keys the computer trusts besides the factory ones. Easy Anti-Cheat v2 only accepts well-known keys (Fedora, Microsoft and other distributions); any other key fails the computer. Here FAP shows what each key is and what happens if you remove it.",
+    "ilegivel": "FAP could not read the enrolled keys (the mokutil command did not answer). Without it FAP cannot show or remove keys.",
+    "sb_desligado": "Secure Boot is off. The keys stay enrolled, but EAC v2 requires Secure Boot to be on.",
+    "nenhuma": "No MOK keys enrolled.",
+    "resumo": "{total} key(s) enrolled: {conhecidas} well-known (FAP keeps them) and {outras} that EAC does not recognize.",
+    "classe": {
+      "conhecida": "Well-known key",
+      "modulos-local": "Local module key (akmods/DKMS)",
+      "ventoy": "Ventoy key",
+      "vmware": "VMware key",
+      "virtualbox": "VirtualBox key",
+      "terceiros": "Third-party key"
+    },
+    "perigo": {
+      "alto": "High risk if removed",
+      "medio": "Medium risk if removed",
+      "baixo": "Low risk if removed",
+      "nenhum": "No risk"
+    },
+    "badge_uso": "In use now",
+    "oque_curto": {
+      "conhecida": "Official key accepted by EAC. FAP never removes it.",
+      "modulos-local": "Created on this computer to sign drivers built here (NVIDIA, OBS virtual camera, VirtualBox…).",
+      "ventoy": "Lets Ventoy USB sticks boot with Secure Boot on.",
+      "vmware": "Signs the VMware modules (vmmon, vmnet).",
+      "virtualbox": "Signs the VirtualBox modules (vboxdrv…).",
+      "terceiros": "Not in the well-known list; enrolled by another program, USB stick or system."
+    },
+    "oque": {
+      "conhecida": "An official key from a Linux distribution or Microsoft. It is what lets the computer boot with Secure Boot on, and Easy Anti-Cheat recognizes it.",
+      "modulos-local": "Fedora does not ship drivers such as the proprietary NVIDIA one already signed. So the computer creates its own key (akmods/DKMS), builds the driver here and signs it with that key. For Secure Boot to accept those modules, the key was enrolled as a MOK. Linux trusts every MOK to verify modules, which is why EAC fails when it exists.",
+      "ventoy": "Ventoy is a tool to make multi-system installation USB sticks. To boot the stick with Secure Boot on, its key was enrolled as a MOK.",
+      "vmware": "VMware Workstation/Player builds kernel modules (vmmon, vmnet) and signs them with a key that was enrolled as a MOK.",
+      "virtualbox": "VirtualBox uses kernel modules (vboxdrv…) signed with a key that was enrolled as a MOK.",
+      "terceiros": "This key is not in the well-known list. It usually comes from a program, an installation USB stick or another system on the same computer."
+    },
+    "se_remover": "What happens if you remove it",
+    "risco": {
+      "modulos-local": "After the reboot, modules signed by this key no longer load with Secure Boot on. With the proprietary NVIDIA driver, the graphics card ends up without its driver (the screen still works, without acceleration) until you use the free driver (nouveau) or enroll a key again. Note: new akmods builds keep using the same key, so a rebuilt driver will not load either.",
+      "ventoy": "Ventoy USB sticks stop booting with Secure Boot on until you restore the key. The installed Fedora is not affected.",
+      "vmware": "The VMware modules stop loading with Secure Boot on and virtual machines will not start until you restore the key.",
+      "virtualbox": "The VirtualBox modules stop loading with Secure Boot on and virtual machines will not start until you restore the key.",
+      "terceiros": "It depends on who uses the key: programs, modules or another system signed by it may stop booting with Secure Boot on. Check the technical data and, if you do not know what it is, keep the key."
+    },
+    "risco_curto": {
+      "modulos-local": "Modules signed by it (e.g. the NVIDIA driver) stop loading.",
+      "ventoy": "Only affects Ventoy USB sticks.",
+      "vmware": "VMware virtual machines stop starting.",
+      "virtualbox": "VirtualBox virtual machines stop starting.",
+      "terceiros": "May affect a program or system that depends on it."
+    },
+    "em_uso": "In use now by: {lista}.",
+    "nvidia_instalado": "The proprietary NVIDIA driver is installed on this computer and depends on this key.",
+    "conhecida_manter": "FAP keeps this key and never removes it: without it the computer may stop booting with Secure Boot on.",
+    "det_titulo": "Key: {nome}",
+    "det_tecnico": "Certificate technical data",
+    "det_assunto": "Subject",
+    "det_emissor": "Issuer",
+    "det_validade": "Valid until",
+    "detalhes": "Details",
+    "sem_impressao": "The mokutil on this computer does not report key fingerprints; without them FAP cannot remove keys safely. Update the mokutil package.",
+    "explica_eac": "For EAC to accept the computer, only well-known keys may remain. FAP keeps a copy of every key it removes, so you can restore it whenever you want.",
+    "remover_btn": "Remove keys EAC does not recognize ({qtd})",
+    "so_conhecidas": "Only well-known keys are enrolled. Nothing to remove.",
+    "removidas_titulo": "Keys removed by FAP",
+    "removidas_desc": "FAP kept a copy of each one. Restoring enrolls the key again (it also needs a reboot and confirmation on the blue screen).",
+    "status": {
+      "removida": "Removed",
+      "aguardando-remocao": "Removal waiting for reboot",
+      "aguardando-restauracao": "Restore waiting for reboot"
+    },
+    "restaurar": "Restore",
+    "restaurar_todas": "Restore all",
+    "cancelar_pedidos": "Cancel pending requests",
+    "ver_passos": "Show the steps",
+    "passos_titulo": {
+      "remover": "Confirm on reboot",
+      "restaurar": "Confirm on reboot"
+    },
+    "passos_intro": {
+      "remover": "The request is registered in the firmware. The key only goes away after you confirm on the blue screen at the next reboot; no program can do that confirmation for you.",
+      "restaurar": "The request is registered in the firmware. The key only comes back after you confirm on the blue screen at the next reboot."
+    },
+    "passos": {
+      "remover": {
+        "1": "Save what is open and reboot the computer.",
+        "2": "On the blue screen (MOK manager) with the countdown, press any key to open \"Perform MOK management\".",
+        "3": "Choose \"Delete MOK\".",
+        "4": "Choose \"View key 0\" (and \"View key 1\"… if there are more) and check it is only the key you want to remove. Then choose \"Continue\".",
+        "5": "Answer \"Yes\" to \"Delete the key(s)?\" and type the temporary password you created in FAP.",
+        "6": "Choose \"Reboot\". Then come back to FAP: the EAC screen shows the result."
+      },
+      "restaurar": {
+        "1": "Save what is open and reboot the computer.",
+        "2": "On the blue screen (MOK manager) with the countdown, press any key to open \"Perform MOK management\".",
+        "3": "Choose \"Enroll MOK\".",
+        "4": "Choose \"View key 0\" and check the key. Then choose \"Continue\".",
+        "5": "Answer \"Yes\" to \"Enroll the key(s)?\" and type the temporary password you created in FAP.",
+        "6": "Choose \"Reboot\". Then come back to FAP: the EAC screen shows the result."
+      }
+    },
+    "passos_cancelar": "If you change your mind, just choose \"Continue boot\" on the blue screen (nothing changes) and use \"Cancel pending requests\" here in FAP.",
+    "senha_desc": "Create a temporary password (8 to 16 letters and numbers). You will type it only once, on the blue screen at the next reboot; afterwards you can forget it.",
+    "aceite": "I understand that modules tied to these keys (such as the NVIDIA driver) will stop loading.",
+    "alto_titulo": "Warning: high risk",
+    "alto_txt": "There are modules in use, or the proprietary NVIDIA driver installed, that depend on a selected key. If you remove it, they will not load after the reboot.",
+    "alto_nvidia": "People using the proprietary NVIDIA driver normally cannot play with EAC: the driver needs the local key. The safe path is to switch to the free driver first (undo the NVIDIA driver in the Video session) and only then remove the key.",
+    "abrir_video": "Open the Video session",
+    "remover_intro": "Choose the keys FAP will ask to remove. High-risk ones start unchecked.",
+    "remover_geral": "The removal only takes effect after you reboot and confirm on the firmware blue screen. Until then nothing changes on the computer.",
+    "remover_tpm": "Changing Secure Boot keys can change TPM measurements. If you use Windows with BitLocker or a TPM-bound encrypted Linux disk, the next boot may ask for the recovery key or passphrase: keep them at hand before continuing.",
+    "remover_backup": "FAP keeps a copy of each removed key's certificate (in /var/lib/fap) and lets you restore it. Uninstalling FAP does not delete these copies.",
+    "remover_titulo": "Remove MOK keys",
+    "remover_botao": "Request removal",
+    "remover_ok": "Request registered. Reboot and confirm to finish.",
+    "restaurar_titulo": "Restore MOK keys",
+    "restaurar_intro": "FAP will enroll these keys again, from the copy it kept:",
+    "restaurar_eac": "With these keys enrolled, EAC v2 fails this requirement again.",
+    "restaurar_pendente": "The removal has not been confirmed yet. FAP cancels the removal request instead of enrolling again.",
+    "restaurar_botao": "Request restore",
+    "restaurar_ok": "Request registered. Reboot and confirm to finish.",
+    "cancelar_ok": "Pending requests cancelled."
   }
 }
