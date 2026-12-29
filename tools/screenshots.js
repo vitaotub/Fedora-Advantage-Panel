@@ -14,7 +14,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   fs.mkdirSync(SAIDA, { recursive: true });
-  const srv = spawn('node', ['server.js'], { cwd: RAIZ, stdio: 'ignore', env: { ...process.env, FAP_DRYRUN: '1', FAP_DEMO: '1', FAP_DRYRUN_ATRASO: '400', FAP_PORT: String(PORTA),
+  const srv = spawn('node', ['server.js'], { cwd: RAIZ, stdio: 'ignore', env: { ...process.env, FAP_DRYRUN: '1', FAP_DEMO: '1', FAP_DEMO_MOK: '1', FAP_DRYRUN_ATRASO: '400', FAP_PORT: String(PORTA),
     FAP_STATE_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'fap-shots-')), FAP_OS_RELEASE: path.join(RAIZ, 'test/fixtures/os-release-fedora45') } });
   for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + '/api/sessao')).ok) break; } catch { /* aguarda */ } await esperar(200); }
   const sessao = await (await fetch(BASE + '/api/sessao')).json();
