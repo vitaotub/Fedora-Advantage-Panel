@@ -40,4 +40,22 @@ export function toast(texto, tom) {
   const el = h('div', { class: 'toast ' + (tom || ''), role: 'status' }, texto); document.body.appendChild(el);
   clearTimeout(temporizador); temporizador = setTimeout(() => el.remove(), tom === 'er' ? 7000 : 3800);
 }
+// Dias do mês em que o aviso de atualizações aparece (caixas de marcar). `.value` devolve "5,15,25" (só valores válidos, em ordem).
+export const DIAS_AVISO = [5, 10, 15, 20, 25];
+export function normalizarDias(v) {
+  const s = new Set(String(v ?? '').split(',').map(x => Number(x.trim())).filter(n => DIAS_AVISO.includes(n)));
+  return DIAS_AVISO.filter(d => s.has(d)).join(',');
+}
+export function seletorDias(inicial, aoMudar) {
+  const marcados = new Set(normalizarDias(inicial).split(',').filter(Boolean).map(Number));
+  const caixas = DIAS_AVISO.map(d => {
+    const c = h('input', { type: 'checkbox', checked: marcados.has(d), onchange: () => { c.checked ? marcados.add(d) : marcados.delete(d); if (aoMudar) aoMudar(el.value); } });
+    return h('label', { class: 'linha', style: 'gap:6px;align-items:center' }, c, h('span', null, t('avancado.dia_n', { n: d })));
+  });
+  const el = h('div', { style: 'display:flex;flex-direction:column;gap:10px' },
+    h('div', { style: 'display:flex;gap:14px;flex-wrap:wrap' }, caixas),
+    h('div', { class: 'mu', style: 'font-size:13px;line-height:1.45' }, t('avancado.aviso_dias_explica')));
+  Object.defineProperty(el, 'value', { get: () => DIAS_AVISO.filter(d => marcados.has(d)).join(',') });
+  return el;
+}
 export { limpar };
