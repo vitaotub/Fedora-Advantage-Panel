@@ -122,7 +122,7 @@ export function cardMok(est, recarregar) {
   if (est.semImpressao) corpo.append(aviso(t('mok.sem_impressao'), 'wn', 'alert'));
   if (removiveis.length) {
     corpo.append(aviso(t('mok.explica_eac'), 'info', 'info'),
-      botao(t('mok.remover_btn', { qtd: removiveis.length }), { classe: 'pri', icone: 'trash', onclick: () => abrirRemocao(est, recarregar) }));
+      botao(t('mok.remover_btn', { qtd: removiveis.length }), { classe: 'pri quebra', icone: 'trash', onclick: () => abrirRemocao(est, recarregar) }));
   } else if (est.chaves.length) corpo.append(aviso(t('mok.so_conhecidas'), 'ok', 'check'));
   if (est.backups.length) {
     const pend = est.backups.some(b => b.status.startsWith('aguardando'));
@@ -131,11 +131,11 @@ export function cardMok(est, recarregar) {
       h('div', { class: 'card itens' }, est.backups.map(b => h('div', { class: 'linha-ajuste' }, h('div', { class: 'corpo' },
         h('div', { class: 'nome' }, b.nome, badge(t('mok.status.' + b.status), b.status === 'removida' ? 'ok' : 'wn')),
         h('div', { class: 'desc' }, t('mok.classe.' + b.classe) + (b.quando ? ' · ' + new Date(b.quando).toLocaleDateString() : ''))),
-        b.status === 'aguardando-restauracao' ? null : botao(t('mok.restaurar'), { classe: 'sm', icone: 'undo', onclick: () => abrirRestauracao(est, [b.sha1], recarregar) })))),
+        b.status === 'aguardando-restauracao' ? null : botao(t('mok.restaurar'), { classe: 'sm quebra', icone: 'undo', onclick: () => abrirRestauracao(est, [b.sha1], recarregar) })))),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-        restauraveis.length > 1 && botao(t('mok.restaurar_todas'), { icone: 'undo', onclick: () => abrirRestauracao(est, restauraveis.map(b => b.sha1), recarregar) }),
-        pend && botao(t('mok.cancelar_pedidos'), { icone: 'x', onclick: () => cancelarPedidos(recarregar) }),
-        pend && botao(t('mok.ver_passos'), { icone: 'info', onclick: () => abrirPassos(est.backups.some(b => b.status === 'aguardando-restauracao') ? 'restaurar' : 'remover') })));
+        restauraveis.length > 1 && botao(t('mok.restaurar_todas'), { classe: 'quebra', icone: 'undo', onclick: () => abrirRestauracao(est, restauraveis.map(b => b.sha1), recarregar) }),
+        pend && botao(t('mok.cancelar_pedidos'), { classe: 'quebra', icone: 'x', onclick: () => cancelarPedidos(recarregar) }),
+        pend && botao(t('mok.ver_passos'), { classe: 'quebra', icone: 'info', onclick: () => abrirPassos(est.backups.some(b => b.status === 'aguardando-restauracao') ? 'restaurar' : 'remover') })));
   }
   return corpo;
 }

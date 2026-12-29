@@ -90,7 +90,7 @@ export async function renderEac(raiz) {
     h('h3', null, t('eac.corrigir')), h('p', { class: 'mu' }, t('eac.corrigir_desc')),
     h('div', { class: 'card itens' }, AJUSTES.map(linhaAjuste)),
     entradaIncerta && aviso(h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('span', null, t('eac.entrada_incerta')),
-      botao(t('eac.verificar_entrada'), { classe: 'sm', icone: 'shield', onclick: verificarEntrada })), 'info', 'info'),
+      botao(t('eac.verificar_entrada'), { classe: 'sm quebra', icone: 'shield', onclick: verificarEntrada })), 'info', 'info'),
     aviso(t('eac.entrada_atualizar'), 'info', 'info'),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
       botao(t('eac.aplicar_faltam'), { classe: 'pri', icone: 'shield', desativado: !faltam.length, onclick: () => rodar('aplicar', faltam) }),
