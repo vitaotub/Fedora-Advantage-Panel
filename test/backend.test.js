@@ -138,7 +138,7 @@ test('parser de lspci/lsusb', () => {
 const lerFix = mapa => f => (f in mapa ? mapa[f] : null);
 const ctrl = (s) => async (bin) => (s[bin] || { ok: false, saida: '', erro: '', codigo: -1 });
 const OK = { '/sys/class/tpm/tpm0/tpm_version_major': '2\n', '/sys/kernel/security/lockdown': 'none [integrity] confidentiality\n', '/sys/kernel/security/lsm': 'lockdown,capability,yama,selinux,bpf\n',
-  '/proc/sys/kernel/kexec_load_disabled': '1\n', '/proc/cmdline': 'BOOT_IMAGE=x quiet' };
+  '/proc/sys/kernel/kexec_load_disabled': '1\n', '/proc/cmdline': 'BOOT_IMAGE=x quiet iommu.passthrough=0' };
 test('EAC: todos os requisitos verdes quando o sistema atende', async () => {
   const r = await eac.verificar({ ler: lerFix(OK), existe: () => true, listar: () => ['0'],
     run: ctrl({ mokutil: { ok: true, saida: 'SecureBoot enabled\n', erro: '', codigo: 0 }, lsmod: { ok: true, saida: 'Module Size Used by\n', erro: '', codigo: 0 } }) });

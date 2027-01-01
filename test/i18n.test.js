@@ -90,9 +90,19 @@ test('rotas: idiomas, dicionário, preferências persistidas', async () => {
   assert.strictEqual((await req('GET', '/api/i18n/en')).corpo.geral.aplicar, 'Apply');
   assert.strictEqual((await req('GET', '/api/i18n/xx')).status, 404);
   const s = (await req('GET', '/api/sessao')).corpo;
-  assert.strictEqual(s.versao, '2.1.2'); assert.strictEqual(s.tema, 'escuro');
+  assert.strictEqual(s.versao, '2.1.3'); assert.strictEqual(s.tema, 'escuro');
   assert.strictEqual((await req('POST', '/api/preferencias', { idioma: 'en', tema: 'escuro' })).status, 200);
   assert.deepStrictEqual(await req('GET', '/api/sessao').then(r => [r.corpo.idioma, r.corpo.tema]), ['en', 'escuro']);
   assert.strictEqual((await req('POST', '/api/preferencias', { idioma: '../x' })).status, 400);
   assert.strictEqual((await req('POST', '/api/preferencias', { tema: 'roxo' })).status, 400);
+});
+
+test('variantes _sem_nv: existem nos dois idiomas e têm a chave base', () => {
+  const achatar = (o, p = '', out = {}) => { for (const [k, v] of Object.entries(o)) typeof v === 'object' && v ? achatar(v, p + k + '.', out) : (out[p + k] = v); return out; };
+  const fs = require('node:fs'), path = require('node:path');
+  const L = ['pt-BR', 'en'].map(l => achatar(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', l + '.json'), 'utf8'))));
+  const sem = Object.keys(L[0]).filter(k => k.endsWith('_sem_nv'));
+  assert.ok(sem.length >= 10);
+  for (const k of sem) { assert.ok(k in L[1], 'falta em en: ' + k); for (const l of L) assert.ok(k.slice(0, -7) in l, 'sem chave base: ' + k); }
+  assert.deepEqual(Object.keys(L[1]).filter(k => k.endsWith('_sem_nv')).sort(), sem.sort());
 });

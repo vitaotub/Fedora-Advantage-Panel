@@ -14,7 +14,7 @@ const ctx = { fedora: '45', usuario: 'vitor', atomic: false, params: { conexoes:
 test('sessões na ordem pedida e sem as removidas', () => {
   assert.deepStrictEqual(SESSOES, ['primeiros-passos', 'codecs', 'secureboot', 'eac', 'video', 'notebooks', 'dispositivos', 'desempenho', 'casa-escritorio', 'aplicativos', 'jogos', 'diagnostico', 'sobre']);
   assert.ok(!m.itens.some(i => ['criacao', 'desenvolvimento'].includes(i.sessao)));
-  assert.deepStrictEqual(m.itens.filter(i => i.sessao === 'eac').map(i => i.id).sort(), ['eac-entrada-boot', 'eac-kexec']);
+  assert.deepStrictEqual(m.itens.filter(i => i.sessao === 'eac').map(i => i.id).sort(), ['eac-entrada-boot', 'eac-entrada-padrao', 'eac-kexec']);
   assert.ok(m.itens.filter(i => i.sessao === 'casa-escritorio').every(i => i.categoria === 'compartilhamento'));
   for (const id of ['gimp', 'blender', 'vscode', 'obs-studio', 'qemu-kvm', 'keepassxc']) assert.strictEqual(m.mapa.get(id).sessao, 'aplicativos', id);
 });
@@ -500,4 +500,33 @@ test('desinstalar o FAP: restaura os avisos de atualização só no que o FAP cr
   assert.ok(inst.includes('--restaurar-avisos') && inst.includes('--manter-avisos') && inst.includes('AVISOS=manter; echo "Sem terminal'));
   const srv = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.ok(srv.includes("corpo.restaurarAvisos === true"));
+});
+
+test('EAC: entrada Fedora-EAC como padrão — passos do plano, helper sem entrada vinda do navegador, definir e restaurar com grubby simulado', () => {
+  const { planejar } = require('../lib/plano');
+  const ep = require('../lib/eac-padrao');
+  const m = require('../lib/manifesto').carregar();
+  const ctx = { fedora: 45, usuario: 'u', atomic: false, params: {}, rpms: new Set(), eac: { kernel: '6.19.1-300.fc45.x86_64', lsm: 'lockdown,bpf', cpu: 'amd', entradaExiste: false } };
+  const ap = planejar(m, ['eac-entrada-boot', 'eac-entrada-padrao'], 'aplicar', ctx);
+  assert.deepStrictEqual(ap.fases.map(f => f.id), ['eac-entrada-boot', 'eac-entrada-padrao']);
+  assert.deepStrictEqual(ap.fases[1].passos, [{ tipo: 'eac-padrao', modo: 'definir', como: 'root' }]);
+  assert.ok(ap.precisaRoot);
+  const ds = planejar(m, ['eac-entrada-padrao'], 'desfazer', ctx);
+  assert.deepStrictEqual(ds.fases[0].passos, [{ tipo: 'eac-padrao', modo: 'restaurar', como: 'root' }]);
+  // grubby simulado
+  const info = 'index=0\nkernel="/boot/vmlinuz-6.19.1"\ntitle="Fedora Linux (6.19.1) 45"\nindex=1\nkernel="/boot/vmlinuz-6.19.1"\ntitle="Fedora-EAC"\nindex=2\nkernel="/boot/vmlinuz-6.18.0"\ntitle="Fedora Linux (6.18.0) 45"\n';
+  const chamadas = [], arqs = {};
+  const run = argv => { chamadas.push(argv.join(' ')); if (argv[1] === '--info=ALL') return { ok: true, saida: info }; if (argv[1] === '--default-kernel') return { ok: true, saida: '/boot/vmlinuz-6.19.1\n' }; return { ok: true, saida: '' }; };
+  const io = { run, arquivo: '/x/ant.json', existe: f => f in arqs, gravar: (f, v) => { arqs[f] = v; }, ler: f => arqs[f], remover: f => { delete arqs[f]; } };
+  assert.equal(ep.definir(io).ok, true);
+  assert.ok(chamadas.includes('grubby --set-default-index=1'));
+  assert.equal(JSON.parse(arqs['/x/ant.json']).kernel, '/boot/vmlinuz-6.19.1');
+  ep.definir(io); assert.equal(JSON.parse(arqs['/x/ant.json']).kernel, '/boot/vmlinuz-6.19.1', 'segunda vez não perde o padrão original');
+  const r = ep.restaurar(io);   // com a Fedora-EAC ainda no menu: escolhe a entrada normal (index 0), nunca a Fedora-EAC
+  assert.equal(r.ok, true); assert.equal(r.index, 0); assert.ok(!('/x/ant.json' in arqs));
+  assert.equal(ep.restaurar(io).nada, true);
+  assert.equal(ep.definir({ ...io, run: argv => argv[1] === '--info=ALL' ? { ok: true, saida: 'index=0\nkernel="/boot/vmlinuz-6.19.1"\ntitle="Fedora"\n' } : { ok: true, saida: '' } }).motivo, 'sem-entrada');
+  // kernel guardado adulterado não vira argumento
+  arqs['/x/ant.json'] = JSON.stringify({ kernel: '/boot/vmlinuz-x; rm -rf /' }); chamadas.length = 0;
+  ep.restaurar(io); assert.deepStrictEqual(chamadas, []);
 });
