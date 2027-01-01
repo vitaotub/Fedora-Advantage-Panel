@@ -3,6 +3,11 @@
 Versionamento do FAP 2: **2.0.0** é a primeira versão; correções viram **2.0.1**, **2.0.2**…; recursos novos ou
 atualizações grandes viram **2.1.0**, **2.2.0**… e uma mudança de série vira **3.0.0**. Sem datas no número.
 
+## 2.1.4
+
+- **Secure Boot sem NVIDIA:** o card da tela inicial e a tela do Secure Boot deixam de falar de NVIDIA quando o hardware lido não tem placa NVIDIA (inclui máquina virtual, onde antes a detecção ficava "desconhecida" e mostrava o texto de NVIDIA). Sem NVIDIA e sem chave local, só o estado real do Secure Boot aparece; criar, cadastrar e reiniciar ficam recolhidos em "Avançado". Com NVIDIA, ou com chave já criada, nada muda.
+- **EAC:** as opções avançadas não listam mais "entrada de boot separada" e "entrada Fedora-EAC como padrão" (o "Corrigir tudo" já aplica as duas); ficam "Desfazer tudo do EAC" e "Remover a entrada Fedora-EAC".
+
 ## 2.1.3
 
 - **EAC: a entrada Fedora-EAC agora vira a entrada de boot padrão.** Em teste num notebook real (Fedora 45), o FAP mostrava 10/10 e a entrada Fedora-EAC existia, mas o launcher da Epic ainda mandou rodar `sudo grubby --update-kernel=ALL --args="lockdown=integrity iommu.passthrough=0 …"`. O launcher parece conferir a configuração do sistema (provavelmente a entrada padrão), não só o boot em execução; não confirmado. O "Corrigir tudo" agora cria a entrada Fedora-EAC com os parâmetros da Epic **e a define como padrão**, sem alterar as outras entradas. Desfazer devolve o padrão anterior. Novo item `eac-entrada-padrao`.

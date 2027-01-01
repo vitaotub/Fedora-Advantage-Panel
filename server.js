@@ -281,7 +281,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, await require('./lib/nvidia').estado(require('./lib/exec-seguro').rodarLeitura));
     }
     if (req.method === 'GET' && url === '/api/secureboot') {
-      return json(res, 200, DEMO ? DEMO.secureboot : await require('./lib/secureboot').estado());
+      return json(res, 200, DEMO ? (process.env.FAP_DEMO_SEM_CHAVE === '1' ? { ...DEMO.secureboot, chaveCriada: false, chaveCadastrada: false } : DEMO.secureboot) : await require('./lib/secureboot').estado());
     }
     if (post && url === '/api/secureboot/cadastrar') {
       const sb = require('./lib/secureboot');
