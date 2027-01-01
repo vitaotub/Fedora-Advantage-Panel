@@ -3,6 +3,14 @@
 Versionamento do FAP 2: **2.0.0** é a primeira versão; correções viram **2.0.1**, **2.0.2**…; recursos novos ou
 atualizações grandes viram **2.1.0**, **2.2.0**… e uma mudança de série vira **3.0.0**. Sem datas no número.
 
+## 2.1.3
+
+- **EAC: a entrada Fedora-EAC agora vira a entrada de boot padrão.** Em teste num notebook real (Fedora 45), o FAP mostrava 10/10 e a entrada Fedora-EAC existia, mas o launcher da Epic ainda mandou rodar `sudo grubby --update-kernel=ALL --args="lockdown=integrity iommu.passthrough=0 …"`. O launcher parece conferir a configuração do sistema (provavelmente a entrada padrão), não só o boot em execução; não confirmado. O "Corrigir tudo" agora cria a entrada Fedora-EAC com os parâmetros da Epic **e a define como padrão**, sem alterar as outras entradas. Desfazer devolve o padrão anterior. Novo item `eac-entrada-padrao`.
+- **EAC: o requisito de IOMMU agora exige `iommu.passthrough=0` explícito no boot**, como o launcher da Epic pede. Antes ele passava só por haver grupos de IOMMU e nenhum passthrough, o que explica o 10/10 enganoso.
+- **Tela do EAC reorganizada, mais simples:** um resumo no topo (X de 10, o que fazer e em que boot você está), requisitos em três grupos (Hardware e BIOS, Assinaturas e chaves, Parâmetros de boot) com os atendidos compactos e a explicação atrás de "O que é isso?", **um botão "Corrigir tudo"**, e o restante (ajustes individuais, remover a entrada, desfazer) em "Opções avançadas e desfazer". Chaves MOK e módulos externos ficam recolhidos quando não há problema. O banner vermelho de MOK foi removido por ser redundante.
+- **O FAP agora separa o hardware de vídeo em AMD/Intel, NVIDIA e híbrido.** Com certeza de que só há AMD/Intel (e nenhum driver NVIDIA instalado), **nenhum texto de NVIDIA aparece** nas telas do EAC e do Secure Boot (há variantes de texto "sem NVIDIA"). Com NVIDIA ou vídeo híbrido, a tela do EAC avisa que o Fedora não distribui driver NVIDIA com módulos assinados e abre uma janela só informativa (opções, prós e contras, riscos). **O FAP não instala kernel nem driver de outra distribuição.**
+- A detecção do item de entrada padrão usa o arquivo `/var/lib/fap/eac-padrao-anterior.json`, que guarda o padrão anterior para o desfazer.
+
 ## 2.1.2
 
 - **Verificação do EAC igual à do Bazzite (`ujust check-anticheat`):** kernel assinado (a assinatura de `/boot/vmlinuz-*` é lida de verdade), módulos assinados, TPM 2.0, Secure Boot, **só chaves MOK conhecidas** e boot medido, mais os parâmetros de boot que o FAP já checava (10 requisitos).
