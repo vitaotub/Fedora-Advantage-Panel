@@ -530,3 +530,29 @@ test('EAC: entrada Fedora-EAC como padrão — passos do plano, helper sem entra
   arqs['/x/ant.json'] = JSON.stringify({ kernel: '/boot/vmlinuz-x; rm -rf /' }); chamadas.length = 0;
   ep.restaurar(io); assert.deepStrictEqual(chamadas, []);
 });
+
+test('Desinstalar: remove só atalhos pessoais que são do FAP (Exec=fap e nome do FAP), inclusive link para o atalho do sistema', () => {
+  const at = require('../lib/atalhos-usuario'), fs = require('fs'), path = require('path');
+  const home = '/home/u';
+  const arq = {
+    '/home/u/Desktop/fap.desktop': '[Desktop Entry]\nName=Fedora Advantage Panel\nExec=fap\n',
+    '/home/u/.local/share/applications/fap.desktop': '[Desktop Entry]\nName=Fedora Advantage Panel\nExec=/usr/bin/fap --x\n',
+    '/home/u/Desktop/outro.desktop': '[Desktop Entry]\nName=Fedora Advantage Panel\nExec=fap\n',                 // nome de arquivo diferente fora da Área de Trabalho não conta; na Área de Trabalho conta
+    '/home/u/Desktop/steam.desktop': '[Desktop Entry]\nName=Steam\nExec=steam\n',
+    '/home/u/.config/autostart/fap.desktop': '[Desktop Entry]\nName=Meu programa\nExec=fap-outro\n',             // Exec diferente: fica
+  };
+  const links = { '/home/u/Desktop/fap-link.desktop': '/usr/share/applications/fap.desktop', '/home/u/Desktop/livro.desktop': '/home/u/livro.desktop' };
+  const io = {
+    listar: d => [...new Set([...Object.keys(arq), ...Object.keys(links)].filter(f => f.startsWith(d + '/')).map(f => f.slice(d.length + 1)))],
+    ler: f => arq[f] ?? null,
+    lstat: f => (f in arq || f in links) ? { isSymbolicLink: () => f in links } : null,
+    lerLink: f => links[f] ?? null,
+  };
+  const achados = at.acharAtalhos(home, io).sort();
+  assert.deepStrictEqual(achados, ['/home/u/.local/share/applications/fap.desktop', '/home/u/Desktop/fap-link.desktop', '/home/u/Desktop/fap.desktop', '/home/u/Desktop/outro.desktop'].sort());
+  const apagados = []; at.removerAtalhos(home, { ...io, rm: f => apagados.push(f) });
+  assert.equal(apagados.length, 4);
+  assert.ok(!apagados.some(f => /steam|autostart|livro/.test(f)));
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'install.sh'), 'utf8').includes('Atalho removido'));
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8').includes('removerAtalhos(os.homedir())'));
+});
