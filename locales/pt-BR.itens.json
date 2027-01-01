@@ -600,6 +600,10 @@
       "nome": "EAC: entrada de boot separada",
       "desc": "Cria no menu de boot a entrada \"Fedora-EAC\", com as proteções que o Easy Anti-Cheat pede. O seu boot normal não muda."
     },
+    "eac-entrada-padrao": {
+      "nome": "EAC: usar a entrada Fedora-EAC como padrão",
+      "desc": "Define a entrada \"Fedora-EAC\" como a entrada de boot padrão (as outras entradas continuam como estão, só deixam de ser a primeira escolha). O launcher da Epic confere a entrada padrão do sistema. Desfazer devolve o padrão anterior."
+    },
     "painel-sistema": {
       "nome": "Painel do sistema",
       "desc": ""

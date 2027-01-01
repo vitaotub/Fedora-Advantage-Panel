@@ -570,7 +570,8 @@
       },
       "mok-conhecidas": {
         "nome": "Only well-known MOK keys",
-        "desc": "Every enrolled MOK must be well known (Fedora, Microsoft…). A local key, such as the NVIDIA driver's, fails the computer."
+        "desc": "Every enrolled MOK must be well known (Fedora, Microsoft…). A local key, such as the NVIDIA driver's, fails the computer.",
+        "desc_sem_nv": "Every enrolled MOK must be well known (Fedora, Microsoft…). A local key, created on this computer to sign drivers, fails the computer."
       }
     },
     "como": {
@@ -578,17 +579,18 @@
       "tpm": "Enable TPM 2.0 (fTPM/PTT) in the BIOS.",
       "secure-boot": "Turn Secure Boot on in the BIOS.",
       "measured-boot": "Usually comes with TPM and Secure Boot on GRUB and systemd-boot. Nothing for FAP to do.",
-      "iommu": "Turn IOMMU (VT-d/AMD-Vi) on in the BIOS; FAP handles the kernel parameter in the separate entry.",
+      "iommu": "Turn IOMMU (VT-d/AMD-Vi) on in the BIOS if it is off. FAP adds iommu.passthrough=0 (and intel_iommu=on on Intel) to the separate boot entry or to all entries, as Epic asks.",
       "lockdown": "FAP adds lockdown=integrity to the separate boot entry.",
       "kexec": "FAP already adds sysctl.kernel.kexec_load_disabled=1 to the separate boot entry.",
       "bpf-lsm": "On Fedora the BPF LSM is usually already active; if not, FAP adds it to the separate boot entry.",
       "modulos-assinados": "Unload or uninstall the unsigned modules (see the list of out-of-tree modules below).",
       "mok-conhecidas": "See the keys in the \"MOK keys\" card on this screen.",
-      "mok-conhecidas-mok-local": "AMD and Intel GPUs use in-kernel drivers signed by Fedora and do not need the local key. Use the \"MOK keys\" card to see each key and request its removal; without the key, the proprietary NVIDIA driver stops loading."
+      "mok-conhecidas-mok-local": "AMD and Intel GPUs use in-kernel drivers signed by Fedora and do not need the local key. Use the \"MOK keys\" card to see each key and request its removal; without the key, the proprietary NVIDIA driver stops loading.",
+      "mok-conhecidas-mok-local_sem_nv": "AMD and Intel GPUs use in-kernel drivers signed by Fedora and do not need a local key. Use the \"MOK keys\" card to see each key and request its removal; without the key, drivers built here (network, virtual camera, VirtualBox…) stop loading."
     },
     "corrigir": "FAP adjustments for EAC",
-    "corrigir_desc": "FAP creates the \"Fedora-EAC\" boot entry with what EAC needs (lockdown, IOMMU and kexec). Your normal boot is unchanged and everything can be undone here.",
-    "entrada_atualizar": "To play with EAC, pick the Fedora-EAC entry in the boot menu.",
+    "corrigir_desc": "FAP creates the \"Fedora-EAC\" boot entry with the parameters Epic asks for (lockdown, IOMMU without passthrough and kexec disabled) and makes it the default entry. The other Fedora entries are not changed. After applying, reboot. Everything can be undone here.",
+    "entrada_atualizar": "After the reboot the computer already starts from the Fedora-EAC entry (it is the default). The other entries stay in the GRUB menu.",
     "aplicar": "Add fixes to the plan",
     "modulos": "External modules",
     "modulos_indisponivel": "Could not list modules.",
@@ -640,8 +642,8 @@
     "boot_via": "Started from the Fedora-EAC entry",
     "boot_normal": "Regular Fedora entry",
     "boot_via_txt": "This computer was started from the Fedora-EAC entry: the security parameters EAC asks for are in the kernel running right now.",
-    "boot_normal_existe": "The Fedora-EAC entry exists, but this boot used the regular entry. To play with EAC, reboot and pick Fedora-EAC in the GRUB menu.",
-    "boot_normal_txt": "This boot used the regular Fedora entry, without the EAC parameters. Apply the fix below, reboot and pick Fedora-EAC in the GRUB menu.",
+    "boot_normal_existe": "The Fedora-EAC entry exists, but this boot was made from another entry. Reboot and let GRUB pick the default (Fedora-EAC); if it is not the default, apply \"make the Fedora-EAC entry the default\" in the advanced options.",
+    "boot_normal_txt": "This boot came from the normal Fedora entry, without the EAC parameters. Use \"Fix everything\" and reboot: the computer will start from the Fedora-EAC entry.",
     "boot_ver": "See this boot's parameters",
     "boot_ativo": "in effect",
     "boot_inativo": "not in effect",
@@ -676,11 +678,46 @@
       "ilegivel": "could not be read",
       "sem-imagem": "kernel image not found",
       "sem-openssl": "openssl unavailable",
-      "sem-permissao": "no permission to read the kernel"
+      "sem-permissao": "no permission to read the kernel",
+      "sem-parametro-iommu": "iommu.passthrough=0 is missing at boot"
     },
     "mok_gerenciar": "Manage keys",
     "det_modulos": "{n} (unsigned / loaded)",
-    "det_modulos_ok": "{n} loaded modules, all signed"
+    "det_modulos_ok": "{n} loaded modules, all signed",
+    "mok_popup_2_sem_nv": "Common examples: VirtualBox, VMware, Ventoy, the virtual camera and network drivers built on the computer.",
+    "veredito_mok": "Hardware and Fedora are almost ready. Only a local key (MOK) that EAC does not recognise is left; see \"MOK keys\" below.",
+    "veredito_corrigivel_curto": "The hardware looks adequate. What is missing is Fedora configuration, and FAP does it for you (reversible) with the \"Fix everything\" button below.",
+    "nao_garantia_curta": "FAP checks and prepares the computer but does not guarantee the game will work: all green is not a compatibility certificate.",
+    "corrigir_tudo": "Fix everything",
+    "corrigir_feito": "Already applied",
+    "avancado": "Advanced options and undo",
+    "o_que_e": "What is this?",
+    "grupo_hw": "Hardware and BIOS",
+    "grupo_assin": "Signatures and keys",
+    "grupo_boot": "Boot parameters (FAP fixes these)",
+    "mok_secao": "MOK keys (view, remove, restore)",
+    "nv_titulo": "NVIDIA card detected",
+    "nv_aviso": "Fedora does not currently ship an NVIDIA driver with signed modules. So nothing FAP or you do here fixes EAC's signature requirements while the proprietary driver is in use.",
+    "nv_titulo_hib": "Hybrid graphics detected (NVIDIA + AMD/Intel)",
+    "nv_aviso_hib": "This computer has two graphics cards, so the NVIDIA steps appear along with the others. Fedora does not currently ship an NVIDIA driver with signed modules, so the proprietary driver blocks EAC's signature requirements.",
+    "nv_botao": "See information, options and risks",
+    "nv_popup_titulo": "NVIDIA and Easy Anti-Cheat on Fedora",
+    "nv_popup_1": "This screen is informational only: FAP does not install a kernel or driver from here.",
+    "nv_hib_titulo": "Why does NVIDIA show up next to the integrated GPU?",
+    "nv_hib_txt": "On hybrid laptops the integrated GPU (AMD/Intel) draws the screen and NVIDIA is used on demand (PRIME). Fedora recommends installing the NVIDIA driver from RPM Fusion and choosing, per program, which GPU to use. Since the proprietary NVIDIA driver is built on the computer and signed with a local key, it hits the same EAC problem.",
+    "nv_pq_titulo": "Why EAC fails",
+    "nv_pq_txt": "The proprietary NVIDIA driver does not come signed by Fedora. The computer builds it and signs it with a local key (MOK). EAC Linux v2 only accepts well-known keys and signed modules, so the local key fails the computer.",
+    "nv_op_titulo": "Options (pros and cons)",
+    "nv_op_a": "Play the protected title on another system",
+    "nv_op_a_txt": "Pro: no risk to Fedora. Con: needs another system (for example, Windows).",
+    "nv_op_b": "Hybrid: use only the integrated GPU",
+    "nv_op_b_txt": "Pro: without the proprietary NVIDIA driver the key requirement may pass. Con: much lower performance, and the BIOS must allow turning NVIDIA off.",
+    "nv_op_c": "Free driver (nouveau)",
+    "nv_op_c_txt": "Pro: signed by Fedora. Con: much lower gaming performance and limited support for new cards.",
+    "nv_op_d": "Wait for Fedora or NVIDIA to ship signed modules",
+    "nv_op_d_txt": "Pro: it is the right fix when it exists. Con: no timeline.",
+    "nv_kernel": "There is an advanced alternative: using the kernel and drivers already signed by other distributions (such as Bazzite). FAP does not do this: it requires freezing kernel updates, mixes packages from different systems and can break Fedora. Not recommended.",
+    "nv_honesto": "This reflects what we know today and has not been validated in practice on Fedora. Check official sources before deciding."
   },
   "requisitos": {
     "eac-tpm": "This computer does not meet the EAC TPM 2.0 requirement ({detalhe}). That is hardware/firmware: FAP cannot fix it in software. Look for fTPM (AMD) or PTT (Intel) in the BIOS; without it, applying these tweaks will not make EAC work.",
@@ -776,7 +813,10 @@
     "diag": "What FAP read (for diagnostics)",
     "auto_aviso": "FAP will ask for your password once to check whether the Secure Boot key is already enrolled.",
     "intro_mais": "Why this is needed",
-    "intro_mais_txt": "Linux only loads signed modules when Secure Boot is on. This driver is built on your computer, so the signature must come from a key created here and trusted by the firmware."
+    "intro_mais_txt": "Linux only loads signed modules when Secure Boot is on. This driver is built on your computer, so the signature must come from a key created here and trusted by the firmware.",
+    "intro_sem_nv": "With Secure Boot on, drivers built on your computer (network, virtual camera, VirtualBox…) only load if signed by a key of yours enrolled in the firmware. On AMD/Intel most computers do not need this. Three steps: create the key, enroll it and reboot.",
+    "intro_mais_txt_sem_nv": "Linux only loads signed modules when Secure Boot is on. Out-of-kernel drivers are built on your computer, so the signature must come from a key created here and trusted by the firmware.",
+    "eac_sem_nv": "Heads-up for EAC games: this key is local, and EAC Linux v2 only accepts well-known keys. If you do not need drivers built here, it is better not to create this key."
   },
   "nvidia": {
     "fluxo": "NVIDIA step by step (follow this order):",
@@ -990,7 +1030,8 @@
       "ventoy": "Lets Ventoy USB sticks boot with Secure Boot on.",
       "vmware": "Signs the VMware modules (vmmon, vmnet).",
       "virtualbox": "Signs the VirtualBox modules (vboxdrv…).",
-      "terceiros": "Not in the well-known list; enrolled by another program, USB stick or system."
+      "terceiros": "Not in the well-known list; enrolled by another program, USB stick or system.",
+      "modulos-local_sem_nv": "Created on this computer to sign drivers built here (OBS virtual camera, VirtualBox, network drivers…)."
     },
     "oque": {
       "conhecida": "An official key from a Linux distribution or Microsoft. It is what lets the computer boot with Secure Boot on, and Easy Anti-Cheat recognizes it.",
@@ -998,7 +1039,8 @@
       "ventoy": "Ventoy is a tool to make multi-system installation USB sticks. To boot the stick with Secure Boot on, its key was enrolled as a MOK.",
       "vmware": "VMware Workstation/Player builds kernel modules (vmmon, vmnet) and signs them with a key that was enrolled as a MOK.",
       "virtualbox": "VirtualBox uses kernel modules (vboxdrv…) signed with a key that was enrolled as a MOK.",
-      "terceiros": "This key is not in the well-known list. It usually comes from a program, an installation USB stick or another system on the same computer."
+      "terceiros": "This key is not in the well-known list. It usually comes from a program, an installation USB stick or another system on the same computer.",
+      "modulos-local_sem_nv": "Fedora does not ship some out-of-kernel drivers (such as VirtualBox or the virtual camera) already signed. So the computer creates its own key (akmods/DKMS), builds the driver here and signs it with that key. For Secure Boot to accept those modules, the key was enrolled as a MOK. Linux trusts every MOK to verify modules, which is why EAC fails when it exists."
     },
     "se_remover": "What happens if you remove it",
     "risco": {
@@ -1006,14 +1048,16 @@
       "ventoy": "Ventoy USB sticks stop booting with Secure Boot on until you restore the key. The installed Fedora is not affected.",
       "vmware": "The VMware modules stop loading with Secure Boot on and virtual machines will not start until you restore the key.",
       "virtualbox": "The VirtualBox modules stop loading with Secure Boot on and virtual machines will not start until you restore the key.",
-      "terceiros": "It depends on who uses the key: programs, modules or another system signed by it may stop booting with Secure Boot on. Check the technical data and, if you do not know what it is, keep the key."
+      "terceiros": "It depends on who uses the key: programs, modules or another system signed by it may stop booting with Secure Boot on. Check the technical data and, if you do not know what it is, keep the key.",
+      "modulos-local_sem_nv": "After the reboot, modules signed by this key no longer load with Secure Boot on (for example VirtualBox or the virtual camera) until you enroll a key again. New akmods builds keep using the same key, so a rebuilt driver will not load either."
     },
     "risco_curto": {
       "modulos-local": "Modules signed by it (e.g. the NVIDIA driver) stop loading.",
       "ventoy": "Only affects Ventoy USB sticks.",
       "vmware": "VMware virtual machines stop starting.",
       "virtualbox": "VirtualBox virtual machines stop starting.",
-      "terceiros": "May affect a program or system that depends on it."
+      "terceiros": "May affect a program or system that depends on it.",
+      "modulos-local_sem_nv": "Modules signed by it (e.g. VirtualBox, virtual camera) stop loading."
     },
     "em_uso": "In use now by: {lista}.",
     "nvidia_instalado": "The proprietary NVIDIA driver is installed on this computer and depends on this key.",
@@ -1085,6 +1129,8 @@
     "restaurar_pendente": "The removal has not been confirmed yet. FAP cancels the removal request instead of enrolling again.",
     "restaurar_botao": "Request restore",
     "restaurar_ok": "Request registered. Reboot and confirm to finish.",
-    "cancelar_ok": "Pending requests cancelled."
+    "cancelar_ok": "Pending requests cancelled.",
+    "aceite_sem_nv": "I understand that modules tied to these keys will stop loading.",
+    "alto_txt_sem_nv": "There are modules in use that depend on a selected key. If you remove it, they will not load after the reboot."
   }
 }

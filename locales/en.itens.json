@@ -600,6 +600,10 @@
       "nome": "EAC: separate boot entry",
       "desc": "Creates the \"Fedora-EAC\" entry in the boot menu, with the protections Easy Anti-Cheat asks for. Your normal boot is unchanged."
     },
+    "eac-entrada-padrao": {
+      "nome": "EAC: make the Fedora-EAC entry the default",
+      "desc": "Makes the \"Fedora-EAC\" entry the default boot entry (the other entries stay as they are, they just stop being the first choice). The Epic launcher checks the system default entry. Undo restores the previous default."
+    },
     "painel-sistema": {
       "nome": "System panel",
       "desc": ""

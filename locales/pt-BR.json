@@ -570,7 +570,8 @@
       },
       "mok-conhecidas": {
         "nome": "Só chaves MOK conhecidas",
-        "desc": "Toda chave MOK cadastrada precisa ser conhecida (Fedora, Microsoft…). Uma chave local, como a do driver NVIDIA, reprova o computador."
+        "desc": "Toda chave MOK cadastrada precisa ser conhecida (Fedora, Microsoft…). Uma chave local, como a do driver NVIDIA, reprova o computador.",
+        "desc_sem_nv": "Toda chave MOK cadastrada precisa ser conhecida (Fedora, Microsoft…). Uma chave local, criada neste computador para assinar drivers, reprova o computador."
       }
     },
     "como": {
@@ -578,17 +579,18 @@
       "tpm": "Ative o TPM 2.0 (fTPM/PTT) na BIOS.",
       "secure-boot": "Ligue o Secure Boot na BIOS.",
       "measured-boot": "Costuma vir junto com TPM e Secure Boot em GRUB e systemd-boot. Nada a fazer pelo FAP.",
-      "iommu": "Ligue o IOMMU (VT-d/AMD-Vi) na BIOS; o FAP cuida do parâmetro do kernel na entrada separada.",
+      "iommu": "Ligue o IOMMU (VT-d/AMD-Vi) na BIOS, se estiver desligado. O FAP coloca iommu.passthrough=0 (e intel_iommu=on na Intel) na entrada de boot separada ou em todas as entradas, como a Epic pede.",
       "lockdown": "O FAP adiciona lockdown=integrity na entrada de boot separada.",
       "kexec": "O FAP já inclui sysctl.kernel.kexec_load_disabled=1 na entrada de boot separada.",
       "bpf-lsm": "No Fedora o BPF LSM costuma já vir ativo; se não vier, o FAP o adiciona na entrada de boot separada.",
       "modulos-assinados": "Descarregue ou desinstale os módulos sem assinatura (veja a lista de módulos de fora do kernel abaixo).",
       "mok-conhecidas": "Veja as chaves no cartão \"Chaves MOK\" desta tela.",
-      "mok-conhecidas-mok-local": "Placas AMD e Intel usam drivers do próprio kernel, assinados pelo Fedora, e dispensam a chave local. Use o cartão \"Chaves MOK\" para ver cada chave e pedir a remoção; sem a chave, o driver NVIDIA proprietário deixa de carregar."
+      "mok-conhecidas-mok-local": "Placas AMD e Intel usam drivers do próprio kernel, assinados pelo Fedora, e dispensam a chave local. Use o cartão \"Chaves MOK\" para ver cada chave e pedir a remoção; sem a chave, o driver NVIDIA proprietário deixa de carregar.",
+      "mok-conhecidas-mok-local_sem_nv": "Placas AMD e Intel usam drivers do próprio kernel, assinados pelo Fedora, e dispensam chave local. Use o cartão \"Chaves MOK\" para ver cada chave e pedir a remoção; sem a chave, drivers compilados aqui (rede, câmera virtual, VirtualBox…) deixam de carregar."
     },
     "corrigir": "Ajustes do FAP para o EAC",
-    "corrigir_desc": "O FAP cria a entrada de boot \"Fedora-EAC\" com o que o EAC precisa (lockdown, IOMMU e kexec). Seu boot normal não muda e tudo pode ser desfeito aqui.",
-    "entrada_atualizar": "Para jogar com EAC, escolha a entrada Fedora-EAC no menu de boot.",
+    "corrigir_desc": "O FAP cria a entrada de boot \"Fedora-EAC\" com os parâmetros que a Epic pede (lockdown, IOMMU sem passthrough e kexec desabilitado) e a define como entrada padrão. As outras entradas do Fedora não são alteradas. Depois de aplicar, reinicie. Tudo pode ser desfeito aqui.",
+    "entrada_atualizar": "Depois de reiniciar, o computador já inicia pela entrada Fedora-EAC (ela é a padrão). As demais entradas continuam no menu do GRUB.",
     "aplicar": "Adicionar correções ao plano",
     "modulos": "Módulos externos",
     "modulos_indisponivel": "Não foi possível listar os módulos.",
@@ -640,8 +642,8 @@
     "boot_via": "Iniciado pela entrada Fedora-EAC",
     "boot_normal": "Entrada normal do Fedora",
     "boot_via_txt": "Este computador foi ligado pela entrada Fedora-EAC: os parâmetros de segurança que o EAC pede estão no kernel que está rodando agora.",
-    "boot_normal_existe": "A entrada Fedora-EAC existe, mas este boot foi feito pela entrada normal. Para jogar com o EAC, reinicie e escolha Fedora-EAC no menu do GRUB.",
-    "boot_normal_txt": "Este boot foi feito pela entrada normal do Fedora, sem os parâmetros do EAC. Aplique o ajuste abaixo, reinicie e escolha Fedora-EAC no menu do GRUB.",
+    "boot_normal_existe": "A entrada Fedora-EAC existe, mas este boot foi feito por outra entrada. Reinicie e deixe o GRUB escolher a padrão (Fedora-EAC); se ela não for a padrão, aplique o ajuste \"usar a entrada Fedora-EAC como padrão\" nas opções avançadas.",
+    "boot_normal_txt": "Este boot foi feito pela entrada normal do Fedora, sem os parâmetros do EAC. Use \"Corrigir tudo\" e reinicie: o computador passa a iniciar pela entrada Fedora-EAC.",
     "boot_ver": "Ver parâmetros deste boot",
     "boot_ativo": "valendo agora",
     "boot_inativo": "não está valendo",
@@ -676,11 +678,46 @@
       "ilegivel": "não foi possível ler",
       "sem-imagem": "imagem do kernel não encontrada",
       "sem-openssl": "openssl indisponível",
-      "sem-permissao": "sem permissão para ler o kernel"
+      "sem-permissao": "sem permissão para ler o kernel",
+      "sem-parametro-iommu": "falta iommu.passthrough=0 no boot"
     },
     "mok_gerenciar": "Gerenciar chaves",
     "det_modulos": "{n} (sem assinatura / carregados)",
-    "det_modulos_ok": "{n} módulos carregados, todos assinados"
+    "det_modulos_ok": "{n} módulos carregados, todos assinados",
+    "mok_popup_2_sem_nv": "Exemplos comuns: VirtualBox, VMware, Ventoy, câmera virtual e drivers de rede compilados no computador.",
+    "veredito_mok": "O hardware e o Fedora estão quase prontos. Falta só uma chave local (MOK) que o EAC não reconhece; veja \"Chaves MOK\" mais abaixo.",
+    "veredito_corrigivel_curto": "O hardware parece adequado. O que falta é configuração do Fedora, e o FAP faz isso por você (reversível) com o botão \"Corrigir tudo\" abaixo.",
+    "nao_garantia_curta": "O FAP verifica e prepara o computador, mas não garante que o jogo vai funcionar: tudo verde não é um certificado de compatibilidade.",
+    "corrigir_tudo": "Corrigir tudo",
+    "corrigir_feito": "Já aplicado",
+    "avancado": "Opções avançadas e desfazer",
+    "o_que_e": "O que é isso?",
+    "grupo_hw": "Hardware e BIOS",
+    "grupo_assin": "Assinaturas e chaves",
+    "grupo_boot": "Parâmetros de boot (o FAP corrige)",
+    "mok_secao": "Chaves MOK (ver, remover, restaurar)",
+    "nv_titulo": "Placa NVIDIA detectada",
+    "nv_aviso": "Hoje o Fedora não distribui driver NVIDIA com módulos assinados. Por isso, nada que o FAP ou você faça aqui resolve os requisitos de assinatura do EAC enquanto o driver proprietário estiver em uso.",
+    "nv_titulo_hib": "Vídeo híbrido detectado (NVIDIA + AMD/Intel)",
+    "nv_aviso_hib": "Este computador tem duas placas de vídeo, por isso as etapas de NVIDIA aparecem junto com as demais. O Fedora hoje não distribui driver NVIDIA com módulos assinados, então o driver proprietário impede os requisitos de assinatura do EAC.",
+    "nv_botao": "Ver informações, opções e riscos",
+    "nv_popup_titulo": "NVIDIA e Easy Anti-Cheat no Fedora",
+    "nv_popup_1": "Esta tela é só informativa: o FAP não instala kernel nem driver por aqui.",
+    "nv_hib_titulo": "Por que aparece NVIDIA junto com a placa integrada?",
+    "nv_hib_txt": "Em notebooks híbridos a placa integrada (AMD/Intel) desenha a tela e a NVIDIA é usada sob demanda (PRIME). O Fedora recomenda instalar o driver da NVIDIA pelo RPM Fusion e escolher, por programa, qual placa usar. Como o driver NVIDIA proprietário é compilado no computador e assinado com uma chave local, ele cai no mesmo problema do EAC.",
+    "nv_pq_titulo": "Por que o EAC reprova",
+    "nv_pq_txt": "O driver NVIDIA proprietário não vem assinado pelo Fedora. O computador compila o driver e o assina com uma chave local (MOK). O EAC Linux v2 só aceita chaves conhecidas e módulos assinados, então a chave local reprova o computador.",
+    "nv_op_titulo": "Opções (com prós e contras)",
+    "nv_op_a": "Jogar o título protegido em outro sistema",
+    "nv_op_a_txt": "Pró: sem risco para o Fedora. Contra: exige outro sistema (por exemplo, Windows).",
+    "nv_op_b": "Híbrido: usar só a placa integrada",
+    "nv_op_b_txt": "Pró: sem driver NVIDIA proprietário, o requisito de chaves pode passar. Contra: desempenho bem menor e depende de a BIOS permitir desligar a NVIDIA.",
+    "nv_op_c": "Driver livre (nouveau)",
+    "nv_op_c_txt": "Pró: assinado pelo Fedora. Contra: desempenho muito inferior em jogos e suporte limitado a placas novas.",
+    "nv_op_d": "Esperar o Fedora ou a NVIDIA distribuírem módulos assinados",
+    "nv_op_d_txt": "Pró: é a solução correta quando existir. Contra: não há prazo.",
+    "nv_kernel": "Existe uma alternativa avançada: usar o kernel e os drivers já assinados de outras distribuições (como o Bazzite). O FAP não faz isso: exige travar as atualizações do kernel, mistura pacotes de sistemas diferentes e pode quebrar o Fedora. Não é recomendado.",
+    "nv_honesto": "Isto reflete o que sabemos hoje e não foi validado na prática no Fedora. Confira as fontes oficiais antes de decidir."
   },
   "requisitos": {
     "eac-tpm": "Este computador não atende ao requisito de TPM 2.0 do EAC ({detalhe}). Isso é hardware/firmware: o FAP não consegue corrigir por software. Veja na BIOS se há fTPM (AMD) ou PTT (Intel); sem isso, aplicar estes ajustes não fará o EAC funcionar.",
@@ -776,7 +813,10 @@
     "diag": "O que o FAP leu (para diagnóstico)",
     "auto_aviso": "O FAP vai pedir a sua senha uma vez para conferir se a chave do Secure Boot já está cadastrada.",
     "intro_mais": "Por que isso é preciso",
-    "intro_mais_txt": "O Linux só carrega módulos assinados quando o Secure Boot está ligado. Esse driver é compilado no seu computador, então a assinatura precisa ser de uma chave criada aqui e confiada pelo firmware."
+    "intro_mais_txt": "O Linux só carrega módulos assinados quando o Secure Boot está ligado. Esse driver é compilado no seu computador, então a assinatura precisa ser de uma chave criada aqui e confiada pelo firmware.",
+    "intro_sem_nv": "Com o Secure Boot ligado, drivers compilados no seu computador (rede, câmera virtual, VirtualBox…) só carregam se tiverem uma assinatura sua, cadastrada no firmware. No AMD/Intel, a maioria dos computadores não precisa disso. Três passos: criar a chave, cadastrar e reiniciar.",
+    "intro_mais_txt_sem_nv": "O Linux só carrega módulos assinados quando o Secure Boot está ligado. Drivers de fora do kernel são compilados no seu computador, então a assinatura precisa ser de uma chave criada aqui e confiada pelo firmware.",
+    "eac_sem_nv": "Atenção para jogos com EAC: essa chave é local, e o EAC Linux v2 só aceita chaves conhecidas. Se você não precisa de drivers compilados aqui, é melhor não criar essa chave."
   },
   "nvidia": {
     "fluxo": "Passo a passo da NVIDIA (siga esta ordem):",
@@ -990,7 +1030,8 @@
       "ventoy": "Permite iniciar pendrives Ventoy com o Secure Boot ligado.",
       "vmware": "Assina os módulos do VMware (vmmon, vmnet).",
       "virtualbox": "Assina os módulos do VirtualBox (vboxdrv…).",
-      "terceiros": "Não está na lista de chaves conhecidas; foi cadastrada por outro programa, pendrive ou sistema."
+      "terceiros": "Não está na lista de chaves conhecidas; foi cadastrada por outro programa, pendrive ou sistema.",
+      "modulos-local_sem_nv": "Criada neste computador para assinar drivers compilados aqui (câmera virtual do OBS, VirtualBox, drivers de rede…)."
     },
     "oque": {
       "conhecida": "É uma chave oficial de uma distribuição Linux ou da Microsoft. É ela que deixa o computador iniciar com o Secure Boot ligado, e o Easy Anti-Cheat a reconhece.",
@@ -998,7 +1039,8 @@
       "ventoy": "O Ventoy é um programa para criar pendrives de instalação com vários sistemas. Para iniciar o pendrive com o Secure Boot ligado, a chave dele foi cadastrada como MOK.",
       "vmware": "O VMware Workstation/Player compila módulos de kernel (vmmon, vmnet) e os assina com uma chave que foi cadastrada como MOK.",
       "virtualbox": "O VirtualBox usa módulos de kernel (vboxdrv…) assinados com uma chave que foi cadastrada como MOK.",
-      "terceiros": "Esta chave não consta na lista de chaves conhecidas. Costuma vir de um programa, de um pendrive de instalação ou de outro sistema instalado no mesmo computador."
+      "terceiros": "Esta chave não consta na lista de chaves conhecidas. Costuma vir de um programa, de um pendrive de instalação ou de outro sistema instalado no mesmo computador.",
+      "modulos-local_sem_nv": "O Fedora não distribui já assinados alguns drivers de fora do kernel (como VirtualBox ou a câmera virtual). Por isso o computador cria uma chave própria (akmods/DKMS), compila o driver aqui e assina com ela. Para o Secure Boot aceitar esses módulos, a chave foi cadastrada como MOK. O Linux confia em todas as MOKs para validar módulos, e é por isso que o EAC reprova quando ela existe."
     },
     "se_remover": "O que acontece se você remover",
     "risco": {
@@ -1006,14 +1048,16 @@
       "ventoy": "Os pendrives Ventoy deixam de iniciar com o Secure Boot ligado até você restaurar a chave. O Fedora instalado não é afetado.",
       "vmware": "Os módulos do VMware deixam de carregar com o Secure Boot ligado e as máquinas virtuais não iniciam até você restaurar a chave.",
       "virtualbox": "Os módulos do VirtualBox deixam de carregar com o Secure Boot ligado e as máquinas virtuais não iniciam até você restaurar a chave.",
-      "terceiros": "Depende de quem usa a chave: programas, módulos ou outro sistema assinado por ela podem deixar de iniciar com o Secure Boot ligado. Veja os dados técnicos e, se não souber o que é, mantenha a chave."
+      "terceiros": "Depende de quem usa a chave: programas, módulos ou outro sistema assinado por ela podem deixar de iniciar com o Secure Boot ligado. Veja os dados técnicos e, se não souber o que é, mantenha a chave.",
+      "modulos-local_sem_nv": "Depois do reinício, os módulos assinados por esta chave deixam de carregar com o Secure Boot ligado (por exemplo, VirtualBox ou a câmera virtual) até você cadastrar uma chave de novo. Novas compilações do akmods continuam usando a mesma chave, então o driver recompilado também não carrega."
     },
     "risco_curto": {
       "modulos-local": "Os módulos assinados por ela (ex.: driver NVIDIA) deixam de carregar.",
       "ventoy": "Só afeta pendrives Ventoy.",
       "vmware": "As máquinas virtuais do VMware deixam de iniciar.",
       "virtualbox": "As máquinas virtuais do VirtualBox deixam de iniciar.",
-      "terceiros": "Pode afetar um programa ou sistema que dependa dela."
+      "terceiros": "Pode afetar um programa ou sistema que dependa dela.",
+      "modulos-local_sem_nv": "Os módulos assinados por ela (ex.: VirtualBox, câmera virtual) deixam de carregar."
     },
     "em_uso": "Em uso agora por: {lista}.",
     "nvidia_instalado": "O driver NVIDIA proprietário está instalado neste computador e depende desta chave.",
@@ -1085,6 +1129,8 @@
     "restaurar_pendente": "A remoção ainda não foi confirmada. O FAP cancela o pedido de remoção em vez de cadastrar de novo.",
     "restaurar_botao": "Pedir a restauração",
     "restaurar_ok": "Pedido registrado. Falta reiniciar e confirmar.",
-    "cancelar_ok": "Pedidos pendentes cancelados."
+    "cancelar_ok": "Pedidos pendentes cancelados.",
+    "aceite_sem_nv": "Entendo que os módulos ligados a estas chaves deixarão de carregar.",
+    "alto_txt_sem_nv": "Há módulos em uso que dependem de chave marcada. Se você removê-la, eles não carregam depois do reinício."
   }
 }
