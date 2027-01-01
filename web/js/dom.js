@@ -1,5 +1,14 @@
 // Construção de DOM sem innerHTML: texto sempre entra por textContent/createTextNode.
 export const t = (k, v) => window.FAPi18n.t(k, v);
+// Texto "sem NVIDIA": quando o FAP tem certeza de que o computador só tem AMD/Intel (e nenhum driver NVIDIA instalado),
+// tn(chave) usa a variante `<chave>_sem_nv` se ela existir; senão, o texto normal. Nada de NVIDIA para não confundir.
+let semNv = false;
+export const definirSemNvidia = v => { semNv = !!v; };
+export const semNvidia = () => semNv;
+export function tn(k, v) {
+  if (semNv) { const alt = k + '_sem_nv', r = t(alt, v); if (r !== alt) return r; }
+  return t(k, v);
+}
 
 export function h(tag, attrs, ...filhos) {
   const el = document.createElement(tag);

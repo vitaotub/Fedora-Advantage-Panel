@@ -7,6 +7,18 @@ export async function carregarBase() {
   S.itens = it.itens; S.mapa = new Map(it.itens.map(i => [i.id, i])); S.perfis = pf.perfis;
 }
 export async function atualizarEstado() { S.estado = await get('/api/estado'); return S.estado; }
+// Certeza de que NÃO há NVIDIA: hardware lido com sucesso, ao menos uma GPU e nenhuma delas NVIDIA (híbrida/dedicada).
+export function hardwareSemNvidia() {
+  const hw = S.estado && S.estado.hardware;
+  return !!(hw && hw.sabe && Array.isArray(hw.gpus) && hw.gpus.length > 0 && !hw.gpus.includes('nvidia'));
+}
+// 'sem-nvidia' | 'nvidia' (só NVIDIA) | 'hibrido' (NVIDIA + AMD/Intel) | 'desconhecido' (não deu para ler ou nenhuma GPU reconhecida)
+export function categoriaGpu() {
+  const hw = S.estado && S.estado.hardware;
+  if (!hw || !hw.sabe || !Array.isArray(hw.gpus) || !hw.gpus.length) return 'desconhecido';
+  const nv = hw.gpus.includes('nvidia'), outra = hw.gpus.some(g => g === 'amd' || g === 'intel');
+  return nv ? (outra ? 'hibrido' : 'nvidia') : 'sem-nvidia';
+}
 export const instalado = id => (S.estado && S.estado.instalado ? S.estado.instalado[id] : null);
 
 // Plano em edição: { nome, ids:[...], params:{}, origem:'perfil:<id>'|'montar'|'avancado'|'salvo' }
