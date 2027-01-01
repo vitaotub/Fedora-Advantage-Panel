@@ -8,7 +8,7 @@
 #include <string.h>
 
 #ifndef FAP_VERSION
-#define FAP_VERSION "2.1.3"
+#define FAP_VERSION "2.1.4"
 #endif
 
 static char *origem = NULL;   // "http://127.0.0.1:3000" — só navegamos aqui dentro
