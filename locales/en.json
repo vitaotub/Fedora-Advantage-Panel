@@ -486,7 +486,9 @@
     "des_avisos_restaurar": "Restore the Fedora default (removes FAP's files and timer)",
     "des_avisos_manter": "Keep the settings made by FAP",
     "des_pronto_avisos": "Update notices are back to the Fedora default.",
-    "des_pronto_avisos_mantidos": "Update notices stay as FAP configured them."
+    "des_pronto_avisos_mantidos": "Update notices stay as FAP configured them.",
+    "des_atalhos": "I also removed {n} FAP shortcut(s) from your home folder (Desktop and user menu).",
+    "des_fixados": "If FAP is still pinned to the taskbar, panel or dock, unpin it there (right-click and unpin): the system does not let FAP do that, and the pinned icon no longer opens anything."
   },
   "avisos_curto": {
     "remover-arrasta-pacotes": "Pulls packages",

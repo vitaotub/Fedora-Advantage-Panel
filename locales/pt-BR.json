@@ -486,7 +486,9 @@
     "des_avisos_restaurar": "Restaurar o padrão do Fedora (remove os arquivos e o timer do FAP)",
     "des_avisos_manter": "Manter as configurações feitas pelo FAP",
     "des_pronto_avisos": "Os avisos de atualização voltaram ao padrão do Fedora.",
-    "des_pronto_avisos_mantidos": "Os avisos de atualização continuam como o FAP configurou."
+    "des_pronto_avisos_mantidos": "Os avisos de atualização continuam como o FAP configurou.",
+    "des_atalhos": "Também removi {n} atalho(s) do FAP da sua pasta pessoal (Área de Trabalho e menu do usuário).",
+    "des_fixados": "Se o FAP ainda aparecer fixado na barra de tarefas, no painel ou no dock, remova-o de lá (clique com o botão direito e desafixe): o sistema não deixa o FAP fazer isso, e o ícone fixado não abre mais nada."
   },
   "avisos_curto": {
     "remover-arrasta-pacotes": "Arrasta pacotes",
