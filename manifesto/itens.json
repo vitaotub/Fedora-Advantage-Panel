@@ -6721,6 +6721,39 @@
     },
     {
       "risco": "baixo",
+      "reinicio": true,
+      "requer": [],
+      "conflita": [],
+      "hw": null,
+      "detecta": {
+        "tipo": "arquivo",
+        "path": "/var/lib/fap/eac-padrao-anterior.json"
+      },
+      "aplicar": [
+        {
+          "t": "eac-padrao",
+          "modo": "definir"
+        }
+      ],
+      "desfazer": [
+        {
+          "t": "eac-padrao",
+          "modo": "restaurar"
+        }
+      ],
+      "perigoso": false,
+      "avisos": [
+        "eac-nao-garantia"
+      ],
+      "atomic": "bloqueia",
+      "id": "eac-entrada-padrao",
+      "grupo": "jogos",
+      "tipo": "ajuste",
+      "mecanismo": "grubby",
+      "sessao": "eac"
+    },
+    {
+      "risco": "baixo",
       "reinicio": false,
       "requer": [],
       "conflita": [],
