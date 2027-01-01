@@ -1,4 +1,4 @@
-# Estado da verificação — FAP 2.1.3 (uso interno)
+# Estado da verificação — FAP 2.1.4 (uso interno)
 
 Este arquivo lista o que foi verificado de verdade e o que ainda é **hipótese** até rodar num Fedora real.
 Não faz parte do material público.
@@ -49,7 +49,7 @@ Não faz parte do material público.
 
 ## Decisões tomadas sem consultar
 - Flatpak por usuário (`--user`), a pedido.
-- Versão única `2.1.3` em todas as etapas.
+- Versão única `2.1.4` em todas as etapas.
 - ZRAM: drop-in próprio do FAP em vez de sobrescrever `/etc/systemd/zram-generator.conf`; perfil por RAM escolhido pelo servidor (nunca pelo navegador); entra só no plano Jogos (não em "Só deixar pronto", por ser otimização extra e não padrão do Fedora), além do Modo avançado e do Montar. Substituiu o antigo item "Uso inteligente de memória e cache", que foi removido (era o outro dono de `vm.swappiness`; também deixou de existir o `vm.vfs_cache_pressure=50` dele).
 - Instalação em `/usr/lib/fap` (root), porque o helper roda como root e o código dele não pode ser editável pelo usuário.
 - URL do instalador igual à do FAP 1 (`vitaotub/Fedora-Advantage-Panel`, ramo `main`); ajustar se o repositório do FAP 2 for outro.
@@ -74,3 +74,4 @@ Não faz parte do material público.
 
 20t. **Tela do EAC reorganizada e textos por hardware (2.1.3) 🔶:** testada no navegador com hardware simulado (amd, amd+nvidia, nvidia) em pt-BR e en; falta ver com `lspci` real, inclusive um notebook híbrido.
 20s. **Entrada Fedora-EAC como padrão (2.1.3) 🔶:** usa `grubby --info=ALL` para achar o índice da entrada e `grubby --set-default-index=N`; o desfazer volta ao kernel padrão anterior. Lógica testada com grubby simulado; falta testar no Fedora 45 real se o launcher da Epic aceita o boot.
+20u. **Secure Boot sem NVIDIA e EAC avançado enxuto (2.1.4) 🔶:** testado no navegador com hardware simulado (VM sem placa reconhecida, AMD, NVIDIA); falta a VMware real.

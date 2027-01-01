@@ -1,4 +1,4 @@
-# Roteiro de testes do FAP 2.1.3 (máquina virtual)
+# Roteiro de testes do FAP 2.1.4 (máquina virtual)
 
 Siga na ordem. Em cada passo há **Faça**, **Esperado** e **Anote**. Se algo divergir, pare no passo, anote
 (usando o modelo da seção "O que anotar") e junte os logs listados no fim. Itens marcados com 🔶 testam uma
@@ -40,7 +40,7 @@ Limites da VM: não testa driver NVIDIA/AMD real, Wi-Fi/Bluetooth, Razer, contro
    **Esperado:** janela única "FAP" com a tela inicial em até ~3 s. Sem barra de endereço.
    **Anote 🔶:** janela em branco/erro? Veja `~/.local/state/fap/servidor.log`.
 7. **Faça:** em outro terminal: `ss -ltnp | grep 3000` e `curl -s http://127.0.0.1:3000/api/sessao`.
-   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.1.3"`.
+   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.1.4"`.
 8. **Faça:** troque o tema (dois botões: sol = claro, lua = escuro; o padrão é escuro) e o idioma para English; feche e abra o FAP.
    **Esperado:** claro/escuro funcionam; o idioma e o tema continuam como deixou. Arquivo: `~/.local/state/fap/preferencias.json`.
 9. **Faça:** olhe todos os textos em pt-BR e em English.
@@ -331,3 +331,7 @@ cat /etc/os-release; uname -r; rpm -q nodejs webkit2gtk4.1
 129. **Tela do EAC nova 🔶:** EAC Linux v2 → resumo no topo, três grupos de requisitos, "Corrigir tudo" e "Opções avançadas e desfazer" recolhido; sem texto cortado ou botão estourado em 1000 px e 820 px.
 130. **Notebook só AMD/Intel 🔶:** nas telas do EAC e do Secure Boot não aparece a palavra NVIDIA (nem no cartão de chaves MOK).
 131. **NVIDIA ou híbrido 🔶:** o aviso aparece, o botão abre a janela informativa e nenhum botão instala kernel ou driver.
+
+### FAP 2.1.4: Secure Boot sem NVIDIA
+
+132. **VM sem NVIDIA 🔶:** numa VM (VMware), com Secure Boot ligado e sem chave: o card da tela inicial diz que está tudo certo (sem falar de NVIDIA); a tela do Secure Boot mostra só o estado, com os passos recolhidos em "Avançado". Com NVIDIA, os três passos continuam visíveis.
