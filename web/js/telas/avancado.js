@@ -406,7 +406,7 @@ export async function renderAvancado(raiz, [grupo]) {
       try {
         const r = await post('/api/desinstalar-fap', { dados: dados.checked, restaurarAvisos: avisosAtivos ? restAv.value === 'restaurar' : false });
         fecharModal(); limpar(raiz);
-        raiz.append(h('div', { class: 'card pad', style: 'max-width:640px;margin:48px auto;text-align:center' }, h('h2', null, t(r.simulado ? 'sobre.des_simulado' : 'sobre.des_pronto')), h('p', { class: 'mu' }, t(r.dados ? 'sobre.des_pronto_dados' : 'sobre.des_pronto_guardou')), avisosAtivos && !r.simulado && h('p', { class: 'mu' }, t(r.avisos ? 'sobre.des_pronto_avisos' : 'sobre.des_pronto_avisos_mantidos')), h('p', { class: 'mu' }, t('sobre.des_pode_fechar'))));
+        raiz.append(h('div', { class: 'card pad', style: 'max-width:640px;margin:48px auto;text-align:center' }, h('h2', null, t(r.simulado ? 'sobre.des_simulado' : 'sobre.des_pronto')), h('p', { class: 'mu' }, t(r.dados ? 'sobre.des_pronto_dados' : 'sobre.des_pronto_guardou')), avisosAtivos && !r.simulado && h('p', { class: 'mu' }, t(r.avisos ? 'sobre.des_pronto_avisos' : 'sobre.des_pronto_avisos_mantidos')), r.atalhos > 0 && h('p', { class: 'mu' }, t('sobre.des_atalhos', { n: r.atalhos })), !r.simulado && h('p', { class: 'mu' }, t('sobre.des_fixados')), h('p', { class: 'mu' }, t('sobre.des_pode_fechar'))));
       } catch (e) { fecharModal(); toast(textoErro(e), 'er'); }
     } });
     ok.addEventListener('change', () => { go.disabled = !ok.checked; });
