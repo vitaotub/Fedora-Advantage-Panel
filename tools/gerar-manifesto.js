@@ -679,6 +679,11 @@ item({ id: 'eac-entrada-boot', grupo: J, tipo: 'ajuste', mecanismo: 'grubby', pt
   // Detecta a entrada "Fedora-EAC" venha de onde vier (FAP ou feita à mão); o desfazer remove só a entrada com esse título.
   aplicar: [{ t: 'eac-entrada' }],
   desfazer: [{ t: 'grubby-remover-entrada', titulo: 'Fedora-EAC' }] });
+item({ id: 'eac-entrada-padrao', grupo: J, tipo: 'ajuste', mecanismo: 'grubby', pt: 'EAC: usar a entrada Fedora-EAC como padrão', en: 'EAC: make the Fedora-EAC entry the default',
+  ptd: 'Define a entrada "Fedora-EAC" como a entrada de boot padrão (as outras entradas continuam como estão, só deixam de ser a primeira escolha). O launcher da Epic confere a entrada padrão do sistema. Desfazer devolve o padrão anterior.',
+  end: 'Makes the "Fedora-EAC" entry the default boot entry (the other entries stay as they are, they just stop being the first choice). The Epic launcher checks the system default entry. Undo restores the previous default.',
+  risco: 'baixo', reinicio: true, avisos: ['eac-nao-garantia'], detecta: { tipo: 'arquivo', path: '/var/lib/fap/eac-padrao-anterior.json' },
+  aplicar: [{ t: 'eac-padrao', modo: 'definir' }], desfazer: [{ t: 'eac-padrao', modo: 'restaurar' }] });
 
 // =====================================================================
 // 6) DIAGNÓSTICO E ESTADO (somente leitura — resolvidos em lib/consultas.js)
@@ -701,7 +706,7 @@ const SESSAO_POR_ID = {
   'dispositivos': ['firmware-wifi-bt', 'driver-r8168', 'driver-broadcom-wl', 'driver-xpadneo', 'grupo-input', 'regras-controles'],
   'secureboot': ['secureboot-chave'],
   'desempenho': ['avisos-atualizacao', 'mais-memoria-virtual', 'tcp-bbr', 'zram-zstd', 'audio-tempo-real', 'relogio-dual-boot', 'limpeza-sistema', 'remover-kernel', 'grub-rescue'],
-  'eac': ['eac-kexec', 'eac-entrada-boot'],
+  'eac': ['eac-kexec', 'eac-entrada-boot', 'eac-entrada-padrao'],
   'casa-escritorio': ['localsend', 'warpinator', 'impressao', 'samba'],
 };
 const SESSAO_POR_CATEGORIA = {
