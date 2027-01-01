@@ -229,7 +229,9 @@
     "resumo_nao_sei": "não verificável",
     "sb_verificar": "verificar chave",
     "sb_verificar_txt": "A chave existe, mas o FAP não conseguiu confirmar se ela já foi cadastrada. Abra para verificar.",
-    "sem_notebook": "Não identifiquei um notebook de marca com suporte neste computador. Abrindo a sessão Notebooks para você ver o que existe por modelo."
+    "sem_notebook": "Não identifiquei um notebook de marca com suporte neste computador. Abrindo a sessão Notebooks para você ver o que existe por modelo.",
+    "sb_ligado_simples": "ligado",
+    "sb_ligado_simples_txt": "Tudo certo: o Secure Boot está ligado e nenhuma chave local é necessária."
   },
   "perfis": {
     "vindo-do-windows": {
@@ -816,7 +818,10 @@
     "intro_mais_txt": "O Linux só carrega módulos assinados quando o Secure Boot está ligado. Esse driver é compilado no seu computador, então a assinatura precisa ser de uma chave criada aqui e confiada pelo firmware.",
     "intro_sem_nv": "Com o Secure Boot ligado, drivers compilados no seu computador (rede, câmera virtual, VirtualBox…) só carregam se tiverem uma assinatura sua, cadastrada no firmware. No AMD/Intel, a maioria dos computadores não precisa disso. Três passos: criar a chave, cadastrar e reiniciar.",
     "intro_mais_txt_sem_nv": "O Linux só carrega módulos assinados quando o Secure Boot está ligado. Drivers de fora do kernel são compilados no seu computador, então a assinatura precisa ser de uma chave criada aqui e confiada pelo firmware.",
-    "eac_sem_nv": "Atenção para jogos com EAC: essa chave é local, e o EAC Linux v2 só aceita chaves conhecidas. Se você não precisa de drivers compilados aqui, é melhor não criar essa chave."
+    "eac_sem_nv": "Atenção para jogos com EAC: essa chave é local, e o EAC Linux v2 só aceita chaves conhecidas. Se você não precisa de drivers compilados aqui, é melhor não criar essa chave.",
+    "st_ligado_simples": "Secure Boot ligado.",
+    "simples_ligado": "O kernel e os drivers do Fedora já são assinados, e este computador não tem chave local: não há nada a fazer. Para jogos com EAC, não ter chave local é o melhor estado.",
+    "avancado_resumo": "Avançado: assinar drivers compilados neste computador (VirtualBox, câmera virtual…)"
   },
   "nvidia": {
     "fluxo": "Passo a passo da NVIDIA (siga esta ordem):",

@@ -229,7 +229,9 @@
     "resumo_nao_sei": "cannot verify",
     "sb_verificar": "check key",
     "sb_verificar_txt": "The key exists, but FAP could not confirm whether it has been enrolled. Open to check.",
-    "sem_notebook": "No supported branded laptop was identified on this computer. Opening the Laptops session so you can see what exists per model."
+    "sem_notebook": "No supported branded laptop was identified on this computer. Opening the Laptops session so you can see what exists per model.",
+    "sb_ligado_simples": "on",
+    "sb_ligado_simples_txt": "All good: Secure Boot is on and no local key is needed."
   },
   "perfis": {
     "vindo-do-windows": {
@@ -816,7 +818,10 @@
     "intro_mais_txt": "Linux only loads signed modules when Secure Boot is on. This driver is built on your computer, so the signature must come from a key created here and trusted by the firmware.",
     "intro_sem_nv": "With Secure Boot on, drivers built on your computer (network, virtual camera, VirtualBox…) only load if signed by a key of yours enrolled in the firmware. On AMD/Intel most computers do not need this. Three steps: create the key, enroll it and reboot.",
     "intro_mais_txt_sem_nv": "Linux only loads signed modules when Secure Boot is on. Out-of-kernel drivers are built on your computer, so the signature must come from a key created here and trusted by the firmware.",
-    "eac_sem_nv": "Heads-up for EAC games: this key is local, and EAC Linux v2 only accepts well-known keys. If you do not need drivers built here, it is better not to create this key."
+    "eac_sem_nv": "Heads-up for EAC games: this key is local, and EAC Linux v2 only accepts well-known keys. If you do not need drivers built here, it is better not to create this key.",
+    "st_ligado_simples": "Secure Boot is on.",
+    "simples_ligado": "Fedora's kernel and drivers are already signed and this computer has no local key: there is nothing to do. For EAC games, having no local key is the best state.",
+    "avancado_resumo": "Advanced: sign drivers built on this computer (VirtualBox, virtual camera…)"
   },
   "nvidia": {
     "fluxo": "NVIDIA step by step (follow this order):",
