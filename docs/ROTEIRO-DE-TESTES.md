@@ -335,3 +335,4 @@ cat /etc/os-release; uname -r; rpm -q nodejs webkit2gtk4.1
 ### FAP 2.1.4: Secure Boot sem NVIDIA
 
 132. **VM sem NVIDIA 🔶:** numa VM (VMware), com Secure Boot ligado e sem chave: o card da tela inicial diz que está tudo certo (sem falar de NVIDIA); a tela do Secure Boot mostra só o estado, com os passos recolhidos em "Avançado". Com NVIDIA, os três passos continuam visíveis.
+133. **Desinstalar e atalhos 🔶:** copie o atalho do FAP para a Área de Trabalho, fixe-o no painel, desinstale pelo FAP: o atalho da Área de Trabalho e o do menu somem; a janela final avisa para desafixar do painel. Repita com `install.sh --uninstall`.
