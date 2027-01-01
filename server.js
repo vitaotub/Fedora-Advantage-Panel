@@ -373,13 +373,14 @@ const server = http.createServer(async (req, res) => {
       if (emAndamento && !emAndamento.fim) return erro(res, 409, 'OCUPADO', 'Já existe uma execução em andamento');
       const apagarDados = corpo.dados === true;
       const restaurarAvisos = corpo.restaurarAvisos === true;
-      if (DRYRUN) return json(res, 200, { ok: true, simulado: true, dados: apagarDados, avisos: restaurarAvisos });
+      if (DRYRUN) return json(res, 200, { ok: true, simulado: true, dados: apagarDados, avisos: restaurarAvisos, atalhos: 0 });
       let avisosRestaurados = false;
       if (restaurarAvisos) { try { const av = require('./lib/avisos-usuario'); if (av.ativo(os.homedir())) { av.restaurar(os.homedir()); avisosRestaurados = true; } } catch { /* o desinstalar segue mesmo assim */ } }
       const r = await require('./lib/desinstalar').desinstalarViaHelper();
       if (!r.ok) return erro(res, r.autorizacao ? 403 : 500, r.autorizacao ? 'autorizacao' : 'HELPER', r.autorizacao ? 'Autorização cancelada ou negada.' : 'Não foi possível remover o FAP (' + r.mensagem + ').');
       if (apagarDados && path.basename(ESTADO) === 'fap') { try { fs.rmSync(ESTADO, { recursive: true, force: true }); } catch { /* segue */ } }
-      json(res, 200, { ok: true, dados: apagarDados, avisos: avisosRestaurados });
+      let atalhos = 0; try { atalhos = require('./lib/atalhos-usuario').removerAtalhos(os.homedir()).length; } catch { /* atalho que sobrar só precisa ser apagado à mão */ }
+      json(res, 200, { ok: true, dados: apagarDados, avisos: avisosRestaurados, atalhos });
       return void setTimeout(() => process.exit(0), 1500);
     }
     if (req.method === 'GET' && url === '/api/execucao-atual') return json(res, 200, { id: emAndamento && !emAndamento.fim ? emAndamento.id : null });

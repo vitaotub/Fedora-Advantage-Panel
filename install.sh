@@ -66,6 +66,16 @@ if [ "$MODO" = "desinstalar" ]; then
       msg "Avisos de atualização restaurados ao padrão do Fedora (o notificador do desktop volta no próximo login)."
     else msg "Avisos de atualização mantidos como o FAP configurou."; fi
   fi
+  # Atalhos do FAP na pasta pessoal (cópia na Área de Trabalho, menu do usuário): sem o programa, o desktop mostra erro ao clicar neles.
+  DESK_USR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+  for d in "$HOME/.local/share/applications" "$HOME/Desktop" "$DESK_USR"; do
+    [ -n "$d" ] && [ -d "$d" ] || continue
+    for f in "$d"/fap.desktop "$d"/fedora-advantage-panel.desktop; do
+      if [ -L "$f" ] && readlink "$f" | grep -q 'fap\.desktop$'; then rm -f "$f"; msg "Atalho removido: $f"
+      elif [ -f "$f" ] && grep -Eq '^Exec=(/usr/bin/)?fap( |$)' "$f" && grep -q 'Fedora Advantage Panel' "$f"; then rm -f "$f"; msg "Atalho removido: $f"; fi
+    done
+  done
+  echo "Se o FAP ainda aparecer fixado na barra de tarefas, no painel ou no dock, desafixe-o de lá (botão direito)."
   raiz rm -rf "$LIB" "$BIN" "$HELPER" "$POLICY" "$DESKTOP" "$ICONES/scalable/apps/fap.svg"
   for s in $TAMANHOS; do raiz rm -f "$ICONES/${s}x${s}/apps/fap.png"; done
   if [ "$PURGE" = 1 ]; then rm -rf "${XDG_STATE_HOME:-$HOME/.local/state}/fap"; msg "Preferências e planos salvos removidos."; fi
