@@ -1,6 +1,6 @@
 import { h, icone, t } from '../dom.js';
 import { get, post, textoErro } from '../api.js';
-import { S, atualizarEstado, novoPlano } from '../estado.js';
+import { S, atualizarEstado, novoPlano, hardwareSemNvidia } from '../estado.js';
 import { ir } from '../router.js';
 import { anel, botao, chip, aviso, modal, fecharModal, toast, badge } from '../ui.js';
 import { nomePerfil, nomeItem } from '../comum.js';
@@ -73,6 +73,8 @@ export async function renderInicio(raiz) {
     if (e.secureBoot === null || e.secureBoot === undefined) { sb.tag.replaceWith(badge(t('inicio.desconhecido'))); return; }
     if (!e.secureBoot) { sb.tag.replaceWith(badge(t('inicio.sb_desligado'), 'ok', 'check')); sb.txt.textContent = t('inicio.sb_desligado_txt'); return; }
     const ok = e.chaveCadastrada === true;
+    // Computador sem NVIDIA (nem driver NVIDIA instalado) e sem chave local: não há chave a criar, só o estado do Secure Boot.
+    if (hardwareSemNvidia() && !e.driverNvidiaInstalado && !e.moduloNvidia && !e.chaveCriada && !ok && !e.pendente) { sb.tag.replaceWith(badge(t('inicio.sb_ligado_simples'), 'ok', 'check')); sb.txt.textContent = t('inicio.sb_ligado_simples_txt'); return; }
     sb.tag.replaceWith(badge(t(ok ? 'inicio.sb_ligado_ok' : e.chaveCriada && e.chaveCadastrada === null ? 'inicio.sb_verificar' : e.chaveCriada ? 'inicio.sb_cadastrar' : 'inicio.sb_ligado'), ok ? 'ok' : 'wn', ok ? 'check' : 'alert'));
     sb.txt.textContent = t(ok ? 'inicio.sb_ligado_ok_txt' : e.chaveCriada && e.chaveCadastrada === null ? 'inicio.sb_verificar_txt' : e.chaveCriada ? 'inicio.sb_cadastrar_txt' : 'inicio.sb_ligado_txt');
   };

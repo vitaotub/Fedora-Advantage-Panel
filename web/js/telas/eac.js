@@ -139,7 +139,8 @@ export async function renderEac(raiz) {
     h('p', { class: 'mu', style: 'margin:0' }, t('eac.entrada_atualizar')),
     h('details', { class: 'explica' }, h('summary', null, t('eac.avancado')),
       h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
-        h('div', { class: 'card itens' }, AJUSTES.map(linhaAjuste)),
+        // As duas correções (entrada separada e entrada padrão) já são aplicadas pelo "Corrigir tudo"; só o ajuste antigo do kexec, se existir, aparece aqui.
+        instalado('eac-kexec') === true && h('div', { class: 'card itens' }, linhaAjuste('eac-kexec')),
         h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
           botao(t('eac.desfazer_botao'), { icone: 'undo', desativado: !aplicados.length, onclick: () => rodar('desfazer', aplicados) }),
           botao(t('eac.remover_entrada'), { icone: 'trash', desativado: instalado('eac-entrada-boot') === false, onclick: () => rodar('desfazer', ['eac-entrada-boot', 'eac-entrada-padrao']) })),

@@ -138,11 +138,25 @@ export async function renderAvancado(raiz, [grupo]) {
     const out = [h('div', { class: 'card pad', style: 'margin-bottom:16px' }, h('h2', { style: 'margin:0 0 6px' }, t('sb.titulo')), h('p', { class: 'mu', style: 'margin:0 0 10px' }, tn('sb.intro')), h('details', { class: 'explica', style: 'margin:0 0 10px' }, h('summary', null, t('sb.intro_mais')), h('p', { class: 'mu' }, tn('sb.intro_mais_txt'))),
       h('ul', { style: 'margin:0;padding:0' }, marca(sbOn ? null : true, t(sbOn ? 'sb.st_ligado' : e.secureBoot === false ? 'sb.st_desligado' : 'sb.st_desconhecido'))))];
     if (!sbOn) out.push(aviso(t(e.secureBoot === false ? 'sb.desligado' : 'sb.desconhecido'), 'info', 'info'));
-    passos.forEach(([titulo, desc, ok, bt], n) => out.push(h('div', { class: 'card pad', style: 'margin-bottom:12px;' + (sbOn ? '' : 'opacity:.6') },
+    // Sem NVIDIA (ou Secure Boot desligado) e sem chave criada: não há o que fazer. Mostra só o estado; os passos ficam recolhidos.
+    const semNv = hardwareSemNvidia() && !e.driverNvidiaInstalado && !e.moduloNvidia;
+    const simples = !e.chaveCriada && e.chaveCadastrada !== true && !e.pendente && (e.secureBoot !== true || semNv);
+    const cartoes = [];
+    passos.forEach(([titulo, desc, ok, bt], n) => cartoes.push(h('div', { class: 'card pad', style: 'margin-bottom:12px;' + (sbOn ? '' : 'opacity:.6') },
       h('div', { style: 'display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap' },
         h('div', { style: 'min-width:0;flex:1 1 320px' }, h('strong', null, `${n + 1}. ${titulo} `), ok === true && badge(t('sb.feito'), 'ok', 'check'), ok === null && badge(t('sb.aguardando'), 'wn', 'info'), h('p', { class: 'mu', style: 'margin:4px 0 0' }, desc)), bt))));
-    out.push(h('div', { class: 'card pad', style: 'margin-bottom:12px' }, h('strong', null, t('sb.azul_titulo')), h('ol', { style: 'margin:6px 0 0 18px' }, ['sb.azul1', 'sb.azul2', 'sb.azul3', 'sb.azul4', 'sb.azul5'].map(k => h('li', null, t(k))))));
-    out.push(aviso(tn('sb.eac'), 'wn', 'alert'), h('div', { style: 'margin-top:12px' }, botao(t('sb.atualizar'), { icone: 'undo', onclick: recarregar })));
+    cartoes.push(h('div', { class: 'card pad', style: 'margin-bottom:12px' }, h('strong', null, t('sb.azul_titulo')), h('ol', { style: 'margin:6px 0 0 18px' }, ['sb.azul1', 'sb.azul2', 'sb.azul3', 'sb.azul4', 'sb.azul5'].map(k => h('li', null, t(k))))));
+    cartoes.push(aviso(tn('sb.eac'), 'wn', 'alert'));
+    const atualizar = h('div', { style: 'margin-top:12px' }, botao(t('sb.atualizar'), { icone: 'undo', onclick: recarregar }));
+    if (simples) {
+      const lista = [h('div', { class: 'card pad', style: 'margin-bottom:12px' }, h('h2', { style: 'margin:0 0 6px' }, t('sb.titulo')),
+        h('ul', { style: 'margin:0 0 8px;padding:0' }, marca(e.secureBoot === null || e.secureBoot === undefined ? null : true, t(sbOn ? 'sb.st_ligado_simples' : e.secureBoot === false ? 'sb.st_desligado' : 'sb.st_desconhecido'))),
+        h('p', { class: 'mu', style: 'margin:0' }, t(sbOn ? 'sb.simples_ligado' : e.secureBoot === false ? 'sb.desligado' : 'sb.desconhecido')))];
+      if (sbOn) lista.push(h('details', { class: 'card pad explica', style: 'margin-bottom:12px' }, h('summary', { style: 'margin:0' }, t('sb.avancado_resumo')), h('div', { style: 'margin-top:12px' }, h('p', { class: 'mu', style: 'margin:0 0 12px' }, tn('sb.intro')), ...cartoes)));
+      lista.push(atualizar);
+      return lista;
+    }
+    out.push(...cartoes, atualizar);
     return out;
   }
   function modalCadastrar(recarregar) {
