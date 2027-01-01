@@ -90,3 +90,8 @@ Fontes: guia do easy.ac (Linux setup), o comando `ujust check-anticheat` do Bazz
 - Se `/boot/vmlinuz-*` é legível sem root (se não, o requisito do kernel aparece como "não verificável" em vez de chutar).
 - Se o nome do signatário em `modinfo` bate com o nome da chave (usado para marcar "em uso agora").
 - As palavras exatas da tela azul do MOK (a janela de passos segue a documentação do `mokutil`).
+
+**2.1.3: entrada Fedora-EAC como padrão**
+- Num teste real, o launcher da Epic pediu o comando `grubby --update-kernel=ALL` mesmo com o boot feito pela entrada Fedora-EAC. Hipótese (não confirmada): ele confere a configuração do sistema, provavelmente a entrada padrão, e não só o `/proc/cmdline`.
+- Por isso o FAP agora também define a Fedora-EAC como entrada padrão (`grubby --set-default-index=N`, com o índice lido de `grubby --info=ALL`). As outras entradas não são alteradas. O kernel padrão anterior fica em `/var/lib/fap/eac-padrao-anterior.json` e o desfazer o restaura.
+- O FAP não aplica mais os parâmetros em todas as entradas.

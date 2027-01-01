@@ -1,4 +1,4 @@
-# Roteiro de testes do FAP 2.1.2 (máquina virtual)
+# Roteiro de testes do FAP 2.1.3 (máquina virtual)
 
 Siga na ordem. Em cada passo há **Faça**, **Esperado** e **Anote**. Se algo divergir, pare no passo, anote
 (usando o modelo da seção "O que anotar") e junte os logs listados no fim. Itens marcados com 🔶 testam uma
@@ -40,7 +40,7 @@ Limites da VM: não testa driver NVIDIA/AMD real, Wi-Fi/Bluetooth, Razer, contro
    **Esperado:** janela única "FAP" com a tela inicial em até ~3 s. Sem barra de endereço.
    **Anote 🔶:** janela em branco/erro? Veja `~/.local/state/fap/servidor.log`.
 7. **Faça:** em outro terminal: `ss -ltnp | grep 3000` e `curl -s http://127.0.0.1:3000/api/sessao`.
-   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.1.2"`.
+   **Esperado:** escuta só em `127.0.0.1:3000` (nunca `0.0.0.0`); a resposta tem `versao":"2.1.3"`.
 8. **Faça:** troque o tema (dois botões: sol = claro, lua = escuro; o padrão é escuro) e o idioma para English; feche e abra o FAP.
    **Esperado:** claro/escuro funcionam; o idioma e o tema continuam como deixou. Arquivo: `~/.local/state/fap/preferencias.json`.
 9. **Faça:** olhe todos os textos em pt-BR e em English.
@@ -323,3 +323,11 @@ cat /etc/os-release; uname -r; rpm -q nodejs webkit2gtk4.1
 124. **Terminal livre:** `sudo dnf upgrade` / `flatpak update` num dia não escolhido. **Esperado:** funciona; `cat ~/.config/fap/dias-atualizacoes` continua igual.
 125. **Desfazer e arquivo seu 🔶:** crie antes `~/.config/autostart/pk-update-icon.desktop` seu, aplique e desfaça. **Esperado:** o seu é mantido; os do FAP somem; o timer some; no próximo login o notificador padrão volta. Teste também sem nenhum dia marcado (deve avisar "Marque pelo menos um dia").
 126. **Desinstalar com avisos configurados 🔶:** com o item aplicado, abra Avançado → Sobre → Desinstalar o FAP. **Esperado:** aparece um aviso e um menu "Restaurar o padrão do Fedora / Manter as configurações". Teste os dois: restaurar remove o timer, `~/.config/fap/dias-atualizacoes` e os arquivos `# FAP-gerenciado` de `~/.config/autostart` (arquivos seus ficam); manter deixa tudo. Pelo terminal: `/usr/lib/fap/install.sh --uninstall` pergunta [r/M]; com `--restaurar-avisos` ou `--manter-avisos` não pergunta.
+
+### FAP 2.1.3: entrada Fedora-EAC como padrão
+
+127. **Corrigir tudo 🔶:** EAC Linux v2 → "Corrigir tudo" → reiniciar sem escolher nada no GRUB: o boot deve vir pela Fedora-EAC (requisitos 10/10 e o launcher da Epic não pede mais o comando).
+128. **Desfazer 🔶:** "Desfazer tudo do EAC" → reiniciar: o boot volta ao kernel padrão de antes e a entrada Fedora-EAC some. `sudo grubby --default-title` confere.
+129. **Tela do EAC nova 🔶:** EAC Linux v2 → resumo no topo, três grupos de requisitos, "Corrigir tudo" e "Opções avançadas e desfazer" recolhido; sem texto cortado ou botão estourado em 1000 px e 820 px.
+130. **Notebook só AMD/Intel 🔶:** nas telas do EAC e do Secure Boot não aparece a palavra NVIDIA (nem no cartão de chaves MOK).
+131. **NVIDIA ou híbrido 🔶:** o aviso aparece, o botão abre a janela informativa e nenhum botão instala kernel ou driver.
