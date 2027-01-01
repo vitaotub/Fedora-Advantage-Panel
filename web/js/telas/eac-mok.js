@@ -1,6 +1,6 @@
 // Chaves MOK na tela do EAC: ver o que cada chave é, pedir a remoção das que atrapalham, restaurar e cancelar.
 // O navegador só envia impressões digitais (SHA1) e a senha provisória; quem decide o que pode ser removido é o helper.
-import { h, t } from '../dom.js';
+import { h, t, tn } from '../dom.js';
 import { post, textoErro } from '../api.js';
 import { ir } from '../router.js';
 import { badge, botao, aviso, modal, fecharModal, toast } from '../ui.js';
@@ -13,8 +13,8 @@ function abrirDetalhes(c) {
   const linha = (k, v) => v ? [h('dt', null, k), h('dd', { class: 'mono', style: 'word-break:break-all' }, v)] : [];
   modal(t('mok.det_titulo', { nome: c.nome }), h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
     h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, badge(t('mok.classe.' + c.classe), c.conhecida ? 'ok' : 'wn'), !c.conhecida && badge(t('mok.perigo.' + c.perigo), TOM_PERIGO[c.perigo])),
-    h('p', null, t('mok.oque.' + c.classe)),
-    !c.conhecida && h('div', null, h('b', null, t('mok.se_remover')), h('p', { class: 'mu', style: 'margin:4px 0 0' }, t('mok.risco.' + c.classe))),
+    h('p', null, tn('mok.oque.' + c.classe)),
+    !c.conhecida && h('div', null, h('b', null, t('mok.se_remover')), h('p', { class: 'mu', style: 'margin:4px 0 0' }, tn('mok.risco.' + c.classe))),
     c.emUso && c.emUso.length ? aviso(t('mok.em_uso', { lista: c.emUso.join(', ') }), 'er', 'x') : null,
     c.nvidia && !(c.emUso && c.emUso.length) ? aviso(t('mok.nvidia_instalado'), 'wn', 'alert') : null,
     c.conhecida && aviso(t('mok.conhecida_manter'), 'info', 'check'),
@@ -60,13 +60,13 @@ function abrirRemocao(est, recarregar) {
   const lista = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
   const alerta = h('div');
   const aceite = h('input', { type: 'checkbox', onchange: () => atualizar() });
-  const aceiteLinha = h('label', { style: 'display:flex;gap:8px;align-items:flex-start' }, aceite, h('span', null, t('mok.aceite')));
+  const aceiteLinha = h('label', { style: 'display:flex;gap:8px;align-items:flex-start' }, aceite, h('span', null, tn('mok.aceite')));
   let go;
   const altas = () => removiveis.filter(c => sel.has(c.sha1) && c.perigo === 'alto');
   function atualizar() {
     const a = altas();
     alerta.replaceChildren(...(a.length ? [aviso(h('div', { style: 'display:flex;flex-direction:column;gap:6px' },
-      h('b', null, t('mok.alto_titulo')), h('span', null, t('mok.alto_txt')), a.some(c => c.nvidia) ? h('span', null, t('mok.alto_nvidia')) : null,
+      h('b', null, t('mok.alto_titulo')), h('span', null, tn('mok.alto_txt')), a.some(c => c.nvidia) ? h('span', null, t('mok.alto_nvidia')) : null,
       a.some(c => c.nvidia) ? botao(t('mok.abrir_video'), { classe: 'sm', onclick: () => { fecharModal(); ir('/avancado/video'); } }) : null), 'er', 'x')] : []));
     aceiteLinha.style.display = a.length ? 'flex' : 'none';
     if (!a.length) aceite.checked = false;
@@ -76,7 +76,7 @@ function abrirRemocao(est, recarregar) {
     h('input', { type: 'checkbox', checked: sel.has(c.sha1), onchange: e => { e.target.checked ? sel.add(c.sha1) : sel.delete(c.sha1); atualizar(); } }),
     h('div', { style: 'min-width:0;flex:1' },
       h('div', null, h('b', null, c.nome), ' ', badge(t('mok.classe.' + c.classe), 'wn'), ' ', badge(t('mok.perigo.' + c.perigo), TOM_PERIGO[c.perigo])),
-      h('div', { class: 'mu', style: 'font-size:13px' }, t('mok.risco_curto.' + c.classe)),
+      h('div', { class: 'mu', style: 'font-size:13px' }, tn('mok.risco_curto.' + c.classe)),
       c.emUso.length ? h('div', { style: 'font-size:13px;color:var(--er)' }, t('mok.em_uso', { lista: c.emUso.join(', ') })) : null))));
   const extra = h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
     h('p', { style: 'margin:0' }, t('mok.remover_intro')), lista, alerta, aceiteLinha,
@@ -116,7 +116,7 @@ export function cardMok(est, recarregar) {
     corpo.append(h('div', { class: 'card itens' }, est.chaves.map(c => h('div', { class: 'linha-ajuste' }, h('div', { class: 'corpo' },
       h('div', { class: 'nome' }, c.nome, badge(t('mok.classe.' + c.classe), c.conhecida ? 'ok' : 'wn', c.conhecida ? 'check' : null),
         !c.conhecida && badge(t('mok.perigo.' + c.perigo), TOM_PERIGO[c.perigo]), c.emUso.length ? badge(t('mok.badge_uso'), 'er') : null),
-      h('div', { class: 'desc' }, t('mok.oque_curto.' + c.classe))),
+      h('div', { class: 'desc' }, tn('mok.oque_curto.' + c.classe))),
       botao(t('mok.detalhes'), { classe: 'sm', icone: 'info', onclick: () => abrirDetalhes(c) })))));
   }
   if (est.semImpressao) corpo.append(aviso(t('mok.sem_impressao'), 'wn', 'alert'));

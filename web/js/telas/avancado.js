@@ -1,6 +1,6 @@
-import { h, icone, limpar, t } from '../dom.js';
+import { h, icone, limpar, t, tn, definirSemNvidia } from '../dom.js';
 import { get, post, textoErro, sessao } from '../api.js';
-import { S, previa, instalado, atualizarEstado, SEL, carregarSelecao, salvarSelecao, alternarSelecao, limparSelecao } from '../estado.js';
+import { S, hardwareSemNvidia, previa, instalado, atualizarEstado, SEL, carregarSelecao, salvarSelecao, alternarSelecao, limparSelecao } from '../estado.js';
 import { ir } from '../router.js';
 import { badge, botao, modal, fecharModal, toast, aviso, seletorDias } from '../ui.js';
 import { nomeItem, descItem, origemBadge, riscoBadge, reinicioBadge, confirmarEExecutar, corpoPrevia } from '../comum.js';
@@ -126,6 +126,7 @@ export async function renderAvancado(raiz, [grupo]) {
     recarregar();
   }
   function conteudoSb(e, recarregar) {
+    definirSemNvidia(hardwareSemNvidia() && !e.driverNvidiaInstalado && !e.moduloNvidia);
     const naoVerif = e.chaveCriada && e.chaveCadastrada === null;
     const itemChave = S.itens.find(i => i.id === 'secureboot-chave');
     const sbOn = e.secureBoot === true;
@@ -134,14 +135,14 @@ export async function renderAvancado(raiz, [grupo]) {
       [t('sb.p2_titulo'), h('span', null, t('sb.p2_desc'), sbOn && !e.chaveCriada && h('span', { style: 'display:block;margin-top:6px;color:var(--wn)' }, t('sb.p2_sem_chave')), sbOn && naoVerif && h('span', { style: 'display:block;margin-top:6px;color:var(--wn)' }, t('sb.p2_nao_verificado'), ' ', botao(t('sb.verificar'), { classe: 'sm', icone: 'shield', onclick: () => verificarChave(recarregar) })), e.diag && h('details', { class: 'explica', style: 'margin-top:6px' }, h('summary', null, t('sb.diag')), h('div', { class: 'desc mono' }, `chaveCriada: ${e.chaveCriada}\nchaveCadastrada: ${e.chaveCadastrada}${e.diag.viaAdmin ? ' (verificado como administrador)' : ''}\npedidoPendente: ${e.pendente}\nmokutil --test-key: ${e.diag.testKey}`))), e.chaveCadastrada === true ? true : (e.pendente ? null : false), botao(e.pendente ? t('sb.p2_refazer') : t('sb.p2_botao'), { classe: e.chaveCriada && e.chaveCadastrada !== true && !e.pendente ? 'pri' : '', icone: 'shield', desativado: !sbOn || !e.chaveCriada || e.chaveCadastrada === true, onclick: () => modalCadastrar(recarregar) })],
       [t('sb.p3_titulo'), t('sb.p3_desc'), e.chaveCadastrada === true, null],
     ];
-    const out = [h('div', { class: 'card pad', style: 'margin-bottom:16px' }, h('h2', { style: 'margin:0 0 6px' }, t('sb.titulo')), h('p', { class: 'mu', style: 'margin:0 0 10px' }, t('sb.intro')), h('details', { class: 'explica', style: 'margin:0 0 10px' }, h('summary', null, t('sb.intro_mais')), h('p', { class: 'mu' }, t('sb.intro_mais_txt'))),
+    const out = [h('div', { class: 'card pad', style: 'margin-bottom:16px' }, h('h2', { style: 'margin:0 0 6px' }, t('sb.titulo')), h('p', { class: 'mu', style: 'margin:0 0 10px' }, tn('sb.intro')), h('details', { class: 'explica', style: 'margin:0 0 10px' }, h('summary', null, t('sb.intro_mais')), h('p', { class: 'mu' }, tn('sb.intro_mais_txt'))),
       h('ul', { style: 'margin:0;padding:0' }, marca(sbOn ? null : true, t(sbOn ? 'sb.st_ligado' : e.secureBoot === false ? 'sb.st_desligado' : 'sb.st_desconhecido'))))];
     if (!sbOn) out.push(aviso(t(e.secureBoot === false ? 'sb.desligado' : 'sb.desconhecido'), 'info', 'info'));
     passos.forEach(([titulo, desc, ok, bt], n) => out.push(h('div', { class: 'card pad', style: 'margin-bottom:12px;' + (sbOn ? '' : 'opacity:.6') },
       h('div', { style: 'display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap' },
         h('div', { style: 'min-width:0;flex:1 1 320px' }, h('strong', null, `${n + 1}. ${titulo} `), ok === true && badge(t('sb.feito'), 'ok', 'check'), ok === null && badge(t('sb.aguardando'), 'wn', 'info'), h('p', { class: 'mu', style: 'margin:4px 0 0' }, desc)), bt))));
     out.push(h('div', { class: 'card pad', style: 'margin-bottom:12px' }, h('strong', null, t('sb.azul_titulo')), h('ol', { style: 'margin:6px 0 0 18px' }, ['sb.azul1', 'sb.azul2', 'sb.azul3', 'sb.azul4', 'sb.azul5'].map(k => h('li', null, t(k))))));
-    out.push(aviso(t('sb.eac'), 'wn', 'alert'), h('div', { style: 'margin-top:12px' }, botao(t('sb.atualizar'), { icone: 'undo', onclick: recarregar })));
+    out.push(aviso(tn('sb.eac'), 'wn', 'alert'), h('div', { style: 'margin-top:12px' }, botao(t('sb.atualizar'), { icone: 'undo', onclick: recarregar })));
     return out;
   }
   function modalCadastrar(recarregar) {
