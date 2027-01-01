@@ -9,7 +9,8 @@
 .voltar { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--mu); padding: 4px 0; margin-bottom: 14px; }
 .voltar:hover { color: var(--tx); }
 .cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
-.cab p { color: var(--mu); margin-top: 6px; max-width: 62ch; }
+.cab > div { flex: 1 1 0; min-width: min(100%, 280px); }
+.cab p { color: var(--mu); margin-top: 6px; max-width: none; text-wrap: pretty; }
 
 /* ---- início ---- */
 .inicio { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
@@ -193,6 +194,21 @@
 .linha-ajuste { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 10px 14px; border-bottom: 1px solid var(--bd); }
 .linha-ajuste:last-child { border-bottom: 0; } .linha-ajuste .corpo { flex: 1; min-width: 0; width: 100%; overflow-wrap: anywhere; }
 .linha-ajuste .nome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .linha-ajuste .desc { overflow-wrap: anywhere; }
-.explica summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; } .explica > * { margin-top: 6px; }
+/* Textos que abrem opções avançadas: ficam com cara de botão recolhível (borda, fundo e seta), para não se confundirem com o conteúdo aberto. */
+.explica > * { margin-top: 6px; }
+.explica > summary { cursor: pointer; font-weight: 600; color: var(--tx); display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--bd); border-radius: 8px; background: var(--sf2); margin-top: 0; }
+.explica > summary::before { content: ''; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--ac); border-bottom: 2px solid var(--ac); transform: rotate(-45deg); transition: transform .15s; margin: 0 3px 0 2px; }
+.explica > summary:hover { border-color: var(--ac); }
+.explica > summary:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.explica[open] > summary { border-color: var(--ac); background: var(--ac-soft); margin-bottom: 12px; }
+.explica[open] > summary::before { transform: rotate(45deg); }
+/* Dentro de um cartão que é o próprio <details>: o título é o cabeçalho do cartão, com a seta e uma linha separando do conteúdo aberto. */
+.card.explica > summary { border: 0; background: none; padding: 2px 0; border-radius: 0; margin-bottom: 0; }
+.card.explica[open] > summary { background: none; padding-bottom: 12px; border-bottom: 1px solid var(--bd); margin-bottom: 0; }
+/* Linha discreta ("O que é isso?") dentro da lista de requisitos. */
+.req .explica > summary { border: 0; background: none; padding: 0; font-weight: 400; color: var(--mu); gap: 6px; }
+.req .explica[open] > summary { background: none; margin-bottom: 6px; }
+.req .explica > summary::before { width: 6px; height: 6px; border-color: var(--mu); }
+.req .explica > summary:hover { color: var(--tx); }
 .area-nb.off > h2, .area-nb.off > p { opacity: .7; }
 .area-nb.off .card.itens { opacity: .6; }
